@@ -19,7 +19,7 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      - uses: android-actions/setup-android@v3
+      # GitHub's Ubuntu machines come with the Android SDK already installed
       - name: Build
         run: |
           chmod +x gradlew
