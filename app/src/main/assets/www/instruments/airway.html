@@ -1,0 +1,1636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Airway</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Layout: a graphite medical instrument; the screen is an anatomical scan of a throat on a dark field, drawn in cyan with amber air. Single theme by choice. */
+  --page: #0b1214; --page-fg: #dcebe8; --page-title: #e9f4f1; --page-dim: #8ea7a3;
+  --accent: #ffb24a;
+  --display: "Instrument Serif", Georgia, serif; --body: "IBM Plex Mono", ui-monospace, monospace; --caps: "IBM Plex Mono", ui-monospace, monospace;
+  --body-bg: linear-gradient(165deg, #2b3133 0%, #1b2022 55%, #121618 100%);
+  --body-shadow: inset 0 0 0 0.5cqw #3c4548, inset 0 1.2cqw 2cqw rgba(255,255,255,0.05), 0 18px 40px rgba(0,0,0,0.55);
+  --bezel-bg: #060a0b; --bezel-shadow: inset 0 0 0 0.6cqw #7fd8cf33, 0 0 0 0.4cqw #0a0f10;
+  --screen-bg: #0b1416;
+  --sh-bg: linear-gradient(#475155, #2a3134); --sh-fg: #cfe9e5;
+  --pad-bg: #14191b; --pad-fg: #7fd8cf; --pad-shadow: #050708;
+  --face-bg: radial-gradient(circle at 38% 32%, #3c4649, #1d2325 70%); --face-fg: #7fd8cf; --face-shadow: #050708;
+  --pressed-bg: #ffb24a; --pressed-fg: #14191b;
+  --stick-bg: radial-gradient(circle at 50% 45%, #1b2123 0%, #0a0d0e 75%); --stick-ring: #7fd8cf66;
+  --knob-bg: radial-gradient(circle at 40% 35%, #48535a 0%, #262d30 60%, #15191b 100%); --knob-ring: #7fd8cf;
+  --label: #a9c4c0; --pill-bg: linear-gradient(#475155, #2a3134);
+  --guide-bg: #121b1d; --guide-fg: #dcebe8; --guide-border: #24393a; --guide-title: #e9f4f1; --guide-dim: #8ea7a3;
+  --dt-bg: #7fd8cf; --dt-fg: #0b1214;
+  color-scheme: dark;
+}
+
+/* ---------- the handheld (themed by the variables each instrument sets) ---------- */
+.device { width: min(400px, 100%); container-type: inline-size; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.shoulders { display: flex; justify-content: space-between; padding: 0 5cqw; height: 6cqw; align-items: flex-end; }
+.shoulders .side { display: flex; gap: 1.5cqw; align-items: flex-end; }
+.sh { width: 16cqw; border: 0; font: 700 3cqw var(--caps); color: var(--sh-fg); letter-spacing: 0.04em; background: var(--sh-bg); cursor: pointer; padding: 0; }
+.sh.t2 { height: 4.2cqw; border-radius: 2cqw 2cqw 0 0; }
+.sh.t1 { height: 5.6cqw; border-radius: 2.4cqw 2.4cqw 0 0; }
+.body { border-radius: 5cqw 5cqw 9cqw 9cqw; padding: 5.5cqw 5.5cqw 6cqw; background: var(--body-bg); box-shadow: var(--body-shadow);
+  display: flex; flex-direction: column; gap: 5.5cqw; }
+.bezel { background: var(--bezel-bg); border-radius: 3cqw; padding: 2.6cqw; box-shadow: var(--bezel-shadow); }
+#screen { display: block; width: 100%; aspect-ratio: 4 / 3; border-radius: 1cqw; background: var(--screen-bg); cursor: pointer; touch-action: none; }
+.controls { display: grid; grid-template-columns: 1fr 1fr; row-gap: 5cqw; align-items: center; justify-items: center; }
+.dpad, .face { position: relative; width: 33cqw; height: 33cqw; }
+.dpad button { position: absolute; border: 0; background: var(--pad-bg); color: var(--pad-fg); font-size: 3.4cqw; cursor: pointer; padding: 0; box-shadow: 0 0.8cqw 0 var(--pad-shadow); }
+.dpad .up { left: 11.5cqw; top: 0; width: 10cqw; height: 12cqw; border-radius: 1.6cqw 1.6cqw 0 0; }
+.dpad .down { left: 11.5cqw; bottom: 0; width: 10cqw; height: 12cqw; border-radius: 0 0 1.6cqw 1.6cqw; }
+.dpad .left { top: 11.5cqw; left: 0; width: 12cqw; height: 10cqw; border-radius: 1.6cqw 0 0 1.6cqw; }
+.dpad .right { top: 11.5cqw; right: 0; width: 12cqw; height: 10cqw; border-radius: 0 1.6cqw 1.6cqw 0; }
+.dpad .hub { position: absolute; left: 11.5cqw; top: 11.5cqw; width: 10cqw; height: 10cqw; background: var(--pad-bg); pointer-events: none; }
+.dpad .hub::after { content: ""; position: absolute; inset: 3.2cqw; transform: rotate(45deg); background: var(--accent); }
+.face button { position: absolute; width: 11.5cqw; height: 11.5cqw; border-radius: 50%; border: 0; cursor: pointer; padding: 0;
+  background: var(--face-bg); color: var(--face-fg); font: 700 4.4cqw var(--caps); box-shadow: 0 0.8cqw 0 var(--face-shadow); }
+.face .x { left: 10.75cqw; top: 0; } .face .b { left: 10.75cqw; bottom: 0; }
+.face .y { left: 0; top: 10.75cqw; } .face .a { right: 0; top: 10.75cqw; }
+.dpad button.pressed, .face button.pressed { background: var(--pressed-bg); color: var(--pressed-fg); box-shadow: 0 0.2cqw 0 var(--face-shadow); transform: translateY(0.6cqw); }
+.sh.pressed, .pill.pressed { background: var(--pressed-bg); color: var(--pressed-fg); }
+.stick-wrap { display: flex; flex-direction: column; align-items: center; }
+.stick { position: relative; width: 25cqw; height: 25cqw; border-radius: 50%; cursor: grab; background: var(--stick-bg);
+  box-shadow: inset 0 0.8cqw 1.6cqw rgba(0,0,0,0.6), 0 0 0 0.6cqw var(--stick-ring); }
+.knob { position: absolute; left: 50%; top: 50%; width: 15cqw; height: 15cqw; margin: -7.5cqw 0 0 -7.5cqw; border-radius: 50%;
+  background: var(--knob-bg); box-shadow: 0 1cqw 1.6cqw rgba(0,0,0,0.55); transition: transform 0.12s ease-out; pointer-events: none; }
+.knob::after { content: ""; position: absolute; inset: 4cqw; border-radius: 50%; border: 0.6cqw solid var(--knob-ring); }
+.stick.active .knob { transition: none; }
+.stick-label, .pill-label { font: 700 2.8cqw var(--caps); color: var(--label); letter-spacing: 0.06em; text-align: center; opacity: 0.92; }
+.stick-label { margin-top: 2.2cqw; }
+.menu { grid-column: 1 / -1; display: flex; gap: 8cqw; justify-content: center; }
+.pill-wrap { display: flex; flex-direction: column; align-items: center; gap: 1.4cqw; }
+.pill { width: 11cqw; height: 3.6cqw; border-radius: 2cqw; border: 0; cursor: pointer; padding: 0; background: var(--pill-bg); box-shadow: 0 0.5cqw 0 var(--face-shadow); }
+.motif { grid-column: 1 / -1; width: 86%; height: auto; display: block; opacity: 0.9; }
+.device button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .knob { transition: none; } }
+
+/* ---------- page and guide ---------- */
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--page); color: var(--page-fg); font-family: var(--body); padding: 16px 16px 40px;
+  display: flex; flex-direction: column; align-items: center; gap: 18px; }
+header { width: min(400px, 100%); display: flex; flex-direction: column; gap: 6px; }
+h1 { font-family: var(--display); font-weight: 400; font-size: 30px; margin: 0; text-wrap: balance; color: var(--page-title); }
+header p { margin: 0; color: var(--page-dim); font-size: 15px; line-height: 1.45; }
+.guide { width: min(400px, 100%); background: var(--guide-bg); color: var(--guide-fg); border: 1px solid var(--guide-border); border-radius: 12px;
+  padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+.guide h2 { font-family: var(--display); font-weight: 400; font-size: 20px; margin: 0; color: var(--guide-title); }
+.map { display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; font-size: 15px; line-height: 1.38; margin: 0; }
+.map dt { font: 700 12.5px var(--caps); background: var(--dt-bg); color: var(--dt-fg); border-radius: 4px; padding: 3px 7px; align-self: start; white-space: nowrap; letter-spacing: 0.04em; }
+.map dd { margin: 0; }
+.note { font-size: 14px; color: var(--guide-dim); line-height: 1.45; margin: 0; }
+
+
+#aw-type { position: fixed; inset: 0; z-index: 950; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 20px;
+  background: rgba(4,8,9,0.94); color: #e4f1ee; font: 15px/1.4 "IBM Plex Mono", ui-monospace, monospace; text-align: center; }
+#aw-type.open { display: flex; }
+#aw-type label { font: italic 28px "Instrument Serif", Georgia, serif; }
+#aw-type input { width: min(460px, 90%); font: 22px "IBM Plex Mono", ui-monospace, monospace; padding: 12px 14px; border-radius: 8px; border: 2px solid #7fd8cf; background: #0c1a1d; color: #fff; }
+#aw-type input:focus { outline: 2px solid #ffb24a; outline-offset: 2px; }
+#aw-type .row { display: flex; gap: 12px; }
+#aw-type button { font: 600 16px system-ui, sans-serif; padding: 12px 22px; border-radius: 8px; border: 2px solid #7fd8cf; background: transparent; color: #e4f1ee; cursor: pointer; }
+#aw-type button[data-a=ok] { background: #ffb24a; border-color: #ffb24a; color: #14191b; }
+#aw-type p { margin: 0; color: #8ea7a3; font-size: 13px; max-width: 34em; }
+
+</style>
+</head>
+<body>
+<!-- button setup: learns how this handheld reports its buttons and shows the page a standard controller -->
+<style>
+#pb-setup-btn { width: min(400px, 100%); font: 700 15px system-ui, sans-serif; padding: 12px 14px; border-radius: 8px; cursor: pointer;
+  background: transparent; color: var(--page-fg, #222); border: 2px solid var(--page-fg, #222); }
+#pb-setup-btn:focus-visible { outline: 3px solid var(--accent, #48f); outline-offset: 2px; }
+#pb { position: fixed; inset: 0; z-index: 1000; background: #111; color: #f4f0e6; display: none; flex-direction: column; align-items: center; justify-content: center;
+  gap: 14px; padding: 18px; font: 16px/1.4 system-ui, sans-serif; text-align: center; }
+#pb.open { display: flex; }
+#pb h2 { margin: 0; font-size: 15px; font-weight: 600; color: #b9b2a3; letter-spacing: 0.04em; }
+#pb .ask { font-size: 30px; font-weight: 800; line-height: 1.15; }
+#pb .sub { color: #b9b2a3; font-size: 15px; max-width: 34em; }
+#pb .bar { width: min(420px, 90%); height: 6px; background: #333; border-radius: 3px; overflow: hidden; }
+#pb .bar i { display: block; height: 100%; background: #ff4f9a; width: 0; }
+#pb .raw { font: 13px ui-monospace, monospace; color: #8fd3c8; min-height: 2.8em; max-width: 90%; overflow-wrap: anywhere; white-space: pre-line; }
+#pb .row { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+#pb button { font: 700 16px system-ui, sans-serif; padding: 12px 20px; border-radius: 8px; border: 2px solid #f4f0e6; background: transparent; color: #f4f0e6; cursor: pointer; min-width: 110px; }
+#pb button.main { background: #f4f0e6; color: #111; }
+</style>
+<script>
+(() => {
+  const KEY = 'handheld-button-map-v1';
+  const STD = { b: 0, a: 1, y: 2, x: 3, l1: 4, r1: 5, l2: 6, r2: 7, select: 8, start: 9, up: 12, down: 13, left: 14, right: 15 };
+  const STEPS = [
+    ['up', 'D-pad UP'], ['down', 'D-pad DOWN'], ['left', 'D-pad LEFT'], ['right', 'D-pad RIGHT'],
+    ['a', 'A', 'the right face button'], ['b', 'B', 'the bottom face button'], ['x', 'X', 'the top face button'], ['y', 'Y', 'the left face button'],
+    ['l1', 'L1'], ['r1', 'R1'], ['l2', 'L2'], ['r2', 'R2'], ['select', 'SELECT'], ['start', 'START'],
+    ['lx', 'Push the LEFT stick RIGHT', '', 1], ['ly', 'Push the LEFT stick UP', '', 1], ['rx', 'Push the RIGHT stick RIGHT', '', 1], ['ry', 'Push the RIGHT stick UP', '', 1],
+  ];
+  // inside the Synth Shelf app, the app reads the controls from Android and hands them over here
+  const APP = !!window.NativeApp;
+  const npad = { id: 'Handheld (from the app)', index: 0, connected: true, mapping: 'standard', timestamp: 0, axes: [0, 0, 0, 0],
+    buttons: Array.from({ length: 17 }, () => ({ pressed: false, touched: false, value: 0 })), vibrationActuator: null };
+  window.__np = (bits, ax) => {
+    for (let i = 0; i < 17; i++) { const v = bits.charCodeAt(i) === 49; npad.buttons[i] = { pressed: v, touched: v, value: v ? 1 : 0 }; }
+    if (ax && ax.length === 4) npad.axes = ax;
+    npad.timestamp = performance.now();
+  };
+  const realGet = navigator.getGamepads ? navigator.getGamepads.bind(navigator) : null;
+  let blocked = false;
+  function raw() {
+    if (!realGet || blocked) return [];
+    try { return Array.from(realGet() || []).filter(Boolean); } catch (_) { blocked = true; return []; }
+  }
+  let map = null;
+  try { map = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (_) {}
+  const keysDown = new Set();
+  let learning = null;   // the setup, while it's open
+
+  // the standard controller the instruments see
+  const mk = () => ({ pressed: false, touched: false, value: 0 });
+  const vpad = { id: 'Handheld (learned layout)', index: 0, connected: true, mapping: 'standard', timestamp: 0, axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, mk), vibrationActuator: null };
+  const on = (p, src) => {
+    if (!src) return false;
+    if (src.t === 'k') return keysDown.has(src.c);
+    if (!p) return false;
+    if (src.t === 'b') { const b = p.buttons[src.i]; return !!b && (b.pressed || b.value > 0.25); }
+    if (src.t === 'a') return ((p.axes[src.i] || 0) - (src.r || 0)) * src.s > 0.35;
+    return false;
+  };
+  const ax = (p, src) => (p && src ? (p.axes[src.i] || 0) * src.s : 0);
+  function virtual() {
+    if (APP) return [npad];
+    const pads = raw();
+    if (learning) return [];                            // the instruments ignore the controller during setup
+    const p = pads[0] || null;
+    if (!map) {
+      if (!p) return [];
+      if (p.mapping === 'standard') return pads;
+      // unknown layout: pass it through as if it were standard
+      vpad.buttons = Array.from({ length: 17 }, (_, i) => { const b = p.buttons[i]; return b ? { pressed: b.pressed, touched: b.pressed, value: b.value } : mk(); });
+      vpad.axes = [0, 1, 2, 3].map(i => p.axes[i] || 0); vpad.timestamp = performance.now();
+      return [vpad];
+    }
+    if (!p && !keysDown.size) { vpad.buttons.forEach(b => { b.pressed = false; b.value = 0; }); }
+    Object.entries(STD).forEach(([name, i]) => { const v = on(p, map.btn[name]); vpad.buttons[i] = { pressed: v, touched: v, value: v ? 1 : 0 }; });
+    vpad.axes = [ax(p, map.stk.lx), -ax(p, map.stk.ly), ax(p, map.stk.rx), -ax(p, map.stk.ry)];
+    vpad.timestamp = performance.now();
+    return [vpad];
+  }
+  try { Object.defineProperty(navigator, 'getGamepads', { value: virtual, configurable: true, writable: true }); } catch (_) { navigator.getGamepads = virtual; }
+
+  const keyName = e => e.code || e.key || ('key' + e.keyCode);
+  const mappedKey = c => map && Object.values(map.btn).some(s => s && s.t === 'k' && s.c === c);
+  window.addEventListener('keydown', e => {
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+    const c = keyName(e);
+    if (learning) { e.preventDefault(); e.stopImmediatePropagation(); learning.key(c, e); return; }
+    if (mappedKey(c)) { keysDown.add(c); e.preventDefault(); }
+  }, true);
+  window.addEventListener('keyup', e => {
+    const c = keyName(e); keysDown.delete(c);
+    if (learning) { e.preventDefault(); e.stopImmediatePropagation(); }
+  }, true);
+  window.addEventListener('blur', () => keysDown.clear());
+
+  // ---------------------------------------------------------------- the setup screen
+  function build() {
+    const el = document.createElement('div'); el.id = 'pb'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Button setup');
+    el.innerHTML = '<h2>BUTTON SETUP</h2><div class="bar"><i></i></div><div class="ask" aria-live="polite"></div><div class="sub"></div><div class="raw"></div>' +
+      '<div class="row"><button type="button" data-act="skip">Skip</button><button type="button" data-act="cancel">Cancel</button></div>';
+    document.body.appendChild(el);
+    return el;
+  }
+  let el = null;
+  function open() {
+    if (!el) el = build();
+    const ask = el.querySelector('.ask'), sub = el.querySelector('.sub'), rawEl = el.querySelector('.raw'), bar = el.querySelector('.bar i');
+    const res = { btn: {}, stk: {} };
+    let step = 0, base = null, waitRelease = false, raf = 0, lastSeen = '';
+    const snap = () => { const p = raw()[0]; return p ? { b: p.buttons.map(b => b.pressed || b.value > 0.25), a: p.axes.slice() } : { b: [], a: [] }; };
+    function show() {
+      const s = STEPS[step];
+      bar.style.width = (step / STEPS.length * 100) + '%';
+      ask.textContent = s[3] ? s[1] : 'Press ' + s[1];
+      sub.textContent = s[3] ? 'Push it all the way and let go.' : (s[0] === 'l2' || s[0] === 'r2') ? 'Squeeze it all the way. If nothing happens, click the ' + (s[0] === 'l2' ? 'LEFT' : 'RIGHT') + ' stick down instead to use it as ' + s[1] + ', or tap Skip.' : (s[2] ? '(' + s[2] + ')' : '');
+      base = snap(); waitRelease = false;
+    }
+    function record(src, label) {
+      const s = STEPS[step];
+      if (s[3]) { if (src.t !== 'a') return; res.stk[s[0]] = { i: src.i, s: src.s }; }
+      else res.btn[s[0]] = src;
+      lastSeen = label + '  →  ' + s[1];
+      waitRelease = true;
+    }
+    function next() {
+      step++;
+      if (step >= STEPS.length) { finish(); return; }
+      show();
+    }
+    function finish() {
+      map = { btn: res.btn, stk: { lx: res.stk.lx || { i: 0, s: 1 }, ly: res.stk.ly || { i: 1, s: -1 }, rx: res.stk.rx || { i: 2, s: 1 }, ry: res.stk.ry || { i: 3, s: -1 } } };
+      try { localStorage.setItem(KEY, JSON.stringify(map)); } catch (_) {}
+      close('Saved. All the instruments will use this layout.');
+    }
+    function close(msg) {
+      cancelAnimationFrame(raf); learning = null; el.classList.remove('open');
+      if (msg) { const h = document.getElementById('dm-hint'); if (h) { h.textContent = msg; h.classList.add('show'); setTimeout(() => h.classList.remove('show'), 3500); } }
+    }
+    function tick() {
+      const pads = raw(), p = pads[0];
+      const info = p ? `controller: ${p.id.slice(0, 60)} · layout: ${p.mapping || 'nonstandard'} · ${p.buttons.length} buttons, ${p.axes.length} axes` : (blocked ? 'this page is not allowed to read controllers here' : 'no controller seen yet: press a button');
+      const live = p ? '\nbuttons down: ' + (p.buttons.map((b, i) => (b.pressed || b.value > 0.05) ? i + (b.value > 0 && b.value < 1 ? '(' + b.value.toFixed(2) + ')' : '') : null).filter(x => x !== null).join(' ') || 'none') + '\naxes: ' + p.axes.map((v, i) => i + ':' + v.toFixed(2)).join('  ') : '';
+      rawEl.textContent = info + live + (lastSeen ? '\nlast: ' + lastSeen : '');
+      const now = snap();
+      if (waitRelease) {
+        const still = now.b.some(Boolean) || now.a.some((v, i) => Math.abs(v - (base.a[i] || 0)) > 0.25) || keysDown.size;
+        if (!still) next();
+      } else if (p) {
+        const bi = now.b.findIndex((v, i) => v && !base.b[i]);
+        if (bi >= 0) record({ t: 'b', i: bi }, 'button ' + bi);
+        else {
+          let best = -1, d = 0.4;
+          now.a.forEach((v, i) => { const dd = Math.abs(v - (base.a[i] || 0)); if (dd > d) { d = dd; best = i; } });
+          if (best >= 0) record({ t: 'a', i: best, s: Math.sign(now.a[best] - (base.a[best] || 0)), r: Math.round((base.a[best] || 0) * 100) / 100 }, 'axis ' + best + (now.a[best] > (base.a[best] || 0) ? ' +' : ' −'));
+        }
+      }
+      raf = requestAnimationFrame(tick);
+    }
+    learning = {
+      key(c, e) {
+        if (waitRelease) return;
+        lastSeen = `key ${c} (key "${e.key}", code ${e.keyCode})`;
+        if (STEPS[step][3]) return;
+        record({ t: 'k', c }, 'key ' + c);
+        keysDown.add(c);
+      },
+    };
+    el.onclick = e => {
+      const a = e.target.dataset && e.target.dataset.act;
+      if (a === 'skip') { waitRelease = false; next(); }
+      if (a === 'cancel') close();
+    };
+    el.classList.add('open'); step = 0; show(); tick();
+    el.querySelector('[data-act=skip]').focus();
+  }
+  window.handheldSetup = open;
+  window.handheldForget = () => { map = null; try { localStorage.removeItem(KEY); } catch (_) {} };
+
+  function addButton() {
+    if (APP) return;
+    const dev = document.getElementById('device'); if (!dev) return;
+    const b = document.createElement('button'); b.id = 'pb-setup-btn'; b.type = 'button';
+    b.textContent = 'Set up buttons (if the handheld’s buttons don’t work)';
+    b.addEventListener('click', open);
+    dev.parentNode.insertBefore(b, dev);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addButton); else addButton();
+  // a controller with a layout the browser doesn't know: offer the setup once
+  let offered = false;
+  (function watch() {
+    if (!map && !offered && !learning && !APP) {
+      const p = raw()[0];
+      if (p && p.mapping !== 'standard' && p.buttons.some(b => b.pressed)) { offered = true; open(); }
+    }
+    if (!offered) requestAnimationFrame(watch);
+  })();
+})();
+</script>
+
+<header>
+  <h1>Airway</h1>
+  <p>A singing throat. No recordings: the sound is air pushed through a simulated throat, mouth and nose. Type words and it sings them, one syllable per note or by itself as a chant, or shape every sound by hand with the sticks. Tap the screen to start.</p>
+</header>
+
+<div class="device" id="device">
+  <div class="shoulders">
+    <div class="side"><button class="sh t2" data-btn="l2" aria-label="L2: hold to whisper">L2</button><button class="sh t1" data-btn="l1" aria-label="L1: octave down">L1</button></div>
+    <div class="side"><button class="sh t1" data-btn="r1" aria-label="R1: octave up">R1</button><button class="sh t2" data-btn="r2" aria-label="R2: letters (Free mode) or stutter the syllable">R2</button></div>
+  </div>
+  <div class="body">
+    <div class="bezel"><canvas id="screen" aria-label="Airway screen: an abstract view of the throat. Drag to shape the sound, tap the tiles to sing, tap the words to change them, tap the top for sound settings."></canvas></div>
+    <div class="controls">
+      <div class="dpad">
+        <button class="up" data-btn="up" aria-label="Up">▲</button>
+        <button class="left" data-btn="left" aria-label="Left">◀</button>
+        <div class="hub"></div>
+        <button class="right" data-btn="right" aria-label="Right">▶</button>
+        <button class="down" data-btn="down" aria-label="Down">▼</button>
+      </div>
+      <div class="face">
+        <button class="x" data-btn="x">X</button>
+        <button class="y" data-btn="y">Y</button>
+        <button class="a" data-btn="a">A</button>
+        <button class="b" data-btn="b">B</button>
+      </div>
+      <div class="stick-wrap"><div class="stick" id="stickL"><div class="knob"></div></div><div class="stick-label">VOWEL</div></div>
+      <div class="stick-wrap"><div class="stick" id="stickR"><div class="knob"></div></div><div class="stick-label">TIP · LIPS · BEND</div></div>
+      <div class="menu">
+        <div class="pill-wrap"><button class="pill" data-btn="select" aria-label="Select: tap for next mode, hold for words"></button><span class="pill-label">MODE · WORDS</span></div>
+        <div class="pill-wrap"><button class="pill" data-btn="start" aria-label="Start: tap: hold note, restart words or start chant; hold for sound settings"></button><span class="pill-label">ACTION · SOUND</span></div>
+      </div>
+      <svg class="motif" viewBox="0 0 160 10" aria-hidden="true"><path d="M0 5 Q 5 0 10 5 T 20 5 T 30 5 T 40 5 T 50 5 T 60 5 T 70 5 T 80 5 T 90 5 T 100 5 T 110 5 T 120 5 T 130 5 T 140 5 T 150 5 T 160 5" fill="none" stroke="#7fd8cf" stroke-width="1.2"/><circle cx="80" cy="5" r="2.2" fill="#ffb24a"/></svg>
+    </div>
+  </div>
+</div>
+
+
+
+<section class="guide">
+  <h2>How it works</h2>
+  <p class="note">Nothing here is recorded. Pulsing vocal folds push air into a simulated throat, mouth and nose. The shape of that tube decides the sound: open it for "ah", narrow it at the front for "ee", close the lips and open the nose for "m", narrow it at the teeth and it hisses "s". Words are turned into those shapes, one after another.</p>
+  <h2>Three modes (tap MODE to switch)</h2>
+  <dl class="map">
+    <dt>Lyric</dt><dd>Each note you press sings the next syllable of your words. Let go and the word finishes ("lo" in "hel·lo" closes on its own). Tap ACTION to start the words again.</dd>
+    <dt>Chant</dt><dd>It sings the words by itself to a melody. Tap ACTION to start or stop; press a note button to move the melody to that note.</dd>
+    <dt>Free</dt><dd>You shape everything: hold a note and move the left stick through the vowels. Hold R2 and point the right stick for a letter (p in the middle; t s sh f m n k l around it). Tap ACTION to keep the note sounding hands-free.</dd>
+  </dl>
+  <h2>Words (hold MODE)</h2>
+  <p class="note">Pick a phrase with ▲ ▼ and A, or choose "Type new words" (or X) to type your own with the keyboard. Y deletes one of yours. If a word comes out wrong, spell it how it sounds. On the touchscreen you can also tap the words at the bottom.</p>
+  <h2>Sound (hold ACTION)</h2>
+  <p class="note">▲ ▼ to choose, ◀ ▶ to change: mode, body (Tenor, Alto, Child, Giant, Bird), throat size, tension, breath, rough / growl, nasal, vibrato and its speed, glide, harmony (3rd, 5th, octave down, triad, choir), chant melody (walk, arp, echo, drone), tempo, the arpeggiator and its speed, octaves, note length and letter, scale, key, echo, reverb and the visual (Tunnel, Ribbon, Bloom). Tapping the top of the screen opens it too.</p>
+  <h2>Arpeggiator (in Sound)</h2>
+  <p class="note">Turn on "Arpeggiator" (up, down, up-down, random or as played) and hold notes: one note plays its chord, several notes play those notes, over 1 to 3 octaves at the tempo you set. "Arp speed" and "Arp note length" shape it. In Lyric mode every arp note sings the next syllable; in Free mode each note can start with a letter ("Arp letter": d, t, b, m, n, l, w) for "doo-doo" or "la-la". Tap ACTION to keep it going after you let go.</p>
+  <h2>Always</h2>
+  <dl class="map">
+    <dt>◀ ▼ ▶ ▲ Y B A X</dt><dd>The 8 notes of the scale.</dd>
+    <dt>Left stick</dt><dd>Free: the vowel. Lyric and Chant: bends the vowels of the words.</dd>
+    <dt>Right stick</dt><dd>Sideways bends the pitch. In Free, up raises the tongue tip and down closes the lips.</dd>
+    <dt>L2 (hold)</dt><dd>Whisper.</dd>
+    <dt>R2</dt><dd>Free: letters. Lyric and Chant: sing the syllable again (a stutter).</dd>
+    <dt>L1 / R1</dt><dd>Octave down or up.</dd>
+    <dt>Touch</dt><dd>Drag to shape the sound, touch the tiles to sing.</dd>
+  </dl>
+  <h2>Keyboard and controller</h2>
+  <dl class="map">
+    <dt>Arrows, J K L I</dt><dd>D-pad and Y B A X.</dd>
+    <dt>Q / E, Z / C</dt><dd>L1 / R1, L2 / R2.</dd>
+    <dt>WASD, TFGH</dt><dd>Left stick, right stick.</dd>
+    <dt>N / M</dt><dd>MODE / ACTION (hold for Words / Sound).</dd>
+  </dl>
+
+</section>
+
+<script>
+(() => {
+  // ---------------------------------------------------------------- handheld input
+  // On-screen buttons and sticks, a computer keyboard and game controllers all end up as
+  // onDown(name) / onUp(name) calls and stick values (x right, y up, -1..1).
+  function createHandheld(opts) {
+    const held = {};
+    const btnEls = {};
+    document.querySelectorAll('[data-btn]').forEach(el => { (btnEls[el.dataset.btn] = btnEls[el.dataset.btn] || []).push(el); });
+    const setVisual = (b, on) => (btnEls[b] || []).forEach(el => el.classList.toggle('pressed', on));
+    function press(b, src) {
+      const s = held[b] || (held[b] = new Set());
+      const was = s.size > 0; s.add(src);
+      if (!was) { setVisual(b, true); opts.onDown(b); }
+    }
+    function release(b, src) {
+      const s = held[b];
+      if (!s || !s.has(src)) return;
+      s.delete(src);
+      if (!s.size) { setVisual(b, false); opts.onUp(b); }
+    }
+    const isDown = b => !!(held[b] && held[b].size);
+
+    document.querySelectorAll('[data-btn]').forEach(el => {
+      const b = el.dataset.btn;
+      el.addEventListener('pointerdown', e => { e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch (_) {} press(b, 'p' + e.pointerId); });
+      const up = e => release(b, 'p' + e.pointerId);
+      el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('lostpointercapture', up);
+    });
+    const dev = document.getElementById('device');
+    if (dev) dev.addEventListener('contextmenu', e => e.preventDefault());
+
+    // sticks: touch wins, then a game controller, then the keyboard
+    const mk = id => ({ el: document.getElementById(id), touch: null, key: { x: 0, y: 0 }, pad: { x: 0, y: 0 }, v: { x: 0, y: 0 } });
+    const sticks = { L: mk('stickL'), R: mk('stickR') };
+    function resolve(s) {
+      let v = s.touch || (Math.abs(s.pad.x) + Math.abs(s.pad.y) > 0 ? s.pad : s.key);
+      const m = Math.hypot(v.x, v.y);
+      if (m > 1) v = { x: v.x / m, y: v.y / m };
+      if (v.x === s.v.x && v.y === s.v.y) return;
+      s.v = { x: v.x, y: v.y };
+      const r = s.el.clientWidth * 0.3;
+      s.el.querySelector('.knob').style.transform = `translate(${v.x * r}px, ${-v.y * r}px)`;
+      if (opts.onStick) opts.onStick();
+    }
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    Object.values(sticks).forEach(s => {
+      const el = s.el; let pid = null;
+      const move = e => {
+        const r = el.getBoundingClientRect(), reach = r.width * 0.3;
+        s.touch = { x: clamp((e.clientX - r.left - r.width / 2) / reach, -1, 1), y: clamp(-(e.clientY - r.top - r.height / 2) / reach, -1, 1) };
+        resolve(s);
+      };
+      el.addEventListener('pointerdown', e => { e.preventDefault(); if (opts.onFirst) opts.onFirst(); pid = e.pointerId; try { el.setPointerCapture(pid); } catch (_) {} el.classList.add('active'); move(e); });
+      el.addEventListener('pointermove', e => { if (e.pointerId === pid) move(e); });
+      const end = e => { if (e.pointerId !== pid) return; pid = null; s.touch = null; el.classList.remove('active'); resolve(s); };
+      el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end); el.addEventListener('lostpointercapture', end);
+    });
+
+    // keyboard
+    const KEYMAP = { ArrowLeft: 'left', ArrowDown: 'down', ArrowRight: 'right', ArrowUp: 'up', j: 'y', k: 'b', l: 'a', i: 'x',
+      q: 'l1', e: 'r1', z: 'l2', c: 'r2', n: 'select', m: 'start' };
+    const STICKKEYS = { w: ['L', 0, 1], s: ['L', 0, -1], a: ['L', -1, 0], d: ['L', 1, 0], t: ['R', 0, 1], g: ['R', 0, -1], f: ['R', -1, 0], h: ['R', 1, 0] };
+    const keysDown = new Set();
+    function keyStick() {
+      ['L', 'R'].forEach(id => {
+        let x = 0, y = 0;
+        keysDown.forEach(k => { const d = STICKKEYS[k]; if (d && d[0] === id) { x += d[1]; y += d[2]; } });
+        sticks[id].key = { x, y }; resolve(sticks[id]);
+      });
+    }
+    const typing = e => e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable);
+    window.addEventListener('keydown', e => {
+      if (e.metaKey || e.ctrlKey || e.altKey || typing(e)) return;
+      const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+      if (KEYMAP[k] || STICKKEYS[k]) e.preventDefault();
+      if (e.repeat) return;
+      if (KEYMAP[k] || STICKKEYS[k]) { if (opts.onFirst) opts.onFirst(); }
+      if (KEYMAP[k]) press(KEYMAP[k], 'k' + k);
+      if (STICKKEYS[k]) { keysDown.add(k); keyStick(); }
+    });
+    window.addEventListener('keyup', e => {
+      if (typing(e)) return;
+      const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+      if (KEYMAP[k]) release(KEYMAP[k], 'k' + k);
+      if (STICKKEYS[k]) { keysDown.delete(k); keyStick(); }
+    });
+    window.addEventListener('blur', () => {
+      Object.keys(held).forEach(b => [...held[b]].forEach(src => { if (src[0] === 'k') release(b, src); }));
+      keysDown.clear(); keyStick();
+    });
+
+    // game controllers (standard mapping, Nintendo-style labels)
+    const PADMAP = { 0: 'b', 1: 'a', 2: 'y', 3: 'x', 4: 'l1', 5: 'r1', 6: 'l2', 7: 'r2', 8: 'select', 9: 'start', 12: 'up', 13: 'down', 14: 'left', 15: 'right' };
+    const padPrev = {};
+    function poll() {
+      let pads = []; try { if (navigator.getGamepads) pads = navigator.getGamepads() || []; } catch (_) { /* this page isn't allowed to read controllers (for example inside an embedded viewer) */ }
+      for (const gp of pads) {
+        if (!gp || gp.mapping !== 'standard') continue;
+        const prev = padPrev[gp.index] || (padPrev[gp.index] = {});
+        for (const i in PADMAP) {
+          const b = gp.buttons[i]; if (!b) continue;
+          if (b.pressed && !prev[i]) { if (opts.onFirst) opts.onFirst(); press(PADMAP[i], 'g' + gp.index + '_' + i); }
+          if (!b.pressed && prev[i]) release(PADMAP[i], 'g' + gp.index + '_' + i);
+          prev[i] = b.pressed;
+        }
+        const dz = v => (Math.abs(v) < 0.15 ? 0 : v);
+        sticks.L.pad = { x: dz(gp.axes[0] || 0), y: -dz(gp.axes[1] || 0) };
+        sticks.R.pad = { x: dz(gp.axes[2] || 0), y: -dz(gp.axes[3] || 0) };
+        resolve(sticks.L); resolve(sticks.R);
+      }
+    }
+    return { isDown, sticks, poll, press, release };
+  }
+
+  // ---------------------------------------------------------------- letters, words and syllables
+  // How each sound shapes the throat. Vowels are positions in the tongue space (the left stick's space).
+  const V = (tx, ty, round = 0, extra = {}) => ({ kind: 'v', tx, ty, round, ...extra });
+  const PH = {
+    A: V(-0.3, -0.95), AE: V(0.55, -0.7), E: V(0.8, 0.05), I: V(0.9, 0.9), IH: V(0.6, 0.5), O: V(-0.8, 0.05, 0.7), U: V(-0.9, 0.9, 1),
+    UH: V(0, 0), OO: V(-0.45, 0.6, 0.5), ER: V(0.1, 0.3, 0.3, { tipC: 0.45, tipPos: -4 }),
+    P: { kind: 'stop', place: 0.97 }, B: { kind: 'stop', place: 0.97, voiced: 1 },
+    T: { kind: 'stop', place: 0.78 }, D: { kind: 'stop', place: 0.78, voiced: 1 },
+    K: { kind: 'stop', place: 0.52 }, G: { kind: 'stop', place: 0.52, voiced: 1 },
+    F: { kind: 'fric', lipC: 0.93 }, V: { kind: 'fric', lipC: 0.93, voiced: 1 },
+    S: { kind: 'fric', tipC: 1, tipPos: 1 }, Z: { kind: 'fric', tipC: 1, tipPos: 1, voiced: 1 },
+    SH: { kind: 'fric', tipC: 0.9, tipPos: -2, round: 0.45 }, ZH: { kind: 'fric', tipC: 0.9, tipPos: -2, round: 0.45, voiced: 1 },
+    TH: { kind: 'fric', tipC: 0.86, tipPos: 4 }, DH: { kind: 'fric', tipC: 0.86, tipPos: 4, voiced: 1 },
+    H: { kind: 'h' },
+    M: { kind: 'nasal', place: 0.97 }, N: { kind: 'nasal', place: 0.78 }, NG: { kind: 'nasal', place: 0.52 },
+    L: { kind: 'approx', tipC: 0.72, tipPos: 0 }, R: { kind: 'approx', tipC: 0.5, tipPos: -4, round: 0.35, tx: 0, ty: 0.3 },
+    W: { kind: 'glide', tx: -0.9, ty: 0.9, round: 1 }, Y: { kind: 'glide', tx: 0.9, ty: 0.95 },
+    CH: { kind: 'affric', parts: ['T', 'SH'] }, J: { kind: 'affric', parts: ['D', 'ZH'] },
+  };
+  const isVowel = p => PH[p] && PH[p].kind === 'v';
+  const SHOW = { A: 'ah', AE: 'a', E: 'eh', I: 'ee', IH: 'i', O: 'oh', U: 'oo', UH: 'uh', OO: 'u', ER: 'er' };
+
+  // a few words English spelling gets wrong
+  const DICT = {
+    the: 'DH UH', a: 'UH', i: 'A I', you: 'Y U', to: 'T U', do: 'D U', one: 'W UH N', two: 'T U', three: 'TH R I', four: 'F O R', five: 'F A I V',
+    are: 'A R', is: 'IH Z', was: 'W UH Z', love: 'L UH V', world: 'W ER L D', some: 'S UH M', come: 'K UH M', of: 'UH V', what: 'W UH T',
+    me: 'M I', we: 'W I', he: 'H I', she: 'SH I', be: 'B I', my: 'M A I', by: 'B A I', why: 'W A I', oh: 'O U', no: 'N O U', go: 'G O U', so: 'S O U',
+    hello: 'H E L O U', robot: 'R O U B A T', music: 'M Y U Z IH K', night: 'N A I T', light: 'L A I T', eye: 'A I', eyes: 'A I Z', heart: 'H A R T',
+    want: 'W A N T', water: 'W A T ER', people: 'P I P UH L', every: 'E V R I', only: 'O U N L I', voice: 'V O I S', choir: 'K W A I ER', sky: 'S K A I',
+    la: 'L A', da: 'D A', na: 'N A', ma: 'M A', ba: 'B A', doo: 'D U', wop: 'W A P', shoo: 'SH U', ooh: 'U', aah: 'A', mmm: 'M', hmm: 'H M', shh: 'SH', zzz: 'Z',
+  };
+  // spelling to sound, a rough but singable version of English
+  function g2p(word) {
+    const w = word.toLowerCase().replace(/[^a-z']/g, '').replace(/'/g, '');
+    if (!w) return [];
+    if (DICT[w]) {
+      const ps = DICT[w].split(' '), per = Math.max(1, Math.round(w.length / ps.length));
+      return ps.map((p, i) => ({ p, src: i === ps.length - 1 ? w.slice(i * per) : w.slice(i * per, (i + 1) * per) }));
+    }
+    const out = [], V5 = 'aeiou', vow = ch => !!ch && V5.includes(ch);
+    let s = w, silentE = false, longAt = -1, endLe = false;
+    if (s.length > 3 && /[^aeiou]le$/.test(s)) { endLe = true; s = s.slice(0, -2); }
+    if (s.length > 2 && /[^aeiou]e$/.test(s) && !/le$/.test(s)) {
+      silentE = true; s = s.slice(0, -1);
+      for (let k = s.length - 1; k >= 0; k--) if (V5.includes(s[k])) { if (k === 0 || !vow(s[k - 1])) longAt = k; break; }
+    }
+    const add = (ps, src) => ps.split(' ').forEach((p, j) => out.push({ p, src: j ? '' : src }));
+    let i = 0;
+    while (i < s.length) {
+      const r = s.slice(i), c = s[i], nx = s[i + 1] || '', start = i === 0, end = i === s.length - 1;
+      const take = (n, ps) => { add(ps, s.slice(i, i + n)); i += n; };
+      if (i === longAt) { take(1, { a: 'E I', e: 'I', i: 'A I', o: 'O U', u: 'Y U' }[c]); continue; }
+      if (r.startsWith('igh')) { take(3, 'A I'); continue; }
+      if (r.startsWith('tch')) { take(3, 'CH'); continue; }
+      if (r.startsWith('tion')) { take(4, 'SH UH N'); continue; }
+      if (start && r.startsWith('kn')) { take(2, 'N'); continue; }
+      if (start && r.startsWith('wr')) { take(2, 'R'); continue; }
+      const two = { sh: 'SH', ch: 'CH', th: 'TH', ph: 'F', wh: 'W', ck: 'K', ng: 'NG', qu: 'K W', gh: '', ee: 'I', ea: 'I', oo: 'U', ou: 'A U', ow: end || i === s.length - 2 ? 'O U' : 'A U', oa: 'O U', ai: 'E I', ay: 'E I', oi: 'O I', oy: 'O I', au: 'O', aw: 'O', ew: 'Y U', ue: 'U', ie: 'I', ey: 'E I' };
+      if (r === 'ng' && silentE) { take(1, 'N'); continue; }
+      const pair = r.slice(0, 2);
+      if (two[pair] !== undefined) {
+        if (two[pair] === '') { i += 2; if (out.length) out[out.length - 1].src += pair; continue; }
+        take(2, two[pair]); continue;
+      }
+      if (/^[eiu]r/.test(r) && !vow(s[i + 2])) { take(2, 'ER'); continue; }
+      if (r.startsWith('ar') && !vow(s[i + 2])) { take(2, 'A R'); continue; }
+      if (r.startsWith('or') && !vow(s[i + 2])) { take(2, 'O R'); continue; }
+      if (c === nx && !vow(c)) { take(2, ({ c: 'K', q: 'K', x: 'K S' })[c] || c.toUpperCase()); continue; }
+      if (c === 'y') { take(1, start || vow(nx) ? 'Y' : (s.length <= 3 ? 'A I' : 'I')); continue; }
+      if (c === 'c') { take(1, nx && 'eiy'.includes(nx) ? 'S' : 'K'); continue; }
+      if (c === 'x') { take(1, 'K S'); continue; }
+      if (c === 'q') { take(1, 'K'); continue; }
+      if (c === 'j') { take(1, 'J'); continue; }
+      if (c === 'g' && silentE && end) { take(1, 'J'); continue; }
+      if (c === 's' && end && out.length && !['P', 'T', 'K', 'F', 'TH'].includes(out[out.length - 1].p)) { take(1, 'Z'); continue; }
+      const one = { a: 'AE', e: 'E', i: 'IH', o: end ? 'O U' : 'A', u: 'UH' };
+      if (one[c]) { take(1, one[c]); continue; }
+      if ('bdfhklmnprstvwz'.includes(c)) { take(1, c.toUpperCase()); continue; }
+      i++;
+    }
+    if (silentE && out.length) out[out.length - 1].src += 'e';
+    if (endLe) { out.push({ p: 'UH', src: '' }, { p: 'L', src: 'le' }); }
+    return out.filter(x => PH[x.p]);
+  }
+  // split into syllables: each vowel (or vowel pair) with the consonants around it
+  function syllables(text) {
+    const res = [];
+    text.split(/\s+/).filter(Boolean).forEach(word => {
+      const ph = g2p(word);
+      if (!ph.length) return;
+      const nuc = [];
+      for (let k = 0; k < ph.length; k++) {
+        if (isVowel(ph[k].p)) { const last = nuc[nuc.length - 1]; if (last && last[1] === k - 1 && last[1] - last[0] < 1) last[1] = k; else nuc.push([k, k]); }
+      }
+      const word0 = res.length;
+      if (!nuc.length) { res.push({ onset: ph.map(x => x.p), nucleus: [], coda: [], text: word }); }
+      else {
+        nuc.forEach(([a, b], j) => {
+          const prevEnd = j ? nuc[j - 1][1] + 1 : 0, nextStart = j < nuc.length - 1 ? nuc[j + 1][0] : ph.length;
+          let onsetStart = prevEnd;
+          if (j) { const gap = a - prevEnd; if (gap >= 2) onsetStart = prevEnd + 1; }
+          const codaEnd = j < nuc.length - 1 ? (nextStart - (b + 1) >= 2 ? b + 2 : b + 1) : ph.length;
+          const sl = (x, y) => ph.slice(x, y);
+          res.push({ onset: sl(onsetStart, a).map(x => x.p), nucleus: sl(a, b + 1).map(x => x.p), coda: sl(b + 1, codaEnd).map(x => x.p),
+            text: sl(j ? onsetStart : 0, codaEnd).map(x => x.src).join('') });
+        });
+        // leftover letters (from the gaps) are already in the codas; tidy the shown text
+      }
+      res[res.length - 1].wordEnd = true;
+      if (res[word0]) res[word0].wordStart = true;
+    });
+    return res;
+  }
+  // turn sounds into timed throat shapes
+  const BASE = { tipC: 0, tipPos: 0, lipC: 0, round: 0, closure: 0, velum: 0, breath: 0, voice: 1 };
+  function vowelShape(p) { const v = PH[p] || PH.UH; return { tx: v.tx, ty: v.ty, round: v.round || 0, tipC: v.tipC || 0, tipPos: v.tipPos || 0 }; }
+  function consonant(p, next, voicedCtx) {
+    const c = PH[p], vs = vowelShape(next);
+    if (!c) return [];
+    if (c.kind === 'affric') return [...consonant(c.parts[0], next, voicedCtx).slice(0, 1), ...consonant(c.parts[1], next, voicedCtx).map((s, i) => (i ? s : { ...s, burst: true }))];
+    if (c.kind === 'stop') {
+      const hold = { ...BASE, ...vs, closure: 1, place: c.place, voice: c.voiced ? 1 : 0, dur: 0.065, label: p };
+      return c.voiced ? [hold] : [hold, { ...BASE, ...vs, voice: 0, breath: 0.9, burst: true, dur: 0.05, label: p }];
+    }
+    if (c.kind === 'fric') return [{ ...BASE, ...vs, tipC: c.tipC || 0, tipPos: c.tipPos || 0, lipC: c.lipC || 0, round: c.round || vs.round, voice: c.voiced ? 1 : 0, breath: c.voiced ? 0.35 : 1, dur: 0.12, label: p }];
+    if (c.kind === 'h') return [{ ...BASE, ...vs, voice: 0, breath: 1, dur: 0.08, label: p }];
+    if (c.kind === 'nasal') return [{ ...BASE, ...vs, closure: 1, place: c.place, velum: 1, voice: 1, dur: 0.1, label: p }];
+    if (c.kind === 'approx') return [{ ...BASE, ...vs, tipC: c.tipC, tipPos: c.tipPos, round: c.round || vs.round, tx: c.tx !== undefined ? c.tx : vs.tx, ty: c.ty !== undefined ? c.ty : vs.ty, dur: 0.08, label: p }];
+    if (c.kind === 'glide') return [{ ...BASE, tx: c.tx, ty: c.ty, round: c.round || 0, dur: 0.07, label: p }];
+    return [];
+  }
+  // sounds before the vowel, then the vowel held; stops pop open into it
+  function onsetSegs(syl) {
+    const next = syl.nucleus[0] || 'UH', segs = [];
+    syl.onset.forEach((p, i) => {
+      const s = consonant(p, next);
+      if (segs.length && PH[syl.onset[i - 1]] && PH[syl.onset[i - 1]].kind === 'stop' && PH[syl.onset[i - 1]].voiced && s[0]) s[0] = { ...s[0], burst: true };
+      segs.push(...s);
+    });
+    if (syl.nucleus.length) {
+      const prev = syl.onset[syl.onset.length - 1], popIn = prev && PH[prev] && PH[prev].kind === 'stop' && PH[prev].voiced;
+      segs.push({ ...BASE, ...vowelShape(syl.nucleus[0]), burst: !!popIn, dur: Infinity, label: syl.nucleus[0] });
+    } else if (segs.length) {
+      segs[segs.length - 1] = { ...segs[segs.length - 1], dur: Infinity };   // "mmm", "shh": hold the last sound
+    }
+    return segs;
+  }
+  // the rest of the vowel (a glide like "ai") and the sounds after it, then silence
+  function codaSegs(syl) {
+    const segs = [];
+    if (syl.nucleus.length > 1) segs.push({ ...BASE, ...vowelShape(syl.nucleus[1]), dur: 0.11, label: syl.nucleus[1] });
+    const last = syl.nucleus[syl.nucleus.length - 1] || 'UH';
+    syl.coda.forEach((p, i) => {
+      const s = consonant(p, last);
+      if (i && PH[syl.coda[i - 1]] && PH[syl.coda[i - 1]].kind === 'stop' && s[0]) s[0] = { ...s[0], burst: true };
+      segs.push(...s);
+    });
+    const lastC = syl.coda[syl.coda.length - 1];
+    const tail = { ...BASE, ...vowelShape(last), voice: 0, dur: 0.06, label: '' };
+    if (lastC && PH[lastC] && PH[lastC].kind === 'stop' && PH[lastC].voiced) tail.burst = true;
+    segs.push(tail);
+    return segs;
+  }
+
+  const ENGINE_SRC = String.raw`
+// The throat: a tube of N sections (a Kelly-Lochbaum waveguide) with a nose branching off it.
+// Air waves travel along both tubes and partly bounce wherever they get wider or narrower.
+// Vocal folds feed it from below; noise is added where the tube is narrow (hiss) and when a
+// closure opens (a pop). Several of these run side by side for harmony.
+class TractEngine {
+  constructor(sr) {
+    this.sr = sr; this.M = 84;
+    const F = n => new Float64Array(n + 2);
+    this.R = F(this.M); this.L = F(this.M); this.jR = F(this.M); this.jL = F(this.M);
+    this.d = F(this.M); this.tgt = F(this.M); this.A = F(this.M); this.refl = F(this.M); this.newRefl = F(this.M); this.amp = F(this.M);
+    this.nR = F(56); this.nL = F(56); this.njR = F(56); this.njL = F(56); this.nd = F(56); this.nA = F(56); this.nrefl = F(56); this.namp = F(56);
+    this.rL = 0; this.rR = 0; this.rN = 0; this.oL = 0; this.oR = 0; this.oN = 0;
+    this.p = { freq: 140, voice: 0, breath: 0, tx: 0, ty: 0, cmin: 0.38, tipC: 0, tipPos: 0, lipC: 0, round: 0, place: 0.97, closure: 0, burst: 0,
+      velum: 0, nasal: 0, N: 44, vib: 0.005, vibRate: 5.3, bend: 0, gain: 1, glide: 0.002, tense: 0.6, breathy: 0.1, rough: 0 };
+    this.N = 44; this.f = 140; this.ph = 0; this.vi = 0; this.br = 0; this.prevG = 0; this.g = 0; this.burstEnv = 0;
+    this.lpA = 0; this.lpF = 0; this.out1 = 0; this.dc = 0; this.vibPh = Math.random(); this.env = 0; this.cycAmp = 1; this.cycJit = 1; this.sub = false;
+    this.fric = [];
+    this.reset();
+  }
+  reset() {
+    const N = this.N, s = N / 44;
+    this.R.fill(0); this.L.fill(0); this.nR.fill(0); this.nL.fill(0);
+    for (let i = 0; i < this.M; i++) this.d[i] = 1.5;
+    this.NL = Math.max(8, Math.round(28 * s));
+    this.ns = N - this.NL + 1;                       // where the nose leaves the mouth (the soft palate)
+    for (let i = 0; i < this.NL; i++) {
+      const u = i / this.NL;
+      let dd = i < 7 * s ? 0.4 + 1.6 * (i / (7 * s)) : 0.5 + 1.5 * (1 - u);
+      this.nd[i] = Math.min(dd, 1.9);
+    }
+    this.nd[0] = 0.01;
+    this.calc(); this.calc();
+  }
+  set(q) {
+    const pb = this.p.burst;
+    Object.assign(this.p, q);
+    if (this.p.burst !== pb) this.burstEnv = 1;
+    const n = Math.max(12, Math.min(this.M, this.p.N | 0));
+    if (n !== this.N) { this.N = n; this.reset(); }
+  }
+  shape() {
+    const N = this.N, p = this.p, s = N / 44, t = this.tgt;
+    const blade = Math.round(10 * s), tip = Math.round(32 * s), lip = Math.round(39 * s);
+    for (let i = 0; i < N; i++) t[i] = i < 7 * s ? 0.6 : i < blade ? 1.1 : 1.5;
+    // vowels: the tongue narrows the tube at one place. Front-high "ee", back-high "oo", low "ah"; the middle is "uh".
+    const tx = Math.max(-1, Math.min(1, p.tx)), ty = Math.max(-1, Math.min(1, p.ty));
+    const fx = (tx + 1) / 2, low = (1 - ty) / 2, tight = Math.min(1, Math.hypot(tx, ty));
+    const loc = ((0.54 + 0.26 * fx) * (1 - low) + 0.3 * low) * N;
+    const w = 0.2 * N, dc = 1.5 + (p.cmin - 1.5) * tight;
+    for (let i = blade; i < lip; i++) {
+      let v = 1.5;
+      if (i > loc + w) v += 0.9 * low * tight;
+      if (i < loc - w && i > 7 * s) v += 0.7 * fx * (1 - low) * tight;
+      const k = Math.abs(i - loc) / w;
+      if (k < 1) { const bump = Math.cos(Math.PI / 2 * k) ** 2; v = v + (dc - v) * bump; }
+      t[i] = v;
+    }
+    for (let i = lip; i < N; i++) { const open = 1.5 * (1 - 0.8 * p.round); t[i] = open * (1 - p.lipC) + 0.06 * p.lipC; }
+    if (p.tipC > 0.01) {
+      const ix = Math.max(blade, Math.min(N - 2, tip + Math.round((2 + p.tipPos) * s))), c = 1.5 + (0.12 - 1.5) * p.tipC;
+      for (let i = blade; i < N; i++) t[i] = Math.min(t[i], c + 0.22 * (i - ix) * (i - ix) / s);
+    }
+    if (p.closure > 0.001) {
+      const ix = Math.round(p.place * (N - 1)), c = (1 - p.closure) * 4;
+      for (let i = 0; i < N; i++) t[i] = Math.min(t[i], c + 0.3 * (i - ix) * (i - ix) / s);
+    }
+    for (let i = 0; i < N; i++) if (t[i] < 0) t[i] = 0;
+  }
+  calc() {
+    this.shape();
+    const N = this.N, d = this.d, t = this.tgt, A = this.A;
+    for (let i = 0; i < N; i++) {
+      const diff = t[i] - d[i];
+      d[i] += diff * (diff < 0 ? 0.45 : this.burstEnv > 0.2 ? 0.5 : 0.22);
+      if (d[i] < 0) d[i] = 0;
+      A[i] = d[i] * d[i];
+    }
+    for (let i = 1; i < N; i++) {
+      this.refl[i] = this.newRefl[i];
+      const s = A[i - 1] + A[i];
+      this.newRefl[i] = s < 1e-6 ? 0.999 : (A[i - 1] - A[i]) / s;
+    }
+    // the nose: its opening (the soft palate) follows the velum and the nasal setting
+    const vt = 0.01 + 0.45 * Math.max(this.p.velum, this.p.nasal);
+    this.nd[0] += (vt - this.nd[0]) * 0.3;
+    for (let i = 0; i < this.NL; i++) this.nA[i] = this.nd[i] * this.nd[i];
+    for (let i = 1; i < this.NL; i++) { const s = this.nA[i - 1] + this.nA[i]; this.nrefl[i] = s < 1e-6 ? 0.999 : (this.nA[i - 1] - this.nA[i]) / s; }
+    this.oL = this.rL; this.oR = this.rR; this.oN = this.rN;
+    const ns = this.ns, sum = A[ns] + A[ns + 1] + this.nA[0];
+    if (sum > 1e-6) { this.rL = (2 * A[ns] - sum) / sum; this.rR = (2 * A[ns + 1] - sum) / sum; this.rN = (2 * this.nA[0] - sum) / sum; }
+    this.fric.length = 0;
+    for (let i = 2; i < N - 1; i++) if (d[i] < 0.36 && d[i] > 0.01) this.fric.push(i, (0.36 - d[i]) / 0.36);
+  }
+  process(out, n) {
+    const p = this.p, sr = this.sr, N = this.N, R = this.R, L = this.L, jR = this.jR, jL = this.jL;
+    const nR = this.nR, nL = this.nL, njR = this.njR, njL = this.njL, NL = this.NL, ns = this.ns;
+    this.calc();
+    const fade = 0.9995, gRefl = 0.75, lipRefl = -0.85;
+    const tf = p.freq * Math.pow(2, p.bend / 12);
+    const place = Math.max(1, Math.min(N - 1, Math.round(p.place * (N - 1))));
+    const Tp = 0.48 - 0.14 * p.tense, Tn = 0.28 - 0.14 * p.tense;
+    for (let s = 0; s < n; s++) {
+      this.vibPh += p.vibRate / sr; if (this.vibPh > 1) this.vibPh -= 1;
+      this.f += (tf - this.f) * p.glide;
+      const f = this.f * this.cycJit * (1 + p.vib * Math.sin(6.283185 * this.vibPh));
+      this.vi += (p.voice - this.vi) * (p.voice > this.vi ? 0.0015 : 0.0005);
+      this.br += (p.breath - this.br) * 0.0015;
+      this.ph += f / sr;
+      if (this.ph >= 1) {
+        this.ph -= 1;
+        // every pulse is a little different: roughness adds jitter, shimmer and, past halfway, a growl
+        this.sub = !this.sub;
+        this.cycJit = 1 + p.rough * 0.045 * (Math.random() - 0.5);
+        this.cycAmp = (1 - p.rough * 0.35 * Math.random()) * (p.rough > 0.5 && this.sub ? 1 - (p.rough - 0.5) * 1.3 : 1);
+      }
+      const ph = this.ph;
+      const g = ph < Tp ? 0.5 * (1 - Math.cos(Math.PI * ph / Tp)) : ph < Tp + Tn ? Math.cos(Math.PI * (ph - Tp) / (2 * Tn)) : 0;
+      const voiced = (g - this.prevG) * (sr / (f * 5)) * this.vi * this.cycAmp;
+      this.prevG = g; this.g = g;
+      const white = Math.random() * 2 - 1;
+      this.lpA += (white - this.lpA) * 0.3;
+      this.lpF += (white - this.lpF) * 0.45;
+      const hiss = white - this.lpF;
+      const air = Math.max(this.vi * 0.7, this.br);
+      const glot = voiced + this.lpA * (this.vi * (0.25 + g) * (0.05 + 0.3 * p.breathy) + 0.3 * this.br);
+      this.burstEnv *= 0.9993;
+      let lip = 0, nose = 0;
+      for (let it = 0; it < 2; it++) {
+        const lam = (s + it * 0.5) / n;
+        jR[0] = L[0] * gRefl + glot;
+        jL[N] = R[N - 1] * lipRefl;
+        for (let i = 1; i < N; i++) {
+          const r = this.refl[i] * (1 - lam) + this.newRefl[i] * lam;
+          const w = r * (R[i - 1] + L[i]);
+          jR[i] = R[i - 1] - w; jL[i] = L[i] + w;
+        }
+        // the three-way junction where the nose leaves the mouth
+        let r = this.oL * (1 - lam) + this.rL * lam;
+        jL[ns] = r * R[ns - 1] + (1 + r) * (nL[0] + L[ns]);
+        r = this.oR * (1 - lam) + this.rR * lam;
+        jR[ns] = r * L[ns] + (1 + r) * (R[ns - 1] + nL[0]);
+        r = this.oN * (1 - lam) + this.rN * lam;
+        njR[0] = r * nL[0] + (1 + r) * (L[ns] + R[ns - 1]);
+        for (let k = 0; k < this.fric.length; k += 2) { const i = this.fric[k], a = this.fric[k + 1] * air * 0.3 * hiss; jR[i] += a; jL[i] += a; }
+        if (this.burstEnv > 0.005) { const b = hiss * this.burstEnv * 0.7; jR[place] += b; jL[place] += b; }
+        for (let i = 0; i < N; i++) { R[i] = jR[i] * fade; L[i] = jL[i + 1] * fade; }
+        lip += R[N - 1];
+        // the nose
+        njL[NL] = nR[NL - 1] * lipRefl;
+        for (let i = 1; i < NL; i++) { const w = this.nrefl[i] * (nR[i - 1] + nL[i]); njR[i] = nR[i - 1] - w; njL[i] = nL[i] + w; }
+        for (let i = 0; i < NL; i++) { nR[i] = njR[i] * fade; nL[i] = njL[i + 1] * fade; }
+        nose += nR[NL - 1];
+      }
+      let y = (lip + nose) * 0.5;
+      this.out1 += (y - this.out1) * 0.6; y = this.out1;
+      this.dc += (y - this.dc) * 0.0008; y -= this.dc;
+      const ay = Math.abs(y); this.env += (ay - this.env) * (ay > this.env ? 0.002 : 0.0002);
+      y *= Math.min(1, 0.32 / Math.max(1e-4, this.env));
+      out[s] = y * p.gain;
+    }
+    for (let i = 0; i < N; i++) { const a = Math.abs(R[i] + L[i]); this.amp[i] = Math.max(a, this.amp[i] * 0.85); }
+    for (let i = 0; i < NL; i++) { const a = Math.abs(nR[i] + nL[i]); this.namp[i] = Math.max(a, this.namp[i] * 0.85); }
+  }
+}
+
+// Runs one throat per voice (the lead plus harmony voices) and plays timed letter sequences.
+// A sequence is a list of segments; each segment sets the shape of the throat for a while
+// ("dur" seconds, or Infinity to hold) and can start with a pop ("burst").
+class Voicebox {
+  constructor(sr) {
+    this.sr = sr; this.e = [new TractEngine(sr)]; this.p = {}; this.harm = []; this.seq = null; this.si = 0; this.st = 0; this.bc = 0;
+    this.buf = new Float32Array(128); this.seqId = 0;
+  }
+  set(q) {
+    if (q.harm) {
+      this.harm = q.harm;
+      while (this.e.length < 1 + this.harm.length) { const t = new TractEngine(this.sr); this.e.push(t); }
+      this.e.length = 1 + this.harm.length;
+    }
+    if (q.seq !== undefined) {
+      this.seq = q.seq && q.seq.length ? q.seq : null; this.si = 0; this.st = 0; this.seqId = q.seqId || 0;
+      if (this.seq && this.seq[0].burst) this.bc++;
+    }
+    for (const k in q) if (k !== 'seq' && k !== 'harm' && k !== 'seqId') this.p[k] = q[k];
+  }
+  merged() {
+    const m = Object.assign({}, this.p);
+    if (this.seq) {
+      const s = this.seq[this.si];
+      for (const k in s) if (k !== 'dur' && k !== 'burst' && k !== 'label') m[k] = s[k];
+      if (s.tx !== undefined) { m.tx = s.tx + (this.p.mx || 0) * 0.6; m.ty = s.ty + (this.p.my || 0) * 0.6; }
+      if (s.freqMul) m.freq = this.p.freq * s.freqMul;
+    }
+    if (this.p.whisper) { m.voice = 0; m.breath = 1; }
+    m.burst = (this.p.burst || 0) + this.bc;
+    return m;
+  }
+  process(out, n) {
+    if (this.seq) {
+      this.st += n / this.sr;
+      const s = this.seq[this.si];
+      if (this.st >= s.dur) {
+        this.si++; this.st = 0;
+        if (this.si >= this.seq.length) this.seq = null;
+        else if (this.seq[this.si].burst) this.bc++;
+      }
+    }
+    const m = this.merged(), k = this.e.length, gl = 1 / Math.sqrt(k);
+    out.fill(0);
+    for (let v = 0; v < k; v++) {
+      const q = v ? Object.assign({}, m, { freq: m.freq * this.harm[v - 1], gain: m.gain * 0.85 }) : m;
+      this.e[v].set(q);
+      const b = this.buf.length >= n ? this.buf : (this.buf = new Float32Array(n));
+      this.e[v].process(b, n);
+      for (let i = 0; i < n; i++) out[i] += b[i] * gl;
+    }
+  }
+  vis() {
+    const e = this.e[0], N = e.N;
+    return { d: Array.from(e.d.subarray(0, N)), a: Array.from(e.amp.subarray(0, N)), nd: Array.from(e.nd.subarray(0, e.NL)), na: Array.from(e.namp.subarray(0, e.NL)),
+      ns: e.ns, g: e.g, v: e.vi, b: e.br, N, seq: this.seq ? this.si : -1, seqId: this.seqId, voices: this.e.length };
+  }
+}
+`;
+
+  // ---------------------------------------------------------------- settings
+  const NAMES = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
+  const SCALES = [
+    { name: 'Minor', steps: [0, 2, 3, 5, 7, 8, 10] }, { name: 'Major', steps: [0, 2, 4, 5, 7, 9, 11] }, { name: 'Dorian', steps: [0, 2, 3, 5, 7, 9, 10] },
+    { name: 'Hijaz', steps: [0, 1, 4, 5, 7, 8, 10] }, { name: 'Pentatonic', steps: [0, 3, 5, 7, 10] }, { name: 'Whole tone', steps: [0, 2, 4, 6, 8, 10] },
+  ];
+  const BODIES = [{ name: 'Tenor', N: 44, oct: 3 }, { name: 'Alto', N: 38, oct: 4 }, { name: 'Child', N: 31, oct: 4 }, { name: 'Giant', N: 60, oct: 2 }, { name: 'Bird', N: 20, oct: 5 }];
+  const MODES = ['Free', 'Lyric', 'Chant'];
+  const HARMS = [{ name: 'off', deg: [] }, { name: '3rd', deg: [2] }, { name: '5th', deg: [4] }, { name: 'octave down', deg: ['o'] }, { name: 'triad', deg: [2, 4] }, { name: 'choir', deg: ['o', 2, 4] }];
+  const MELODIES = ['walk', 'arp', 'echo', 'drone'];
+  const GLIDES = [{ name: 'quick', k: 0.006 }, { name: 'smooth', k: 0.0025 }, { name: 'slow', k: 0.0008 }];
+  const VISUALS = ['Tunnel', 'Ribbon', 'Bloom'];
+  const ARPS = ['off', 'up', 'down', 'up-down', 'random', 'as played'];
+  const ARP_RATES = [{ name: '1/4', n: 1 }, { name: '1/8', n: 2 }, { name: '1/8 triplet', n: 3 }, { name: '1/16', n: 4 }];
+  const ARP_LETTERS = ['', 'D', 'T', 'B', 'M', 'N', 'L', 'W'];
+  const pct = v => Math.round(v * 100) + '%';
+  const SET = [
+    { k: 'mode', name: 'Mode', opts: MODES },
+    { k: 'body', name: 'Body', opts: BODIES.map(b => b.name) },
+    { k: 'size', name: 'Throat size', min: -3, max: 3, step: 1, fmt: v => (v > 0 ? '+' : '') + v * 10 + '%' },
+    { k: 'tense', name: 'Tension', min: 0, max: 1, step: 0.1, fmt: pct },
+    { k: 'breathy', name: 'Breath', min: 0, max: 1, step: 0.1, fmt: pct },
+    { k: 'rough', name: 'Rough / growl', min: 0, max: 1, step: 0.1, fmt: pct },
+    { k: 'nasal', name: 'Nasal', min: 0, max: 1, step: 0.1, fmt: pct },
+    { k: 'vib', name: 'Vibrato', min: 0, max: 1, step: 0.1, fmt: pct },
+    { k: 'vibRate', name: 'Vibrato speed', min: 3, max: 8, step: 0.5, fmt: v => v.toFixed(1) + ' Hz' },
+    { k: 'glide', name: 'Glide', opts: GLIDES.map(g => g.name) },
+    { k: 'harm', name: 'Harmony', opts: HARMS.map(h => h.name) },
+    { k: 'melody', name: 'Chant melody', opts: MELODIES },
+    { k: 'bpm', name: 'Tempo', min: 60, max: 200, step: 5, fmt: v => v + ' bpm' },
+    { k: 'arp', name: 'Arpeggiator', opts: ARPS },
+    { k: 'arpRate', name: 'Arp speed', opts: ARP_RATES.map(r => r.name) },
+    { k: 'arpOct', name: 'Arp octaves', min: 1, max: 3, step: 1, fmt: v => String(v) },
+    { k: 'arpGate', name: 'Arp note length', min: 0.2, max: 1, step: 0.1, fmt: v => (v >= 1 ? 'legato' : pct(v)) },
+    { k: 'arpAttack', name: 'Arp letter (Free)', opts: ARP_LETTERS.map(l => l || 'none') },
+    { k: 'scale', name: 'Scale', opts: SCALES.map(s => s.name) },
+    { k: 'root', name: 'Key', min: 0, max: 11, step: 1, fmt: v => NAMES[v], wrap: true },
+    { k: 'echo', name: 'Echo', min: 0, max: 0.8, step: 0.1, fmt: pct },
+    { k: 'verb', name: 'Reverb', min: 0, max: 1, step: 0.1, fmt: pct },
+    { k: 'visual', name: 'Visual', opts: VISUALS },
+  ];
+  const DEFAULTS = { mode: 1, body: 0, size: 0, tense: 0.6, breathy: 0.1, rough: 0, nasal: 0, vib: 0.3, vibRate: 5.3, glide: 1, harm: 0, melody: 0, bpm: 110, scale: 0, root: 2, echo: 0.25, verb: 0.3, visual: 0, octave: 3, arp: 0, arpRate: 1, arpOct: 1, arpGate: 0.6, arpAttack: 1 };
+  const S = Object.assign({}, DEFAULTS);
+  try { Object.assign(S, JSON.parse(localStorage.getItem('airway-settings') || '{}')); } catch (_) {}
+  const saveS = () => { try { localStorage.setItem('airway-settings', JSON.stringify(S)); } catch (_) {} };
+  const PRESETS = ['la la la', 'hello world', 'sing to me', 'robot love', 'ooh aah ooh', 'mama mia', 'doo be doo wop', 'electric night', 'make it shine', 'one two three four', 'mmm shh'];
+  let customs = [];
+  try { customs = JSON.parse(localStorage.getItem('airway-phrases') || '[]'); } catch (_) {}
+  let phrase = 'hello world';
+  try { phrase = localStorage.getItem('airway-phrase') || phrase; } catch (_) {}
+  let syl = syllables(phrase), sylPos = 0, singing = -1;
+  function setPhrase(t) {
+    const s = syllables(t);
+    if (!s.length) { flash('No sounds in that'); return; }
+    phrase = t; syl = s; sylPos = 0; singing = -1;
+    try { localStorage.setItem('airway-phrase', t); } catch (_) {}
+    flash('“' + t + '”');
+  }
+
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const mod = (a, n) => ((a % n) + n) % n;
+  const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+  const NOTE_BTNS = ['left', 'down', 'right', 'up', 'y', 'b', 'a', 'x'];
+  const GLYPH = { left: '◀', down: '▼', right: '▶', up: '▲', y: 'Y', b: 'B', a: 'A', x: 'X' };
+  const WHEEL = ['T', 'S', 'SH', 'F', 'M', 'N', 'K', 'L'];        // up, up-right, right, … for R2 + right stick; centre is P
+  const state = { started: false, toast: '', toastUntil: 0, page: null, cursor: 0, wcursor: 0, startAt: 0, startHeld: false, selAt: 0, selHeld: false, used: false };
+  function flash(m) { state.toast = m; state.toastUntil = performance.now() + 1300; }
+
+  // ---------------------------------------------------------------- audio
+  let ctx = null, node = null, send = () => {}, vis = null, echoSend = null, rvGain = null, lastSeq = null;
+  async function ensureAudio() {
+    if (ctx) { if (ctx.state === 'suspended') ctx.resume().catch(() => {}); return; }
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) { flash('Audio not supported'); return; }
+    ctx = new AC({ latencyHint: 'interactive' });
+    const out = ctx.createGain();
+    const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4;
+    const conv = ctx.createConvolver(), len = Math.floor(ctx.sampleRate * 2.6), ir = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (let c = 0; c < 2; c++) { const dd = ir.getChannelData(c); for (let i = 0; i < len; i++) dd[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2); }
+    conv.buffer = ir; rvGain = ctx.createGain();
+    echoSend = ctx.createGain();
+    const dl = ctx.createDelay(2); dl.delayTime.value = 0.33; const fb = ctx.createGain(); fb.gain.value = 0.35;
+    const damp = ctx.createBiquadFilter(); damp.type = 'lowpass'; damp.frequency.value = 2600;
+    out.connect(comp); comp.connect(ctx.destination);
+    out.connect(conv); conv.connect(rvGain); rvGain.connect(comp);
+    out.connect(echoSend); echoSend.connect(dl); dl.connect(damp); damp.connect(fb); fb.connect(dl); damp.connect(comp);
+    applyFx();
+    try {
+      if (!ctx.audioWorklet) throw new Error('no worklet');
+      const src = ENGINE_SRC + `
+class AirwayProc extends AudioWorkletProcessor {
+  constructor() { super(); this.v = new Voicebox(sampleRate); this.k = 0; this.port.onmessage = ev => this.v.set(ev.data); }
+  process(ins, outs) { const o = outs[0], ch = o[0]; this.v.process(ch, ch.length); for (let c = 1; c < o.length; c++) o[c].set(ch); if (++this.k % 6 === 0) this.port.postMessage(this.v.vis()); return true; }
+}
+registerProcessor('airway-proc', AirwayProc);`;
+      const url = URL.createObjectURL(new Blob([src], { type: 'application/javascript' }));
+      await ctx.audioWorklet.addModule(url);
+      node = new AudioWorkletNode(ctx, 'airway-proc', { numberOfInputs: 0, outputChannelCount: [1] });
+      node.port.onmessage = e => { vis = e.data; };
+      send = q => node.port.postMessage(q);
+    } catch (e) {
+      const Box = new Function(ENGINE_SRC + '\nreturn Voicebox;')();
+      const vb = new Box(ctx.sampleRate);
+      node = ctx.createScriptProcessor(1024, 0, 1);
+      let k = 0;
+      node.onaudioprocess = ev => { const ch = ev.outputBuffer.getChannelData(0); for (let o = 0; o < ch.length; o += 128) vb.process(ch.subarray(o, o + 128), 128); if (++k % 2 === 0) vis = vb.vis(); };
+      send = q => vb.set(q);
+    }
+    node.connect(out);
+    lastSent = ''; push();
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+  }
+  function applyFx() {
+    if (!ctx) return;
+    echoSend.gain.setTargetAtTime(S.echo, ctx.currentTime, 0.05);
+    rvGain.gain.setTargetAtTime(S.verb * 0.5, ctx.currentTime, 0.05);
+  }
+
+  // ---------------------------------------------------------------- pitch
+  const steps = () => SCALES[S.scale].steps;
+  const midiAtDeg = d => { const st = steps(), n = st.length; return 12 * (S.octave + 1) + S.root + st[mod(d, n)] + 12 * Math.floor(d / n); };
+  let lastMidi = 50, lastDeg = 0;
+  function harmFor(deg) {
+    const m = midiAtDeg(deg), n = steps().length;
+    return HARMS[S.harm].deg.map(o => Math.pow(2, ((o === 'o' ? m - 12 : midiAtDeg(deg + o)) - m) / 12));
+  }
+  function playDeg(deg, midi) { lastDeg = deg; lastMidi = midi !== undefined ? midi : midiAtDeg(deg); send({ harm: harmFor(deg) }); }
+
+  // ---------------------------------------------------------------- what the throat should be doing right now
+  const held = [];
+  let tileDeg = -1, latch = false, tongueTouch = null, letter = null;
+  const sounding = () => held.length > 0 || tileDeg >= 0 || latch;
+  function tongue() { return tongueTouch || H.sticks.L.v; }
+  function manual() {
+    const T = tongue(), Rs = H.sticks.R.v, B = BODIES[S.body], free = S.mode === 0;
+    return {
+      freq: mtof(lastMidi), voice: free && sounding() && !S.arp ? 1 : 0, breath: 0, whisper: H.isDown('l2') ? 1 : 0,
+      tx: free ? T.x : 0, ty: free ? T.y : 0, round: free ? clamp(-T.x * 1.2, 0, 1) * clamp(T.y + 0.8, 0, 1) : 0, mx: free ? 0 : T.x, my: free ? 0 : T.y,
+      tipC: free ? Math.max(0, Rs.y) : 0, tipPos: 0, lipC: free ? Math.max(0, -Rs.y) : 0, bend: Rs.x * 2,
+      closure: 0, place: 0.97, velum: 0, nasal: S.nasal,
+      N: Math.round(B.N * (1 + S.size * 0.1)), vib: S.vib * 0.025, vibRate: S.vibRate, glide: GLIDES[S.glide].k,
+      tense: S.tense, breathy: S.breathy, rough: S.rough, gain: 0.6,
+    };
+  }
+  let lastSent = '';
+  function push() { const p = manual(), k = JSON.stringify(p); if (k !== lastSent) { lastSent = k; send(p); } }
+  function sendSeq(segs) { lastSeq = segs; send(Object.assign(manual(), { seq: segs })); }
+
+  // ---------------------------------------------------------------- Lyric: every note sings the next syllable
+  function lyricOn(idx) {
+    if (!syl.length) return;
+    const i = idx !== undefined ? idx : sylPos;
+    singing = i; sylPos = (i + 1) % syl.length;
+    sendSeq(onsetSegs(syl[i]));
+  }
+  function lyricOff() { if (singing < 0) return; sendSeq(codaSegs(syl[singing])); singing = -1; }
+
+  // ---------------------------------------------------------------- Chant: sings the phrase by itself
+  const chant = { on: false, base: 0, j: 0, next: 0, off: 0, offPending: false, walk: 0 };
+  function chantDeg(j) {
+    const m = S.melody;
+    if (m === 3) return chant.base;
+    if (m === 1) return chant.base + [0, 2, 4, 7, 4, 2][j % 6];
+    if (m === 2) return chant.base + [0, 0, 4, 2, 1, 0, -1, 0][j % 8];
+    if (j === 0) chant.walk = 0;
+    else chant.walk = clamp(chant.walk + [-2, -1, -1, 1, 1, 2, 0][Math.floor(Math.random() * 7)], -2, 6);
+    return chant.base + (syl[j] && syl[j].wordEnd && j === syl.length - 1 ? 0 : chant.walk);
+  }
+  function chantStart() { chant.on = true; chant.j = 0; chant.next = performance.now() + 30; flash('Chant: ' + MELODIES[S.melody]); }
+  function chantStop() { chant.on = false; if (singing >= 0) lyricOff(); chant.offPending = false; }
+  setInterval(() => {
+    if (!chant.on || !ctx) return;
+    const now = performance.now(), step = 60000 / S.bpm / 2;
+    if (chant.offPending && now >= chant.off) { chant.offPending = false; lyricOff(); }
+    if (now >= chant.next) {
+      const j = chant.j % syl.length, sy = syl[j];
+      let len = sy.wordEnd ? 2 : 1;
+      if (j === syl.length - 1) len += 2;
+      const deg = chantDeg(j);
+      playDeg(deg);
+      lyricOn(j);
+      chant.off = now + len * step - Math.min(140, step * 0.45); chant.offPending = true;
+      if (j === syl.length - 1) chant.off = now + (len - 2) * step - Math.min(140, step * 0.45);
+      chant.next += len * step; if (chant.next < now) chant.next = now + step;
+      chant.j++;
+    }
+  }, 10);
+
+
+  // ---------------------------------------------------------------- the arpeggiator (Free and Lyric)
+  // one note held: its chord; several held: those notes. Free mode can start each note with a letter.
+  const arp = { running: false, next: 0, off: 0, offPending: false, i: 0, cur: -1, last: [] };
+  function heldDegs() {
+    const d = held.map(b => NOTE_BTNS.indexOf(b));
+    if (tileDeg >= 0) d.push(tileDeg);
+    if (d.length) arp.last = d.slice();
+    return d.length ? d : latch ? arp.last : [];
+  }
+  function arpNotes(order) {
+    const n = steps().length;
+    let base = S.arp === 5 ? order.slice() : [...new Set(order)].sort((a, b) => a - b);
+    if (base.length === 1) base = [base[0], base[0] + 2, base[0] + 4];
+    const out = [];
+    for (let o = 0; o < S.arpOct; o++) base.forEach(dg => out.push(dg + o * n));
+    if (S.arp === 2) out.reverse();
+    if (S.arp === 3 && out.length > 2) return out.concat(out.slice(1, -1).reverse());
+    return out;
+  }
+  function arpKick() { if (arp.running) return; arp.running = true; arp.i = 0; arp.next = performance.now(); }
+  function arpGateOn() {
+    if (S.mode === 1) { lyricOn(); return; }
+    const L = ARP_LETTERS[S.arpAttack];
+    const segs = L ? consonant(L, 'UH') : [];
+    const free = segs.map(s => { const c = Object.assign({}, s); delete c.tx; delete c.ty; delete c.round; if (c.dur > 0.07) c.dur = 0.07; return c; });
+    const popIn = L && PH[L].kind === 'stop' && PH[L].voiced;
+    free.push({ voice: 1, closure: 0, velum: 0, tipC: 0, lipC: 0, breath: 0, burst: !!popIn, dur: Infinity, label: '' });
+    sendSeq(free);
+  }
+  function arpGateOff() {
+    if (S.mode === 1) { lyricOff(); return; }
+    sendSeq([{ voice: 0, dur: 0.05, label: '' }]);
+  }
+  function arpStop() {
+    if (!arp.running) return;
+    arp.running = false; arp.offPending = false; arp.cur = -1;
+    arpGateOff();
+  }
+  setInterval(() => {
+    if (!arp.running || !ctx) return;
+    const now = performance.now(), step = 60000 / S.bpm / ARP_RATES[S.arpRate].n;
+    if (arp.offPending && now >= arp.off) { arp.offPending = false; arpGateOff(); }
+    if (now >= arp.next) {
+      const degs = heldDegs();
+      if (!degs.length) { arpStop(); return; }
+      const list = arpNotes(degs);
+      const deg = S.arp === 4 ? list[Math.floor(Math.random() * list.length)] : list[arp.i % list.length];
+      arp.i++; arp.cur = deg;
+      playDeg(deg); arpGateOn();
+      if (S.arpGate < 1) { arp.off = now + step * S.arpGate; arp.offPending = true; }
+      arp.next += step; if (arp.next < now - step) arp.next = now + step;
+    }
+  }, 5);
+
+  // ---------------------------------------------------------------- Free: R2 + right stick makes letters
+  function wheelLetter() {
+    const R = H.sticks.R.v;
+    if (Math.hypot(R.x, R.y) < 0.45) return 'P';
+    return WHEEL[mod(Math.round(Math.atan2(R.x, R.y) / (Math.PI / 4)), 8)];
+  }
+  function letterHold() {
+    const T = tongue(), next = { tx: T.x, ty: T.y };
+    const c = PH[letter], on = sounding();
+    let seg = consonant(letter, 'UH')[0];
+    seg = Object.assign({}, seg, next, { dur: Infinity });
+    if (c.kind === 'stop' || c.kind === 'nasal') seg.voice = on ? 1 : 0;
+    if (c.kind === 'fric') { seg.voice = on ? 1 : 0; seg.breath = on ? 0.35 : 1; }
+    if (c.kind === 'approx') seg.voice = on ? 1 : 0;
+    sendSeq([seg]);
+  }
+  function letterRelease() {
+    const c = PH[letter], T = tongue();
+    if (c.kind === 'stop') sendSeq([{ tipC: 0, lipC: 0, closure: 0, velum: 0, tx: T.x, ty: T.y, voice: sounding() ? 1 : 0, breath: sounding() ? 0 : 0.9, burst: true, dur: 0.06 }]);
+    else send({ seq: null });
+    letter = null;
+  }
+
+  // ---------------------------------------------------------------- buttons
+  function noteDown(deg) {
+    if (S.mode === 2) { chant.base = deg; if (!chant.on) chantStart(); return; }
+    if (S.arp) { arpKick(); return; }
+    playDeg(deg);
+    if (S.mode === 1) lyricOn(); else { if (letter) letterHold(); push(); }
+  }
+  function noteUp() {
+    if (S.mode === 2) return;
+    if (S.arp) { if (!sounding()) arpStop(); return; }
+    const top = held[held.length - 1];
+    if (top) { playDeg(NOTE_BTNS.indexOf(top)); push(); return; }
+    if (tileDeg >= 0) return;
+    if (S.mode === 1 && !latch) lyricOff();
+    push();
+  }
+  function onDown(b) {
+    first();
+    if (state.page) { pageKey(b); return; }
+    if (state.startHeld && b !== 'start') state.used = true;
+    if (state.selHeld && b !== 'select') state.used = true;
+    if (NOTE_BTNS.includes(b)) { const i = held.indexOf(b); if (i >= 0) held.splice(i, 1); held.push(b); noteDown(NOTE_BTNS.indexOf(b)); return; }
+    switch (b) {
+      case 'l1': S.octave = Math.max(1, S.octave - 1); saveS(); flash('Octave ' + S.octave); break;
+      case 'r1': S.octave = Math.min(6, S.octave + 1); saveS(); flash('Octave ' + S.octave); break;
+      case 'r2':
+        if (S.mode === 0) { letter = wheelLetter(); letterHold(); }
+        else if (singing >= 0) lyricOn(singing);           // Lyric / Chant: stutter the syllable
+        break;
+      case 'start': state.startHeld = true; state.startAt = performance.now(); state.used = false; break;
+      case 'select': state.selHeld = true; state.selAt = performance.now(); state.used = false; break;
+    }
+    push();
+  }
+  function onUp(b) {
+    if (b === 'start') {
+      const wasHeld = state.startHeld; state.startHeld = false;
+      if (wasHeld && !state.used && !state.page) {
+        if (S.mode === 0 || (S.mode === 1 && S.arp)) { latch = !latch; if (!latch && !sounding()) { arpStop(); push(); } flash(latch ? 'Hold: on' : 'Hold: off'); }
+        else if (S.mode === 1) { sylPos = 0; flash('From the start'); }
+        else if (chant.on) chantStop(); else chantStart();
+      }
+      push(); return;
+    }
+    if (b === 'select') {
+      const wasHeld = state.selHeld; state.selHeld = false;
+      if (wasHeld && !state.used && !state.page) setMode((S.mode + 1) % MODES.length);
+      return;
+    }
+    if (state.page) return;
+    if (b === 'r2' && letter) { letterRelease(); push(); return; }
+    const i = held.indexOf(b);
+    if (i >= 0) { held.splice(i, 1); noteUp(); }
+    push();
+  }
+  function setMode(m) {
+    chantStop(); arpStop(); latch = false; letter = null; send({ seq: null }); singing = -1;
+    S.mode = m; saveS(); flash(MODES[m] + (m === 1 ? ': each note sings the next syllable' : m === 2 ? ': START to begin' : ': sticks shape the sound'));
+  }
+  function onStick() {
+    if (letter && S.mode === 0) { const l = wheelLetter(); if (l !== letter) { letter = l; letterHold(); } }
+    push();
+  }
+  function first() { ensureAudio(); state.started = true; }
+  const H = createHandheld({ onDown, onUp, onFirst: first, onStick });
+
+  // ---------------------------------------------------------------- the two pages: Sound (hold START) and Words (hold SELECT)
+  function wordsList() { return ['✎  Type new words…', ...customs, ...PRESETS.filter(p => !customs.includes(p))]; }
+  function openPage(p) {
+    state.page = p; state.used = true;
+    held.length = 0; if (S.mode === 1) lyricOff(); push();
+    if (p === 'words') { const l = wordsList(), i = l.indexOf(phrase); state.wcursor = i > 0 ? i : 0; }
+  }
+  function changeSetting(row, dir) {
+    const s = SET[row];
+    if (s.opts) S[s.k] = mod(S[s.k] + dir, s.opts.length);
+    else { let v = Math.round((S[s.k] + dir * s.step) * 100) / 100; S[s.k] = s.wrap ? (v > s.max ? s.min : v < s.min ? s.max : v) : clamp(v, s.min, s.max); }
+    if (s.k === 'mode') { const m = S.mode; S.mode = -1; setMode(m); }
+    if (s.k === 'body') S.octave = BODIES[S.body].oct;
+    if (s.k === 'harm') send({ harm: harmFor(lastDeg) });
+    if (s.k === 'arp' && !S.arp) arpStop();
+    applyFx(); saveS(); push();
+  }
+  function pageKey(b) {
+    if (state.page === 'sound') {
+      if (b === 'up') state.cursor = mod(state.cursor - 1, SET.length);
+      if (b === 'down') state.cursor = mod(state.cursor + 1, SET.length);
+      if (b === 'left' || b === 'y') changeSetting(state.cursor, -1);
+      if (b === 'right' || b === 'a') changeSetting(state.cursor, 1);
+      if (b === 'b' || b === 'start') state.page = null;
+    } else if (state.page === 'words') {
+      const l = wordsList();
+      if (b === 'up') state.wcursor = mod(state.wcursor - 1, l.length);
+      if (b === 'down') state.wcursor = mod(state.wcursor + 1, l.length);
+      if (b === 'a' || b === 'right') { if (state.wcursor === 0) openTyping(''); else { setPhrase(l[state.wcursor]); state.page = null; } }
+      if (b === 'x') openTyping(state.wcursor ? l[state.wcursor] : '');
+      if (b === 'y' && customs.includes(l[state.wcursor])) { customs = customs.filter(c => c !== l[state.wcursor]); try { localStorage.setItem('airway-phrases', JSON.stringify(customs)); } catch (_) {} flash('Removed'); state.wcursor = Math.min(state.wcursor, wordsList().length - 1); }
+      if (b === 'b' || b === 'select') state.page = null;
+    }
+  }
+  // typing: a text box and the device's keyboard
+  function openTyping(initial) {
+    let box = document.getElementById('aw-type');
+    if (!box) {
+      box = document.createElement('div'); box.id = 'aw-type'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Type words to sing');
+      box.innerHTML = '<label for="aw-in">Words to sing</label><input id="aw-in" type="text" maxlength="80" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="done">' +
+        '<div class="row"><button type="button" data-a="ok">Use them</button><button type="button" data-a="cancel">Cancel</button></div>' +
+        '<p>If a word comes out wrong, spell it the way it sounds ("nite", "luv").</p>';
+      const inp = box.querySelector('input');
+      const done = ok => {
+        box.classList.remove('open');
+        const t = inp.value.trim().toLowerCase().replace(/\s+/g, ' ');
+        if (ok && t) {
+          customs = [t, ...customs.filter(c => c !== t)].slice(0, 12);
+          try { localStorage.setItem('airway-phrases', JSON.stringify(customs)); } catch (_) {}
+          setPhrase(t); state.page = null;
+        }
+        inp.blur();
+      };
+      box.addEventListener('click', e => { const a = e.target.dataset && e.target.dataset.a; if (a) done(a === 'ok'); });
+      inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); done(true); } if (e.key === 'Escape') { e.preventDefault(); done(false); } });
+    }
+    const stage = document.documentElement.classList.contains('devmode') && document.getElementById('dm-stage');
+    (stage || document.body).appendChild(box);
+    box.classList.add('open');
+    const inp = box.querySelector('input'); inp.value = initial || ''; setTimeout(() => { inp.focus(); inp.select(); }, 30);
+  }
+
+  // ---------------------------------------------------------------- the screen
+  const cv = document.getElementById('screen'), g = cv.getContext('2d');
+  const W = 480, HH = 360;
+  const C = { bg1: '#0c1a1d', bg2: '#05090a', cyan: '#7fd8cf', dim: '#5d8a85', amber: '#ffb24a', rose: '#f07f9c', violet: '#8f7bff', text: '#e4f1ee' };
+  const F = { display: '"Instrument Serif", Georgia, serif', mono: '"IBM Plex Mono", ui-monospace, monospace' };
+  function fit() { const dpr = Math.min(window.devicePixelRatio || 1, 3); cv.width = Math.round(cv.clientWidth * dpr); cv.height = Math.round(cv.clientWidth * 0.75 * dpr); g.setTransform(cv.width / W, 0, 0, cv.height / HH, 0, 0); }
+  window.addEventListener('resize', fit);
+  function mono(t, x, y, size = 10, col = C.dim, align = 'left', w = 400) { g.font = `${w} ${size}px ${F.mono}`; g.fillStyle = col; g.textAlign = align; g.textBaseline = 'alphabetic'; g.fillText(t, x, y); }
+  function serif(t, x, y, size, col = C.text, align = 'left', italic = true) { g.font = `${italic ? 'italic ' : ''}${size}px ${F.display}`; g.fillStyle = col; g.textAlign = align; g.textBaseline = 'alphabetic'; g.fillText(t, x, y); }
+  function rr(x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+  // colour of the air: cyan when still, amber where the sound is strongest
+  function airCol(l, a) { const r = Math.round(127 + (255 - 127) * l), gg = Math.round(216 + (178 - 216) * l), b = Math.round(207 + (74 - 207) * l); return `rgba(${r},${gg},${b},${a})`; }
+  const idle = N => ({ d: Array(N).fill(1.5), a: Array(N).fill(0), nd: [0.01], na: [0], ns: Math.round(N * 0.39), g: 0, v: 0, b: 0, N, seq: -1 });
+
+  // 1. Tunnel: looking down the throat from the lips; each ring is one section, sized by how open it is
+  const parts = [];
+  function drawTunnel(v, t) {
+    const N = v.N, T = tongue(), cy0 = 150;
+    const ring = i => {
+      const z = 1 - i / (N - 1), sc = 1 / (0.3 + z * 2.3);
+      return {
+        z, sc, rot: z * 2.4 + t * 0.12,
+        x: W / 2 + Math.sin(z * 2.6 + t * 0.45) * 26 * z + T.x * 80 * z,
+        y: cy0 + Math.cos(z * 2.1 + t * 0.35) * 14 * z - T.y * 50 * z,
+      };
+    };
+    const sides = 7;
+    for (let i = 0; i < N; i++) {
+      const q = ring(i), r = (6 + v.d[i] * 30) * q.sc * 0.72, lvl = clamp((v.a[i] || 0) * 2.4, 0, 1);
+      g.beginPath();
+      for (let k = 0; k <= sides; k++) { const a = q.rot + k / sides * 6.2832, wob = 1 + 0.08 * Math.sin(k * 2 + t * 3 + i) * lvl; const px = q.x + Math.cos(a) * r * wob, py = q.y + Math.sin(a) * r * wob * 0.86; k ? g.lineTo(px, py) : g.moveTo(px, py); }
+      g.fillStyle = `rgba(5,10,11,${0.35 + 0.4 * (1 - q.z)})`; g.fill();
+      g.strokeStyle = airCol(lvl, 0.18 + 0.75 * (1 - q.z)); g.lineWidth = 0.8 + 2.2 * (1 - q.z) * (0.4 + lvl); g.stroke();
+      if (lvl > 0.25) { g.strokeStyle = airCol(1, lvl * 0.25 * (1 - q.z)); g.lineWidth = 6 * (1 - q.z); g.stroke(); }
+    }
+    // the nose: a second, thinner tunnel rising from the soft palate when it opens
+    const open = clamp((v.nd[0] - 0.02) / 0.4, 0, 1);
+    if (open > 0.03 && v.nd.length > 2) {
+      const base = ring(Math.min(N - 1, v.ns));
+      for (let k = 2; k < v.nd.length; k += 2) {
+        const u = k / v.nd.length, x = base.x + u * 40, y = base.y - 30 - u * 70, r = (4 + v.nd[k] * 8) * (0.6 + u) * open;
+        g.beginPath(); g.ellipse(x, y, r, r * 0.7, 0.4, 0, 6.2832);
+        g.strokeStyle = `rgba(143,123,255,${0.25 + 0.6 * open * clamp((v.na[k] || 0) * 3, 0.2, 1)})`; g.lineWidth = 1.4; g.stroke();
+      }
+    }
+    // air rushing past
+    const flow = Math.max(v.v, v.b);
+    if (flow > 0.05 && parts.length < 90) for (let k = 0; k < 2; k++) parts.push({ z: 1, a: Math.random() * 6.28, s: 0.6 + Math.random() * 0.8 });
+    for (let k = parts.length - 1; k >= 0; k--) {
+      const p = parts[k]; p.z -= 0.012 * p.s * (0.4 + flow);
+      if (p.z <= 0) { parts.splice(k, 1); continue; }
+      const i = Math.round((1 - p.z) * (N - 1)), q = ring(i), r = (6 + v.d[i] * 30) * q.sc * 0.6;
+      g.fillStyle = airCol(clamp((v.a[i] || 0) * 2.4, 0, 1), 0.8 * (1 - p.z));
+      g.beginPath(); g.arc(q.x + Math.cos(p.a + t) * r, q.y + Math.sin(p.a + t) * r * 0.86, 0.8 + 2 * (1 - p.z), 0, 6.2832); g.fill();
+    }
+    // the vocal folds, far away
+    const far = ring(0), glow = 6 + 22 * v.g * v.v + 10 * v.b;
+    const rg = g.createRadialGradient(far.x, far.y, 0, far.x, far.y, glow);
+    rg.addColorStop(0, 'rgba(255,214,140,0.9)'); rg.addColorStop(1, 'rgba(255,178,74,0)');
+    g.fillStyle = rg; g.beginPath(); g.arc(far.x, far.y, glow, 0, 6.2832); g.fill();
+  }
+
+  // 2. Ribbon: the whole tube laid out flat, mirrored, from the folds (left) to the lips (right)
+  function drawRibbon(v, t) {
+    const N = v.N, x0 = 36, x1 = W - 36, cy = 160, K = 30;
+    const xs = i => x0 + i / (N - 1) * (x1 - x0);
+    const top = [], bot = [];
+    for (let i = 0; i < N; i++) { const h = 4 + v.d[i] * K * (1 + 0.12 * Math.sin(i * 0.7 - t * 6) * clamp(v.a[i] * 3, 0, 1)); top.push([xs(i), cy - h]); bot.push([xs(i), cy + h]); }
+    const gr = g.createLinearGradient(x0, 0, x1, 0); gr.addColorStop(0, 'rgba(255,178,74,0.30)'); gr.addColorStop(0.5, 'rgba(127,216,207,0.18)'); gr.addColorStop(1, 'rgba(240,127,156,0.28)');
+    g.beginPath(); top.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); for (let i = N - 1; i >= 0; i--) g.lineTo(bot[i][0], bot[i][1]); g.closePath();
+    g.fillStyle = gr; g.fill();
+    for (let i = 0; i < N; i++) {
+      const lvl = clamp((v.a[i] || 0) * 2.4, 0, 1); if (lvl < 0.04) continue;
+      g.strokeStyle = airCol(lvl, 0.5 * lvl); g.lineWidth = (x1 - x0) / N * 0.7;
+      g.beginPath(); g.moveTo(top[i][0], top[i][1] + 2); g.lineTo(bot[i][0], bot[i][1] - 2); g.stroke();
+    }
+    g.lineWidth = 1.6; g.strokeStyle = C.cyan;
+    g.beginPath(); top.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke();
+    g.beginPath(); bot.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke();
+    // the sound wave travelling along the middle
+    g.strokeStyle = 'rgba(255,214,140,0.8)'; g.lineWidth = 1.2; g.beginPath();
+    for (let i = 0; i < N; i++) { const y = cy + Math.sin(i * 1.1 - t * 14) * clamp(v.a[i] * 3, 0, 1) * v.d[i] * K * 0.8; i ? g.lineTo(xs(i), y) : g.moveTo(xs(i), y); }
+    g.stroke();
+    // nose ribbon above
+    const open = clamp((v.nd[0] - 0.02) / 0.4, 0, 1);
+    if (v.nd.length > 2) {
+      const xn = xs(v.ns), span = x1 - xn;
+      g.beginPath();
+      for (let k = 0; k < v.nd.length; k++) { const x = xn + k / (v.nd.length - 1) * span, y = cy - 72 - v.nd[k] * 9 * (0.3 + open); k ? g.lineTo(x, y) : g.moveTo(x, y); }
+      g.strokeStyle = `rgba(143,123,255,${0.2 + 0.7 * open})`; g.lineWidth = 1.4; g.stroke();
+      g.beginPath(); g.moveTo(xn, top[v.ns][1]); g.lineTo(xn, cy - 72); g.setLineDash([2, 4]); g.stroke(); g.setLineDash([]);
+    }
+    // the folds
+    g.fillStyle = `rgba(255,214,140,${0.3 + 0.7 * v.g * v.v})`; g.beginPath(); g.arc(x0 - 10, cy, 3 + 6 * v.g * v.v, 0, 6.2832); g.fill();
+  }
+
+  // 3. Bloom: the tube wrapped into a flower; open parts become petals, sound makes them glow
+  function drawBloom(v, t) {
+    const N = v.N, cx = W / 2, cy = 152, K = 140;
+    const at = u => { const f = u * (N - 1), i = Math.floor(f), w = f - i, j = Math.min(N - 1, i + 1); return [v.d[i] * (1 - w) + v.d[j] * w, (v.a[i] || 0) * (1 - w) + (v.a[j] || 0) * w]; };
+    [[1, 0.2, C.cyan, 0.9], [0.72, -0.31, C.rose, 0.7], [0.46, 0.5, C.amber, 0.8]].forEach(([sc, spin, col, al], layer) => {
+      g.beginPath();
+      for (let k = 0; k <= K; k++) {
+        const th = k / K * 6.2832, u = (Math.sin(th * (2 + layer)) + 1) / 2, [d, a] = at(u);
+        const r = sc * (26 + d * 34 + clamp(a * 3, 0, 1) * 26);
+        const x = cx + Math.cos(th + t * spin) * r, y = cy + Math.sin(th + t * spin) * r * 0.92;
+        k ? g.lineTo(x, y) : g.moveTo(x, y);
+      }
+      g.closePath();
+      g.fillStyle = hexA(col, 0.08 + 0.06 * layer); g.fill();
+      g.strokeStyle = hexA(col, al); g.lineWidth = 1.4; g.stroke();
+    });
+    const open = clamp((v.nd[0] - 0.02) / 0.4, 0, 1);
+    if (open > 0.03) { g.strokeStyle = hexA(C.violet, 0.3 + 0.6 * open); g.lineWidth = 2; g.beginPath(); g.arc(cx, cy, 118 + 6 * Math.sin(t * 3), 0, 6.2832); g.stroke(); }
+    const glow = 8 + 26 * v.g * v.v + 12 * v.b, rg = g.createRadialGradient(cx, cy, 0, cx, cy, glow);
+    rg.addColorStop(0, 'rgba(255,230,170,0.95)'); rg.addColorStop(1, 'rgba(255,178,74,0)'); g.fillStyle = rg; g.beginPath(); g.arc(cx, cy, glow, 0, 6.2832); g.fill();
+  }
+  function hexA(h, a) { const n = parseInt(h.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; }
+
+  // ---------------------------------------------------------------- the words along the bottom
+  function drawPhrase() {
+    if (!syl.length) return;
+    const cur = singing >= 0 ? singing : -1, y = 292;
+    g.font = `22px ${F.display}`;
+    const ws = syl.map(s => g.measureText(s.text).width), gap = 6, sp = 12;
+    let total = 0; syl.forEach((s, i) => { total += ws[i] + (s.wordEnd ? sp : gap); });
+    let x = W / 2 - total / 2;
+    if (total > W - 40) { let before = 0; for (let i = 0; i < Math.max(0, cur); i++) before += ws[i] + (syl[i].wordEnd ? sp : gap); x = clamp(W / 2 - before - ws[Math.max(0, cur)] / 2, W - 20 - total, 20); }
+    syl.forEach((s, i) => {
+      const on = i === cur, next = i === sylPos && cur < 0;
+      g.font = `${on ? 'italic ' : ''}22px ${F.display}`;
+      g.fillStyle = on ? C.amber : next ? C.text : 'rgba(228,241,238,0.45)'; g.textAlign = 'left'; g.fillText(s.text, x, y);
+      if (next) { g.fillStyle = C.amber; g.fillRect(x, y + 4, ws[i], 1.5); }
+      x += ws[i] + (s.wordEnd ? sp : gap);
+      if (!s.wordEnd && i < syl.length - 1) { g.fillStyle = 'rgba(228,241,238,0.3)'; g.fillText('·', x - gap + 0.5, y); }
+    });
+  }
+  // the R2 letter wheel (Free mode)
+  function drawWheel() {
+    const cx = 74, cy = 196, R = 38, cur = letter;
+    g.fillStyle = 'rgba(5,10,11,0.8)'; g.beginPath(); g.arc(cx, cy, R + 18, 0, 6.2832); g.fill();
+    g.strokeStyle = 'rgba(127,216,207,0.4)'; g.lineWidth = 1; g.stroke();
+    WHEEL.forEach((l, k) => { const a = k * Math.PI / 4, x = cx + Math.sin(a) * R, y = cy - Math.cos(a) * R; mono(l.toLowerCase(), x, y + 4, 12, l === cur ? C.amber : C.text, 'center', l === cur ? 600 : 400); });
+    mono('p', cx, cy + 4, 13, cur === 'P' ? C.amber : C.text, 'center', cur === 'P' ? 600 : 400);
+  }
+  const SHOWL = { A: 'ah', AE: 'a', E: 'eh', I: 'ee', IH: 'ih', O: 'oh', U: 'oo', UH: 'uh', OO: 'u', ER: 'er', SH: 'sh', ZH: 'zh', TH: 'th', DH: 'dh', NG: 'ng', CH: 'ch' };
+  function vowelName(x, y) {
+    const VW = [['ee', 0.9, 0.9], ['eh', 0.8, 0.05], ['a', 0.55, -0.7], ['ah', -0.3, -0.95], ['oh', -0.8, 0.05], ['oo', -0.9, 0.9], ['uh', 0, 0]];
+    let best = VW[0], dd = 9; VW.forEach(v => { const e = Math.hypot(v[1] - x, v[2] - y); if (e < dd) { dd = e; best = v; } }); return best[0];
+  }
+
+  // ---------------------------------------------------------------- drawing it all
+  function draw(now) {
+    H.poll(); push();
+    if (state.startHeld && !state.used && !state.page && now - state.startAt > 450) openPage('sound');
+    if (state.selHeld && !state.used && !state.page && now - state.selAt > 450) openPage('words');
+    const t = now / 1000;
+    const bg = g.createRadialGradient(W / 2, 150, 20, W / 2, 150, 330); bg.addColorStop(0, C.bg1); bg.addColorStop(1, C.bg2);
+    g.fillStyle = bg; g.fillRect(0, 0, W, HH);
+    const v = vis || idle(Math.round(BODIES[S.body].N * (1 + S.size * 0.1)));
+    if (S.visual === 0) drawTunnel(v, t); else if (S.visual === 1) drawRibbon(v, t); else drawBloom(v, t);
+
+    // top: mode, body, settings at a glance
+    serif(MODES[S.mode], 16, 36, 28);
+    mono(`${BODIES[S.body].name} · ${NAMES[S.root]} ${SCALES[S.scale].name.toLowerCase()} · oct ${S.octave}`, 16, 54, 10, C.cyan);
+    const chips = [];
+    if (S.harm) chips.push(HARMS[S.harm].name); if (S.nasal > 0) chips.push('nasal ' + pct(S.nasal)); if (S.rough > 0) chips.push('rough ' + pct(S.rough));
+    if (S.arp && S.mode !== 2) chips.push('arp ' + ARPS[S.arp] + ' ' + ARP_RATES[S.arpRate].name);
+    if (latch) chips.push('HOLD'); if (S.mode === 2) chips.push(chant.on ? '▶ ' + MELODIES[S.melody] : '■ stopped'); if (H.isDown('l2')) chips.push('WHISPER');
+    let cx = W - 14;
+    chips.reverse().forEach(c => { g.font = `600 10px ${F.mono}`; const w = g.measureText(c).width + 14; cx -= w; rr(cx, 22, w, 18, 9); g.fillStyle = 'rgba(5,10,11,0.7)'; g.fill(); g.strokeStyle = c === 'WHISPER' || c === 'HOLD' || c.startsWith('▶') ? C.amber : 'rgba(127,216,207,0.5)'; g.lineWidth = 1; g.stroke(); mono(c, cx + w / 2, 35, 10, C.text, 'center', 600); cx -= 6; });
+
+    // the sound being made right now, big and faint
+    let now1 = '';
+    if (vis && vis.seq >= 0 && lastSeq && lastSeq[vis.seq]) now1 = lastSeq[vis.seq].label || '';
+    const shown = now1 ? (SHOWL[now1] || now1.toLowerCase()) : (S.mode === 0 ? vowelName(tongue().x, tongue().y) : '');
+    if (shown && (vis && (vis.v > 0.05 || vis.b > 0.05) || letter)) serif(shown, W - 18, 268, 40, 'rgba(255,178,74,0.75)', 'right');
+
+    if (S.mode === 0) {
+      mono(letter ? 'letter: ' + (SHOWL[letter] || letter.toLowerCase()) : S.arp ? 'arp: hold notes · left stick: vowel · START: keep going' : 'left stick: vowel · R2 + right stick: letters · START: hold', W / 2, 292, 10, letter ? C.amber : C.dim, 'center', letter ? 600 : 400);
+      if (letter || H.isDown('r2')) drawWheel();
+    } else drawPhrase();
+
+    // note tiles
+    const ty = 306, tw = (W - 32 - 7 * 5) / 8;
+    NOTE_BTNS.forEach((b, i) => {
+      const x0 = 16 + i * (tw + 5), on = held.includes(b) || tileDeg === i || (S.mode === 2 && chant.base === i), playing = arp.running && mod(arp.cur, steps().length) === mod(i, steps().length) && !on, m = midiAtDeg(i);
+      rr(x0, ty, tw, 38, 5); g.fillStyle = on ? C.amber : playing ? 'rgba(255,178,74,0.28)' : 'rgba(5,10,11,0.72)'; g.fill(); g.strokeStyle = on || playing ? C.amber : 'rgba(127,216,207,0.38)'; g.lineWidth = 1; g.stroke();
+      mono(GLYPH[b], x0 + tw / 2, ty + 12, 9, on ? '#14191b' : C.dim, 'center', 600);
+      serif(NAMES[mod(m, 12)], x0 + tw / 2, ty + 32, 19, on ? '#14191b' : C.text, 'center', false);
+    });
+
+    // pages
+    if (state.page === 'sound') {
+      g.fillStyle = 'rgba(4,8,9,0.93)'; rr(36, 16, 408, 328, 8); g.fill(); g.strokeStyle = C.cyan; g.lineWidth = 1; g.stroke();
+      serif('Sound', 56, 48, 26); mono('▲▼ choose · ◀▶ change · B close', 424, 46, 9, C.dim, 'right');
+      const rows = 9, first = clamp(state.cursor - 4, 0, SET.length - rows);
+      for (let r = 0; r < rows; r++) {
+        const i = first + r, s = SET[i], y = 82 + r * 28, on = i === state.cursor;
+        if (on) { rr(48, y - 18, 384, 25, 5); g.fillStyle = 'rgba(255,178,74,0.14)'; g.fill(); }
+        mono(s.name, 62, y, 12, on ? C.text : 'rgba(228,241,238,0.7)', 'left', on ? 600 : 400);
+        const val = s.opts ? s.opts[S[s.k]] : s.fmt(S[s.k]);
+        mono((on ? '◀  ' : '') + val + (on ? '  ▶' : ''), 418, y, 12, on ? C.amber : C.cyan, 'right', 600);
+      }
+      if (first > 0) mono('▲', 240, 64, 9, C.dim, 'center'); if (first + rows < SET.length) mono('▼', 240, 336, 9, C.dim, 'center');
+    } else if (state.page === 'words') {
+      const l = wordsList();
+      g.fillStyle = 'rgba(4,8,9,0.93)'; rr(36, 16, 408, 328, 8); g.fill(); g.strokeStyle = C.cyan; g.lineWidth = 1; g.stroke();
+      serif('Words', 56, 48, 26); mono('A use · X type · Y delete yours · B close', 424, 46, 9, C.dim, 'right');
+      const rows = 7, first = clamp(state.wcursor - 3, 0, Math.max(0, l.length - rows));
+      for (let r = 0; r < rows && first + r < l.length; r++) {
+        const i = first + r, y = 82 + r * 28, on = i === state.wcursor, mine = customs.includes(l[i]);
+        if (on) { rr(48, y - 18, 384, 25, 5); g.fillStyle = 'rgba(255,178,74,0.14)'; g.fill(); }
+        serif(l[i], 62, y + 2, 19, on ? C.amber : l[i] === phrase ? C.text : 'rgba(228,241,238,0.7)', 'left', i !== 0);
+        if (mine) mono('yours', 418, y, 9, C.dim, 'right'); if (l[i] === phrase) mono('in use', mine ? 380 : 418, y, 9, C.cyan, 'right');
+      }
+      const prev = state.wcursor ? syllables(l[state.wcursor]) : [];
+      if (prev.length) mono(prev.map(s => s.text).join(' · ').slice(0, 64), 240, 300, 11, C.cyan, 'center');
+      mono(state.wcursor ? 'sung as: ' + prev.map(s => [...s.onset, ...s.nucleus, ...s.coda].map(p => SHOWL[p] || p.toLowerCase()).join('')).join(' ').slice(0, 56) : 'opens the keyboard', 240, 322, 9, C.dim, 'center');
+    }
+    if (state.toast && performance.now() < state.toastUntil && !state.page) {
+      g.font = `italic 20px ${F.display}`; const w = Math.min(W - 40, g.measureText(state.toast).width + 36);
+      rr(W / 2 - w / 2, 72, w, 34, 6); g.fillStyle = 'rgba(4,8,9,0.92)'; g.fill(); g.strokeStyle = C.amber; g.lineWidth = 1; g.stroke();
+      serif(state.toast, W / 2, 95, 20, C.text, 'center');
+    }
+    if (!state.started) {
+      g.fillStyle = 'rgba(4,8,9,0.82)'; g.fillRect(0, 0, W, HH);
+      serif('Tap to begin', W / 2, HH / 2 - 8, 36, C.text, 'center');
+      mono('then press a note button', W / 2, HH / 2 + 20, 11, C.cyan, 'center');
+    }
+    requestAnimationFrame(draw);
+  }
+
+  // ---------------------------------------------------------------- touch: drag to shape, tiles to sing, tap the words to change them
+  const toScreen = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * HH }; };
+  let touchMode = null, touchId = null;
+  function tileAt(p) { const tw = (W - 32 - 7 * 5) / 8; if (p.y < 306 || p.y > 344) return -1; const i = Math.floor((p.x - 16) / (tw + 5)); return i >= 0 && i < 8 ? i : -1; }
+  const shapeFrom = p => ({ x: clamp((p.x - W / 2) / 170, -1, 1), y: clamp(-(p.y - 150) / 110, -1, 1) });
+  cv.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    const was = state.started; first(); if (!was) return;
+    const p = toScreen(e);
+    if (state.page) { if (p.x < 36 || p.x > 444 || p.y < 16 || p.y > 344) state.page = null; else if (state.page === 'words' && p.y > 64) { const l = wordsList(), rows = 7, first0 = clamp(state.wcursor - 3, 0, Math.max(0, l.length - rows)), i = first0 + Math.floor((p.y - 64) / 28); if (i >= 0 && i < l.length) { state.wcursor = i; pageKey('a'); } } else if (state.page === 'sound' && p.y > 64) { const rows = 9, first0 = clamp(state.cursor - 4, 0, SET.length - rows), i = first0 + Math.floor((p.y - 64) / 28); if (i >= 0 && i < SET.length) { if (i === state.cursor) changeSetting(i, p.x < 240 ? -1 : 1); else state.cursor = i; } } return; }
+    touchId = e.pointerId; try { cv.setPointerCapture(touchId); } catch (_) {}
+    const t = tileAt(p);
+    if (t >= 0) { touchMode = 'tile'; tileDeg = t; noteDown(t); }
+    else if (p.y > 270 && p.y < 304 && S.mode !== 0) { openPage('words'); touchMode = null; }
+    else if (p.y < 60) { openPage('sound'); touchMode = null; }
+    else { touchMode = 'shape'; tongueTouch = shapeFrom(p); }
+    push();
+  });
+  cv.addEventListener('pointermove', e => {
+    if (e.pointerId !== touchId) return; const p = toScreen(e);
+    if (touchMode === 'tile') { const t = tileAt(p); if (t >= 0 && t !== tileDeg) { tileDeg = t; noteDown(t); } }
+    if (touchMode === 'shape') tongueTouch = shapeFrom(p);
+    push();
+  });
+  const lift = e => { if (e.pointerId !== touchId) return; touchId = null; if (touchMode === 'tile') { tileDeg = -1; noteUp(); } touchMode = null; tongueTouch = null; push(); };
+  cv.addEventListener('pointerup', lift); cv.addEventListener('pointercancel', lift); cv.addEventListener('lostpointercapture', lift);
+
+  fit();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  requestAnimationFrame(draw);
+
+})();
+</script>
+<!-- device mode: only the screen, played with the handheld's own buttons -->
+<style>
+#dm-btn { width: min(400px, 100%); font: 700 15px system-ui, sans-serif; padding: 12px 14px; border-radius: 8px; cursor: pointer;
+  background: var(--page-fg, #222); color: var(--page, #fff); border: 0; }
+#dm-btn:focus-visible { outline: 3px solid var(--accent, #48f); outline-offset: 2px; }
+#dm-stage { display: none; }
+html.devmode, html.devmode body { background: #000 !important; overflow: hidden !important; height: 100%; }
+html.devmode body > *:not(#dm-stage):not(#pb):not(#dm-menu):not(script):not(style) { display: none !important; }
+html.devmode #dm-stage { display: flex; position: fixed; inset: 0; align-items: center; justify-content: center; background: #000; z-index: 10; }
+html.devmode #dm-stage #screen { width: min(100vw, calc(100vh * 4 / 3)) !important; width: min(100vw, calc(100dvh * 4 / 3)) !important; height: auto; aspect-ratio: 4 / 3; border-radius: 0; }
+#dm-hint { position: fixed; left: 50%; bottom: 10px; transform: translateX(-50%); background: rgba(0,0,0,0.78); color: #fff; font: 600 13px system-ui, sans-serif;
+  padding: 8px 12px; border-radius: 6px; pointer-events: none; opacity: 0; transition: opacity 0.4s; white-space: nowrap; }
+#dm-hint.show { opacity: 1; }
+#dm-menu { position: fixed; inset: 0; z-index: 900; background: rgba(0,0,0,0.82); display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
+#dm-menu.open { display: flex; }
+#dm-menu button { font: 700 18px system-ui, sans-serif; padding: 14px 22px; min-width: 260px; border-radius: 10px; border: 2px solid #f4f0e6; background: transparent; color: #f4f0e6; cursor: pointer; }
+#dm-menu button:first-child { background: #f4f0e6; color: #111; }
+</style>
+<script>
+(() => {
+  const cv = document.getElementById('screen'), dev = document.getElementById('device');
+  if (!cv || !dev) return;
+  const home = cv.parentNode, after = cv.nextSibling, KEY = 'handheld-device-mode';
+  const APP = !!window.NativeApp;    // inside the Synth Shelf app: always just the screen
+  const toList = () => { try { window.NativeApp.home(); } catch (_) {} };
+  const stage = document.createElement('div'); stage.id = 'dm-stage';
+  const hint = document.createElement('div'); hint.id = 'dm-hint'; stage.appendChild(hint);
+  document.body.appendChild(stage);
+  const btn = document.createElement('button'); btn.id = 'dm-btn'; btn.type = 'button';
+  btn.textContent = 'Device mode: just the screen, play with the real buttons';
+  if (!APP) dev.parentNode.insertBefore(btn, dev);
+  let on = false, wake = null, hintTimer = 0;
+  const pref = () => { try { return localStorage.getItem(KEY); } catch (_) { return null; } };
+  function say(msg, ms) { hint.textContent = msg; hint.classList.add('show'); clearTimeout(hintTimer); hintTimer = setTimeout(() => hint.classList.remove('show'), ms || 4000); }
+  function set(v, save) {
+    if (v === on) return;
+    on = v;
+    document.documentElement.classList.toggle('devmode', on);
+    if (on) stage.insertBefore(cv, hint); else home.insertBefore(cv, after);
+    if (save) { try { localStorage.setItem(KEY, on ? '1' : '0'); } catch (_) {} }
+    window.dispatchEvent(new Event('resize'));
+    if (on) {
+      try { history.pushState({ dm: 1 }, ''); } catch (_) {}
+      say(APP ? 'Hold SELECT + START for the instrument list · two-finger tap for menu' : 'Tap for full screen · two-finger tap for menu · hold SELECT + START to leave', 5000);
+      if (navigator.wakeLock) navigator.wakeLock.request('screen').then(w => { wake = w; }).catch(() => {});
+    } else {
+      if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+      if (wake) { wake.release().catch(() => {}); wake = null; }
+    }
+  }
+  btn.addEventListener('click', () => set(true, true));
+  // two-finger tap: a menu you can always reach by touch, even if the buttons aren't set up yet
+  const menu = document.createElement('div'); menu.id = 'dm-menu'; menu.setAttribute('role', 'dialog'); menu.setAttribute('aria-label', 'Device mode menu');
+  menu.innerHTML = APP ? '<button type="button" data-m="close">Back to playing</button><button type="button" data-m="home">Instrument list</button>'
+    : '<button type="button" data-m="close">Back to playing</button><button type="button" data-m="setup">Set up buttons</button><button type="button" data-m="leave">Leave device mode</button>';
+  document.body.appendChild(menu);
+  menu.addEventListener('click', e => {
+    const m = e.target.dataset && e.target.dataset.m; if (!m) return;
+    menu.classList.remove('open');
+    if (m === 'setup' && window.handheldSetup) window.handheldSetup();
+    if (m === 'leave') set(false, true);
+    if (m === 'home') toList();
+  });
+  stage.addEventListener('touchstart', e => { if (on && e.touches.length >= 2) { e.preventDefault(); e.stopPropagation(); menu.classList.add('open'); menu.querySelector('button').focus(); } }, { capture: true, passive: false });
+  // full screen needs a tap; the first tap on the screen also starts the sound
+  cv.addEventListener('pointerdown', () => {
+    if (on && !APP && !document.fullscreenElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
+  }, true);
+  // the handheld's Back button must not leave the page
+  window.addEventListener('popstate', () => { if (on) { try { history.pushState({ dm: 1 }, ''); } catch (_) {} } });
+  window.addEventListener('keydown', e => { if (on && e.key === 'Escape') set(false, true); });
+  // a game controller (the RG406V's own buttons) switches device mode on, unless you turned it off
+  let both = 0;
+  function poll(t) {
+    let pads = []; try { if (navigator.getGamepads) pads = navigator.getGamepads() || []; } catch (_) { /* this page isn't allowed to read controllers (for example inside an embedded viewer) */ }
+    let any = false, selStart = false;
+    for (const gp of pads) {
+      if (!gp) continue;
+      if (gp.buttons.some(b => b.pressed)) any = true;
+      if (gp.buttons[8] && gp.buttons[9] && gp.buttons[8].pressed && gp.buttons[9].pressed) selStart = true;
+    }
+    if (any && !on && pref() !== '0') set(true, false);
+    if (selStart) { if (both === 0) both = t; else if (both > 0 && t - both > 900) { if (APP) toList(); else set(!on, true); both = -1; } }
+    else both = 0;
+    requestAnimationFrame(poll);
+  }
+  requestAnimationFrame(poll);
+  const q = new URLSearchParams(location.search);
+  if (APP || q.has('device') || location.hash === '#device' || pref() === '1') set(true, false);
+})();
+</script>
+
+</body>
+</html>

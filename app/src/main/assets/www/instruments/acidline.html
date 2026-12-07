@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Acidline</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=IBM+Plex+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Layout: a matte graphite groovebox with safety-orange keys and an off-white silkscreen; the screen is a black LED panel. Single theme by choice. */
+  --page: #121212; --page-fg: #f4f1ea; --page-title: #f4f1ea; --page-dim: #9a968e;
+  --accent: #ff6a13;
+  --display: "Chakra Petch", system-ui, sans-serif; --body: "Chakra Petch", system-ui, sans-serif; --caps: "IBM Plex Mono", ui-monospace, monospace;
+  --body-bg: radial-gradient(circle at 30% 20%, rgba(255,255,255,0.05), transparent 60%), linear-gradient(165deg, #3a3a3a 0%, #262626 55%, #1b1b1b 100%);
+  --body-shadow: inset 0 0 0 0.4cqw #4a4a4a, inset 0 0.8cqw 1.5cqw rgba(255,255,255,0.06), 0 18px 40px rgba(0,0,0,0.6);
+  --bezel-bg: #050505; --bezel-shadow: inset 0 0 0 0.4cqw #2a2a2a;
+  --screen-bg: #0b0b0b;
+  --sh-bg: linear-gradient(#f4f1ea, #cfcac0); --sh-fg: #1b1b1b;
+  --pad-bg: #f4f1ea; --pad-fg: #1b1b1b; --pad-shadow: #8c877d;
+  --face-bg: radial-gradient(circle at 38% 32%, #ff8a40, #e0550a 70%); --face-fg: #1b1b1b; --face-shadow: #7a2e05;
+  --pressed-bg: #f4f1ea; --pressed-fg: #ff6a13;
+  --stick-bg: radial-gradient(circle at 50% 45%, #2e2e2e, #141414 75%); --stick-ring: #ff6a1388;
+  --knob-bg: radial-gradient(circle at 40% 35%, #4a4a4a, #1b1b1b 70%); --knob-ring: #ff6a13;
+  --label: #f4f1ea; --pill-bg: linear-gradient(#f4f1ea, #cfcac0);
+  --guide-bg: #1b1b1b; --guide-fg: #f4f1ea; --guide-border: #3a3a3a; --guide-title: #f4f1ea; --guide-dim: #9a968e;
+  --dt-bg: #ff6a13; --dt-fg: #121212;
+  color-scheme: dark;
+}
+
+/* ---------- the handheld (themed by the variables each instrument sets) ---------- */
+.device { width: min(400px, 100%); container-type: inline-size; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.shoulders { display: flex; justify-content: space-between; padding: 0 5cqw; height: 6cqw; align-items: flex-end; }
+.shoulders .side { display: flex; gap: 1.5cqw; align-items: flex-end; }
+.sh { width: 16cqw; border: 0; font: 700 3cqw var(--caps); color: var(--sh-fg); letter-spacing: 0.04em; background: var(--sh-bg); cursor: pointer; padding: 0; }
+.sh.t2 { height: 4.2cqw; border-radius: 2cqw 2cqw 0 0; }
+.sh.t1 { height: 5.6cqw; border-radius: 2.4cqw 2.4cqw 0 0; }
+.body { border-radius: 5cqw 5cqw 9cqw 9cqw; padding: 5.5cqw 5.5cqw 6cqw; background: var(--body-bg); box-shadow: var(--body-shadow);
+  display: flex; flex-direction: column; gap: 5.5cqw; }
+.bezel { background: var(--bezel-bg); border-radius: 3cqw; padding: 2.6cqw; box-shadow: var(--bezel-shadow); }
+#screen { display: block; width: 100%; aspect-ratio: 4 / 3; border-radius: 1cqw; background: var(--screen-bg); cursor: pointer; touch-action: none; }
+.controls { display: grid; grid-template-columns: 1fr 1fr; row-gap: 5cqw; align-items: center; justify-items: center; }
+.dpad, .face { position: relative; width: 33cqw; height: 33cqw; }
+.dpad button { position: absolute; border: 0; background: var(--pad-bg); color: var(--pad-fg); font-size: 3.4cqw; cursor: pointer; padding: 0; box-shadow: 0 0.8cqw 0 var(--pad-shadow); }
+.dpad .up { left: 11.5cqw; top: 0; width: 10cqw; height: 12cqw; border-radius: 1.6cqw 1.6cqw 0 0; }
+.dpad .down { left: 11.5cqw; bottom: 0; width: 10cqw; height: 12cqw; border-radius: 0 0 1.6cqw 1.6cqw; }
+.dpad .left { top: 11.5cqw; left: 0; width: 12cqw; height: 10cqw; border-radius: 1.6cqw 0 0 1.6cqw; }
+.dpad .right { top: 11.5cqw; right: 0; width: 12cqw; height: 10cqw; border-radius: 0 1.6cqw 1.6cqw 0; }
+.dpad .hub { position: absolute; left: 11.5cqw; top: 11.5cqw; width: 10cqw; height: 10cqw; background: var(--pad-bg); pointer-events: none; }
+.dpad .hub::after { content: ""; position: absolute; inset: 3.2cqw; transform: rotate(45deg); background: var(--accent); }
+.face button { position: absolute; width: 11.5cqw; height: 11.5cqw; border-radius: 50%; border: 0; cursor: pointer; padding: 0;
+  background: var(--face-bg); color: var(--face-fg); font: 700 4.4cqw var(--caps); box-shadow: 0 0.8cqw 0 var(--face-shadow); }
+.face .x { left: 10.75cqw; top: 0; } .face .b { left: 10.75cqw; bottom: 0; }
+.face .y { left: 0; top: 10.75cqw; } .face .a { right: 0; top: 10.75cqw; }
+.dpad button.pressed, .face button.pressed { background: var(--pressed-bg); color: var(--pressed-fg); box-shadow: 0 0.2cqw 0 var(--face-shadow); transform: translateY(0.6cqw); }
+.sh.pressed, .pill.pressed { background: var(--pressed-bg); color: var(--pressed-fg); }
+.stick-wrap { display: flex; flex-direction: column; align-items: center; }
+.stick { position: relative; width: 25cqw; height: 25cqw; border-radius: 50%; cursor: grab; background: var(--stick-bg);
+  box-shadow: inset 0 0.8cqw 1.6cqw rgba(0,0,0,0.6), 0 0 0 0.6cqw var(--stick-ring); }
+.knob { position: absolute; left: 50%; top: 50%; width: 15cqw; height: 15cqw; margin: -7.5cqw 0 0 -7.5cqw; border-radius: 50%;
+  background: var(--knob-bg); box-shadow: 0 1cqw 1.6cqw rgba(0,0,0,0.55); transition: transform 0.12s ease-out; pointer-events: none; }
+.knob::after { content: ""; position: absolute; inset: 4cqw; border-radius: 50%; border: 0.6cqw solid var(--knob-ring); }
+.stick.active .knob { transition: none; }
+.stick-label, .pill-label { font: 700 2.8cqw var(--caps); color: var(--label); letter-spacing: 0.06em; text-align: center; opacity: 0.92; }
+.stick-label { margin-top: 2.2cqw; }
+.menu { grid-column: 1 / -1; display: flex; gap: 8cqw; justify-content: center; }
+.pill-wrap { display: flex; flex-direction: column; align-items: center; gap: 1.4cqw; }
+.pill { width: 11cqw; height: 3.6cqw; border-radius: 2cqw; border: 0; cursor: pointer; padding: 0; background: var(--pill-bg); box-shadow: 0 0.5cqw 0 var(--face-shadow); }
+.motif { grid-column: 1 / -1; width: 86%; height: auto; display: block; opacity: 0.9; }
+.device button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .knob { transition: none; } }
+
+/* ---------- page and guide ---------- */
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--page); color: var(--page-fg); font-family: var(--body); padding: 16px 16px 40px;
+  display: flex; flex-direction: column; align-items: center; gap: 18px; }
+header { width: min(400px, 100%); display: flex; flex-direction: column; gap: 6px; }
+h1 { font-family: var(--display); font-weight: 400; font-size: 30px; margin: 0; text-wrap: balance; color: var(--page-title); }
+header p { margin: 0; color: var(--page-dim); font-size: 15px; line-height: 1.45; }
+.guide { width: min(400px, 100%); background: var(--guide-bg); color: var(--guide-fg); border: 1px solid var(--guide-border); border-radius: 12px;
+  padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+.guide h2 { font-family: var(--display); font-weight: 400; font-size: 20px; margin: 0; color: var(--guide-title); }
+.map { display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; font-size: 15px; line-height: 1.38; margin: 0; }
+.map dt { font: 700 12.5px var(--caps); background: var(--dt-bg); color: var(--dt-fg); border-radius: 4px; padding: 3px 7px; align-self: start; white-space: nowrap; letter-spacing: 0.04em; }
+.map dd { margin: 0; }
+.note { font-size: 14px; color: var(--guide-dim); line-height: 1.45; margin: 0; }
+
+
+</style>
+</head>
+<body>
+<!-- button setup: learns how this handheld reports its buttons and shows the page a standard controller -->
+<style>
+#pb-setup-btn { width: min(400px, 100%); font: 700 15px system-ui, sans-serif; padding: 12px 14px; border-radius: 8px; cursor: pointer;
+  background: transparent; color: var(--page-fg, #222); border: 2px solid var(--page-fg, #222); }
+#pb-setup-btn:focus-visible { outline: 3px solid var(--accent, #48f); outline-offset: 2px; }
+#pb { position: fixed; inset: 0; z-index: 1000; background: #111; color: #f4f0e6; display: none; flex-direction: column; align-items: center; justify-content: center;
+  gap: 14px; padding: 18px; font: 16px/1.4 system-ui, sans-serif; text-align: center; }
+#pb.open { display: flex; }
+#pb h2 { margin: 0; font-size: 15px; font-weight: 600; color: #b9b2a3; letter-spacing: 0.04em; }
+#pb .ask { font-size: 30px; font-weight: 800; line-height: 1.15; }
+#pb .sub { color: #b9b2a3; font-size: 15px; max-width: 34em; }
+#pb .bar { width: min(420px, 90%); height: 6px; background: #333; border-radius: 3px; overflow: hidden; }
+#pb .bar i { display: block; height: 100%; background: #ff4f9a; width: 0; }
+#pb .raw { font: 13px ui-monospace, monospace; color: #8fd3c8; min-height: 2.8em; max-width: 90%; overflow-wrap: anywhere; white-space: pre-line; }
+#pb .row { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+#pb button { font: 700 16px system-ui, sans-serif; padding: 12px 20px; border-radius: 8px; border: 2px solid #f4f0e6; background: transparent; color: #f4f0e6; cursor: pointer; min-width: 110px; }
+#pb button.main { background: #f4f0e6; color: #111; }
+</style>
+<script>
+(() => {
+  const KEY = 'handheld-button-map-v1';
+  const STD = { b: 0, a: 1, y: 2, x: 3, l1: 4, r1: 5, l2: 6, r2: 7, select: 8, start: 9, up: 12, down: 13, left: 14, right: 15 };
+  const STEPS = [
+    ['up', 'D-pad UP'], ['down', 'D-pad DOWN'], ['left', 'D-pad LEFT'], ['right', 'D-pad RIGHT'],
+    ['a', 'A', 'the right face button'], ['b', 'B', 'the bottom face button'], ['x', 'X', 'the top face button'], ['y', 'Y', 'the left face button'],
+    ['l1', 'L1'], ['r1', 'R1'], ['l2', 'L2'], ['r2', 'R2'], ['select', 'SELECT'], ['start', 'START'],
+    ['lx', 'Push the LEFT stick RIGHT', '', 1], ['ly', 'Push the LEFT stick UP', '', 1], ['rx', 'Push the RIGHT stick RIGHT', '', 1], ['ry', 'Push the RIGHT stick UP', '', 1],
+  ];
+  // inside the Synth Shelf app, the app reads the controls from Android and hands them over here
+  const APP = !!window.NativeApp;
+  const npad = { id: 'Handheld (from the app)', index: 0, connected: true, mapping: 'standard', timestamp: 0, axes: [0, 0, 0, 0],
+    buttons: Array.from({ length: 17 }, () => ({ pressed: false, touched: false, value: 0 })), vibrationActuator: null };
+  window.__np = (bits, ax) => {
+    for (let i = 0; i < 17; i++) { const v = bits.charCodeAt(i) === 49; npad.buttons[i] = { pressed: v, touched: v, value: v ? 1 : 0 }; }
+    if (ax && ax.length === 4) npad.axes = ax;
+    npad.timestamp = performance.now();
+  };
+  const realGet = navigator.getGamepads ? navigator.getGamepads.bind(navigator) : null;
+  let blocked = false;
+  function raw() {
+    if (!realGet || blocked) return [];
+    try { return Array.from(realGet() || []).filter(Boolean); } catch (_) { blocked = true; return []; }
+  }
+  let map = null;
+  try { map = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (_) {}
+  const keysDown = new Set();
+  let learning = null;   // the setup, while it's open
+
+  // the standard controller the instruments see
+  const mk = () => ({ pressed: false, touched: false, value: 0 });
+  const vpad = { id: 'Handheld (learned layout)', index: 0, connected: true, mapping: 'standard', timestamp: 0, axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, mk), vibrationActuator: null };
+  const on = (p, src) => {
+    if (!src) return false;
+    if (src.t === 'k') return keysDown.has(src.c);
+    if (!p) return false;
+    if (src.t === 'b') { const b = p.buttons[src.i]; return !!b && (b.pressed || b.value > 0.25); }
+    if (src.t === 'a') return ((p.axes[src.i] || 0) - (src.r || 0)) * src.s > 0.35;
+    return false;
+  };
+  const ax = (p, src) => (p && src ? (p.axes[src.i] || 0) * src.s : 0);
+  function virtual() {
+    if (APP) return [npad];
+    const pads = raw();
+    if (learning) return [];                            // the instruments ignore the controller during setup
+    const p = pads[0] || null;
+    if (!map) {
+      if (!p) return [];
+      if (p.mapping === 'standard') return pads;
+      // unknown layout: pass it through as if it were standard
+      vpad.buttons = Array.from({ length: 17 }, (_, i) => { const b = p.buttons[i]; return b ? { pressed: b.pressed, touched: b.pressed, value: b.value } : mk(); });
+      vpad.axes = [0, 1, 2, 3].map(i => p.axes[i] || 0); vpad.timestamp = performance.now();
+      return [vpad];
+    }
+    if (!p && !keysDown.size) { vpad.buttons.forEach(b => { b.pressed = false; b.value = 0; }); }
+    Object.entries(STD).forEach(([name, i]) => { const v = on(p, map.btn[name]); vpad.buttons[i] = { pressed: v, touched: v, value: v ? 1 : 0 }; });
+    vpad.axes = [ax(p, map.stk.lx), -ax(p, map.stk.ly), ax(p, map.stk.rx), -ax(p, map.stk.ry)];
+    vpad.timestamp = performance.now();
+    return [vpad];
+  }
+  try { Object.defineProperty(navigator, 'getGamepads', { value: virtual, configurable: true, writable: true }); } catch (_) { navigator.getGamepads = virtual; }
+
+  const keyName = e => e.code || e.key || ('key' + e.keyCode);
+  const mappedKey = c => map && Object.values(map.btn).some(s => s && s.t === 'k' && s.c === c);
+  window.addEventListener('keydown', e => {
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+    const c = keyName(e);
+    if (learning) { e.preventDefault(); e.stopImmediatePropagation(); learning.key(c, e); return; }
+    if (mappedKey(c)) { keysDown.add(c); e.preventDefault(); }
+  }, true);
+  window.addEventListener('keyup', e => {
+    const c = keyName(e); keysDown.delete(c);
+    if (learning) { e.preventDefault(); e.stopImmediatePropagation(); }
+  }, true);
+  window.addEventListener('blur', () => keysDown.clear());
+
+  // ---------------------------------------------------------------- the setup screen
+  function build() {
+    const el = document.createElement('div'); el.id = 'pb'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Button setup');
+    el.innerHTML = '<h2>BUTTON SETUP</h2><div class="bar"><i></i></div><div class="ask" aria-live="polite"></div><div class="sub"></div><div class="raw"></div>' +
+      '<div class="row"><button type="button" data-act="skip">Skip</button><button type="button" data-act="cancel">Cancel</button></div>';
+    document.body.appendChild(el);
+    return el;
+  }
+  let el = null;
+  function open() {
+    if (!el) el = build();
+    const ask = el.querySelector('.ask'), sub = el.querySelector('.sub'), rawEl = el.querySelector('.raw'), bar = el.querySelector('.bar i');
+    const res = { btn: {}, stk: {} };
+    let step = 0, base = null, waitRelease = false, raf = 0, lastSeen = '';
+    const snap = () => { const p = raw()[0]; return p ? { b: p.buttons.map(b => b.pressed || b.value > 0.25), a: p.axes.slice() } : { b: [], a: [] }; };
+    function show() {
+      const s = STEPS[step];
+      bar.style.width = (step / STEPS.length * 100) + '%';
+      ask.textContent = s[3] ? s[1] : 'Press ' + s[1];
+      sub.textContent = s[3] ? 'Push it all the way and let go.' : (s[0] === 'l2' || s[0] === 'r2') ? 'Squeeze it all the way. If nothing happens, click the ' + (s[0] === 'l2' ? 'LEFT' : 'RIGHT') + ' stick down instead to use it as ' + s[1] + ', or tap Skip.' : (s[2] ? '(' + s[2] + ')' : '');
+      base = snap(); waitRelease = false;
+    }
+    function record(src, label) {
+      const s = STEPS[step];
+      if (s[3]) { if (src.t !== 'a') return; res.stk[s[0]] = { i: src.i, s: src.s }; }
+      else res.btn[s[0]] = src;
+      lastSeen = label + '  →  ' + s[1];
+      waitRelease = true;
+    }
+    function next() {
+      step++;
+      if (step >= STEPS.length) { finish(); return; }
+      show();
+    }
+    function finish() {
+      map = { btn: res.btn, stk: { lx: res.stk.lx || { i: 0, s: 1 }, ly: res.stk.ly || { i: 1, s: -1 }, rx: res.stk.rx || { i: 2, s: 1 }, ry: res.stk.ry || { i: 3, s: -1 } } };
+      try { localStorage.setItem(KEY, JSON.stringify(map)); } catch (_) {}
+      close('Saved. All the instruments will use this layout.');
+    }
+    function close(msg) {
+      cancelAnimationFrame(raf); learning = null; el.classList.remove('open');
+      if (msg) { const h = document.getElementById('dm-hint'); if (h) { h.textContent = msg; h.classList.add('show'); setTimeout(() => h.classList.remove('show'), 3500); } }
+    }
+    function tick() {
+      const pads = raw(), p = pads[0];
+      const info = p ? `controller: ${p.id.slice(0, 60)} · layout: ${p.mapping || 'nonstandard'} · ${p.buttons.length} buttons, ${p.axes.length} axes` : (blocked ? 'this page is not allowed to read controllers here' : 'no controller seen yet: press a button');
+      const live = p ? '\nbuttons down: ' + (p.buttons.map((b, i) => (b.pressed || b.value > 0.05) ? i + (b.value > 0 && b.value < 1 ? '(' + b.value.toFixed(2) + ')' : '') : null).filter(x => x !== null).join(' ') || 'none') + '\naxes: ' + p.axes.map((v, i) => i + ':' + v.toFixed(2)).join('  ') : '';
+      rawEl.textContent = info + live + (lastSeen ? '\nlast: ' + lastSeen : '');
+      const now = snap();
+      if (waitRelease) {
+        const still = now.b.some(Boolean) || now.a.some((v, i) => Math.abs(v - (base.a[i] || 0)) > 0.25) || keysDown.size;
+        if (!still) next();
+      } else if (p) {
+        const bi = now.b.findIndex((v, i) => v && !base.b[i]);
+        if (bi >= 0) record({ t: 'b', i: bi }, 'button ' + bi);
+        else {
+          let best = -1, d = 0.4;
+          now.a.forEach((v, i) => { const dd = Math.abs(v - (base.a[i] || 0)); if (dd > d) { d = dd; best = i; } });
+          if (best >= 0) record({ t: 'a', i: best, s: Math.sign(now.a[best] - (base.a[best] || 0)), r: Math.round((base.a[best] || 0) * 100) / 100 }, 'axis ' + best + (now.a[best] > (base.a[best] || 0) ? ' +' : ' −'));
+        }
+      }
+      raf = requestAnimationFrame(tick);
+    }
+    learning = {
+      key(c, e) {
+        if (waitRelease) return;
+        lastSeen = `key ${c} (key "${e.key}", code ${e.keyCode})`;
+        if (STEPS[step][3]) return;
+        record({ t: 'k', c }, 'key ' + c);
+        keysDown.add(c);
+      },
+    };
+    el.onclick = e => {
+      const a = e.target.dataset && e.target.dataset.act;
+      if (a === 'skip') { waitRelease = false; next(); }
+      if (a === 'cancel') close();
+    };
+    el.classList.add('open'); step = 0; show(); tick();
+    el.querySelector('[data-act=skip]').focus();
+  }
+  window.handheldSetup = open;
+  window.handheldForget = () => { map = null; try { localStorage.removeItem(KEY); } catch (_) {} };
+
+  function addButton() {
+    if (APP) return;
+    const dev = document.getElementById('device'); if (!dev) return;
+    const b = document.createElement('button'); b.id = 'pb-setup-btn'; b.type = 'button';
+    b.textContent = 'Set up buttons (if the handheld’s buttons don’t work)';
+    b.addEventListener('click', open);
+    dev.parentNode.insertBefore(b, dev);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addButton); else addButton();
+  // a controller with a layout the browser doesn't know: offer the setup once
+  let offered = false;
+  (function watch() {
+    if (!map && !offered && !learning && !APP) {
+      const p = raw()[0];
+      if (p && p.mapping !== 'standard' && p.buttons.some(b => b.pressed)) { offered = true; open(); }
+    }
+    if (!offered) requestAnimationFrame(watch);
+  })();
+})();
+</script>
+
+<header>
+  <h1>Acidline</h1>
+  <p>A mono bass and lead synth with a 16-step sequencer, in the spirit of the classic acid boxes: slides, accents, a squelchy filter you twist with the sticks. Tap the screen to start.</p>
+</header>
+
+<div class="device" id="device">
+  <div class="shoulders">
+    <div class="side"><button class="sh t2" data-btn="l2" aria-label="L2: hold to make the filter squeal">L2</button><button class="sh t1" data-btn="l1" aria-label="L1: previous pattern">L1</button></div>
+    <div class="side"><button class="sh t1" data-btn="r1" aria-label="R1: next pattern">R1</button><button class="sh t2" data-btn="r2" aria-label="R2: new random pattern">R2</button></div>
+  </div>
+  <div class="body">
+    <div class="bezel"><canvas id="screen" aria-label="Acidline screen. Tap a step to select it, tap again to turn it on or off."></canvas></div>
+    <div class="controls">
+      <div class="dpad">
+        <button class="up" data-btn="up" aria-label="Up">▲</button>
+        <button class="left" data-btn="left" aria-label="Left">◀</button>
+        <div class="hub"></div>
+        <button class="right" data-btn="right" aria-label="Right">▶</button>
+        <button class="down" data-btn="down" aria-label="Down">▼</button>
+      </div>
+      <div class="face">
+        <button class="x" data-btn="x">X</button>
+        <button class="y" data-btn="y">Y</button>
+        <button class="a" data-btn="a">A</button>
+        <button class="b" data-btn="b">B</button>
+      </div>
+      <div class="stick-wrap"><div class="stick" id="stickL"><div class="knob"></div></div><div class="stick-label">CUTOFF ↔ · RES ↕</div></div>
+      <div class="stick-wrap"><div class="stick" id="stickR"><div class="knob"></div></div><div class="stick-label">ENV ↔ · DECAY ↕</div></div>
+      <div class="menu">
+        <div class="pill-wrap"><button class="pill" data-btn="select" aria-label="Select: switch between Seq and Play"></button><span class="pill-label">SEQ · PLAY</span></div>
+        <div class="pill-wrap"><button class="pill" data-btn="start" aria-label="Start: tap to play or stop, hold for settings"></button><span class="pill-label">RUN · SET</span></div>
+      </div>
+      <svg class="motif" viewBox="0 0 160 10" aria-hidden="true"><path d="M0 8 L10 2 L10 8 L20 2 L20 8 L30 2 L30 8 L40 2 L40 8 L50 2 L50 8" fill="none" stroke="#ff6a13" stroke-width="1.4"/><g fill="#ff6a13"><rect x="70" y="3" width="5" height="5"/><rect x="80" y="3" width="5" height="5" opacity="0.4"/><rect x="90" y="3" width="5" height="5"/><rect x="100" y="3" width="5" height="5"/><rect x="110" y="3" width="5" height="5" opacity="0.4"/></g></svg>
+    </div>
+  </div>
+</div>
+
+
+
+<section class="guide">
+  <h2>How it works</h2>
+  <p class="note">One voice: a sawtooth (or square) with a sub oscillator, through a resonant low-pass filter that an envelope opens on every note. Accented steps are louder and snap the filter harder; slid steps glide into the next note without restarting it. That's the acid sound. Twist the filter with the sticks while the pattern runs.</p>
+  <h2>Seq view (editing the pattern)</h2>
+  <dl class="map">
+    <dt>◀ ▶</dt><dd>Choose a step.</dd>
+    <dt>▲ ▼</dt><dd>Change its note (in the scale).</dd>
+    <dt>A</dt><dd>Turn the step on or off.</dd>
+    <dt>B</dt><dd>Accent.</dd>
+    <dt>X</dt><dd>Slide into the next step.</dd>
+    <dt>Y</dt><dd>Octave: middle, up, down.</dd>
+  </dl>
+  <h2>Play view (tap SEQ · PLAY)</h2>
+  <dl class="map">
+    <dt>◀ ▼ ▶ ▲ Y B A X</dt><dd>Play 8 notes live. Hold one and press another to slide. While the pattern runs, your notes take over.</dd>
+  </dl>
+  <h2>Always</h2>
+  <dl class="map">
+    <dt>Left stick</dt><dd>Sideways: cutoff (how bright). Up and down: resonance (how squelchy).</dd>
+    <dt>Right stick</dt><dd>Sideways: envelope amount (how hard the filter opens). Up and down: decay (how long).</dd>
+    <dt>L1 / R1</dt><dd>Previous or next of the 4 patterns (A to D); switch while it plays.</dd>
+    <dt>L2 (hold)</dt><dd>Squeal: resonance and envelope to the max.</dd>
+    <dt>R2</dt><dd>Make a new random pattern in the current slot.</dd>
+    <dt>RUN (tap)</dt><dd>Play or stop.</dd>
+    <dt>RUN (hold)</dt><dd>Settings: waveform, sub oscillator, the four filter knobs' resting points, accent, drive, delay, swing, tempo, scale, key and pattern length. ▲ ▼ choose, ◀ ▶ change, B closes.</dd>
+    <dt>Touch</dt><dd>Tap a step to select it, tap it again to turn it on or off; tap the tiles in Play view.</dd>
+  </dl>
+  <h2>Keyboard and controller</h2>
+  <dl class="map">
+    <dt>Arrows, J K L I</dt><dd>D-pad and Y B A X.</dd>
+    <dt>Q / E, Z / C</dt><dd>L1 / R1, L2 / R2.</dd>
+    <dt>WASD, TFGH</dt><dd>Left stick, right stick.</dd>
+    <dt>N / M</dt><dd>Seq · Play / run (hold M for settings).</dd>
+  </dl>
+
+</section>
+
+<script>
+(() => {
+  // ---------------------------------------------------------------- handheld input
+  // On-screen buttons and sticks, a computer keyboard and game controllers all end up as
+  // onDown(name) / onUp(name) calls and stick values (x right, y up, -1..1).
+  function createHandheld(opts) {
+    const held = {};
+    const btnEls = {};
+    document.querySelectorAll('[data-btn]').forEach(el => { (btnEls[el.dataset.btn] = btnEls[el.dataset.btn] || []).push(el); });
+    const setVisual = (b, on) => (btnEls[b] || []).forEach(el => el.classList.toggle('pressed', on));
+    function press(b, src) {
+      const s = held[b] || (held[b] = new Set());
+      const was = s.size > 0; s.add(src);
+      if (!was) { setVisual(b, true); opts.onDown(b); }
+    }
+    function release(b, src) {
+      const s = held[b];
+      if (!s || !s.has(src)) return;
+      s.delete(src);
+      if (!s.size) { setVisual(b, false); opts.onUp(b); }
+    }
+    const isDown = b => !!(held[b] && held[b].size);
+
+    document.querySelectorAll('[data-btn]').forEach(el => {
+      const b = el.dataset.btn;
+      el.addEventListener('pointerdown', e => { e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch (_) {} press(b, 'p' + e.pointerId); });
+      const up = e => release(b, 'p' + e.pointerId);
+      el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('lostpointercapture', up);
+    });
+    const dev = document.getElementById('device');
+    if (dev) dev.addEventListener('contextmenu', e => e.preventDefault());
+
+    // sticks: touch wins, then a game controller, then the keyboard
+    const mk = id => ({ el: document.getElementById(id), touch: null, key: { x: 0, y: 0 }, pad: { x: 0, y: 0 }, v: { x: 0, y: 0 } });
+    const sticks = { L: mk('stickL'), R: mk('stickR') };
+    function resolve(s) {
+      let v = s.touch || (Math.abs(s.pad.x) + Math.abs(s.pad.y) > 0 ? s.pad : s.key);
+      const m = Math.hypot(v.x, v.y);
+      if (m > 1) v = { x: v.x / m, y: v.y / m };
+      if (v.x === s.v.x && v.y === s.v.y) return;
+      s.v = { x: v.x, y: v.y };
+      const r = s.el.clientWidth * 0.3;
+      s.el.querySelector('.knob').style.transform = `translate(${v.x * r}px, ${-v.y * r}px)`;
+      if (opts.onStick) opts.onStick();
+    }
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    Object.values(sticks).forEach(s => {
+      const el = s.el; let pid = null;
+      const move = e => {
+        const r = el.getBoundingClientRect(), reach = r.width * 0.3;
+        s.touch = { x: clamp((e.clientX - r.left - r.width / 2) / reach, -1, 1), y: clamp(-(e.clientY - r.top - r.height / 2) / reach, -1, 1) };
+        resolve(s);
+      };
+      el.addEventListener('pointerdown', e => { e.preventDefault(); if (opts.onFirst) opts.onFirst(); pid = e.pointerId; try { el.setPointerCapture(pid); } catch (_) {} el.classList.add('active'); move(e); });
+      el.addEventListener('pointermove', e => { if (e.pointerId === pid) move(e); });
+      const end = e => { if (e.pointerId !== pid) return; pid = null; s.touch = null; el.classList.remove('active'); resolve(s); };
+      el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end); el.addEventListener('lostpointercapture', end);
+    });
+
+    // keyboard
+    const KEYMAP = { ArrowLeft: 'left', ArrowDown: 'down', ArrowRight: 'right', ArrowUp: 'up', j: 'y', k: 'b', l: 'a', i: 'x',
+      q: 'l1', e: 'r1', z: 'l2', c: 'r2', n: 'select', m: 'start' };
+    const STICKKEYS = { w: ['L', 0, 1], s: ['L', 0, -1], a: ['L', -1, 0], d: ['L', 1, 0], t: ['R', 0, 1], g: ['R', 0, -1], f: ['R', -1, 0], h: ['R', 1, 0] };
+    const keysDown = new Set();
+    function keyStick() {
+      ['L', 'R'].forEach(id => {
+        let x = 0, y = 0;
+        keysDown.forEach(k => { const d = STICKKEYS[k]; if (d && d[0] === id) { x += d[1]; y += d[2]; } });
+        sticks[id].key = { x, y }; resolve(sticks[id]);
+      });
+    }
+    const typing = e => e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable);
+    window.addEventListener('keydown', e => {
+      if (e.metaKey || e.ctrlKey || e.altKey || typing(e)) return;
+      const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+      if (KEYMAP[k] || STICKKEYS[k]) e.preventDefault();
+      if (e.repeat) return;
+      if (KEYMAP[k] || STICKKEYS[k]) { if (opts.onFirst) opts.onFirst(); }
+      if (KEYMAP[k]) press(KEYMAP[k], 'k' + k);
+      if (STICKKEYS[k]) { keysDown.add(k); keyStick(); }
+    });
+    window.addEventListener('keyup', e => {
+      if (typing(e)) return;
+      const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+      if (KEYMAP[k]) release(KEYMAP[k], 'k' + k);
+      if (STICKKEYS[k]) { keysDown.delete(k); keyStick(); }
+    });
+    window.addEventListener('blur', () => {
+      Object.keys(held).forEach(b => [...held[b]].forEach(src => { if (src[0] === 'k') release(b, src); }));
+      keysDown.clear(); keyStick();
+    });
+
+    // game controllers (standard mapping, Nintendo-style labels)
+    const PADMAP = { 0: 'b', 1: 'a', 2: 'y', 3: 'x', 4: 'l1', 5: 'r1', 6: 'l2', 7: 'r2', 8: 'select', 9: 'start', 12: 'up', 13: 'down', 14: 'left', 15: 'right' };
+    const padPrev = {};
+    function poll() {
+      let pads = []; try { if (navigator.getGamepads) pads = navigator.getGamepads() || []; } catch (_) { /* this page isn't allowed to read controllers (for example inside an embedded viewer) */ }
+      for (const gp of pads) {
+        if (!gp || gp.mapping !== 'standard') continue;
+        const prev = padPrev[gp.index] || (padPrev[gp.index] = {});
+        for (const i in PADMAP) {
+          const b = gp.buttons[i]; if (!b) continue;
+          if (b.pressed && !prev[i]) { if (opts.onFirst) opts.onFirst(); press(PADMAP[i], 'g' + gp.index + '_' + i); }
+          if (!b.pressed && prev[i]) release(PADMAP[i], 'g' + gp.index + '_' + i);
+          prev[i] = b.pressed;
+        }
+        const dz = v => (Math.abs(v) < 0.15 ? 0 : v);
+        sticks.L.pad = { x: dz(gp.axes[0] || 0), y: -dz(gp.axes[1] || 0) };
+        sticks.R.pad = { x: dz(gp.axes[2] || 0), y: -dz(gp.axes[3] || 0) };
+        resolve(sticks.L); resolve(sticks.R);
+      }
+    }
+    return { isDown, sticks, poll, press, release };
+  }
+
+  // ======================================================== Acidline: a mono bass/lead synth with a 16-step sequencer
+  const NAMES = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
+  const SCALES = [{ name: 'Minor', steps: [0, 2, 3, 5, 7, 8, 10] }, { name: 'Phrygian', steps: [0, 1, 3, 5, 7, 8, 10] }, { name: 'Dorian', steps: [0, 2, 3, 5, 7, 9, 10] },
+    { name: 'Minor pent.', steps: [0, 3, 5, 7, 10] }, { name: 'Major', steps: [0, 2, 4, 5, 7, 9, 11] }, { name: 'Chromatic', steps: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] }];
+  const NOTE_BTNS = ['left', 'down', 'right', 'up', 'y', 'b', 'a', 'x'], GLYPH = { left: '◀', down: '▼', right: '▶', up: '▲', y: 'Y', b: 'B', a: 'A', x: 'X' };
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const mod = (a, n) => ((a % n) + n) % n;
+  const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+  const pct = v => Math.round(v * 100) + '%';
+  const SET = [
+    { k: 'wave', name: 'Waveform', opts: ['saw', 'square'] },
+    { k: 'sub', name: 'Sub oscillator', min: 0, max: 1, step: 0.1, fmt: pct },
+    { k: 'cut', name: 'Cutoff (rest)', min: 0, max: 1, step: 0.05, fmt: pct },
+    { k: 'res', name: 'Resonance (rest)', min: 0, max: 1, step: 0.05, fmt: pct },
+    { k: 'env', name: 'Env amount (rest)', min: 0, max: 1, step: 0.05, fmt: pct },
+    { k: 'dec', name: 'Decay (rest)', min: 0, max: 1, step: 0.05, fmt: pct },
+    { k: 'acc', name: 'Accent', min: 0, max: 1, step: 0.1, fmt: pct },
+    { k: 'drive', name: 'Drive', min: 0, max: 1, step: 0.1, fmt: pct },
+    { k: 'delay', name: 'Delay', min: 0, max: 0.8, step: 0.1, fmt: pct },
+    { k: 'swing', name: 'Swing', min: 0, max: 0.4, step: 0.05, fmt: pct },
+    { k: 'bpm', name: 'Tempo', min: 70, max: 180, step: 2, fmt: v => v + ' bpm' },
+    { k: 'scale', name: 'Scale', opts: SCALES.map(s => s.name) },
+    { k: 'root', name: 'Key', min: 0, max: 11, step: 1, fmt: v => NAMES[v], wrap: true },
+    { k: 'len', name: 'Pattern length', min: 4, max: 16, step: 1, fmt: v => v + ' steps' },
+  ];
+  const S = { wave: 0, sub: 0.3, cut: 0.3, res: 0.65, env: 0.6, dec: 0.4, acc: 0.6, drive: 0.4, delay: 0.25, swing: 0.1, bpm: 124, scale: 0, root: 9, len: 16, pat: 0 };
+  try { Object.assign(S, JSON.parse(localStorage.getItem('acidline-settings') || '{}')); } catch (_) {}
+  const saveS = () => { try { localStorage.setItem('acidline-settings', JSON.stringify(S)); } catch (_) {} };
+  // steps: { on, deg, oct, acc, sl }
+  const st = (on, deg, oct = 0, acc = 0, sl = 0) => ({ on, deg, oct, acc, sl });
+  const CLASSIC = [st(1, 0, -1, 1), st(1, 0, 0), st(0, 0), st(1, 7, -1, 0, 1), st(1, 0, -1), st(1, 2, 0, 1), st(1, 0, -1, 0, 1), st(1, 3, 0),
+    st(1, 0, -1, 1), st(0, 0), st(1, 4, 0, 0, 1), st(1, 3, 0), st(1, 0, -1, 1), st(1, 6, -1), st(1, 5, -1, 0, 1), st(1, 4, 0, 1)];
+  function randomPattern() {
+    const w = [0, 0, 0, 7, 7, 3, 4, 2, 5, 6, 1];
+    return Array.from({ length: 16 }, (_, i) => st(i === 0 || Math.random() < 0.72 ? 1 : 0, w[Math.floor(Math.random() * w.length)], Math.random() < 0.3 ? -1 : Math.random() < 0.15 ? 1 : 0, Math.random() < 0.28 ? 1 : 0, Math.random() < 0.22 ? 1 : 0));
+  }
+  let pats = null;
+  try { pats = JSON.parse(localStorage.getItem('acidline-patterns') || 'null'); } catch (_) {}
+  if (!pats || pats.length !== 4) pats = [CLASSIC, randomPattern(), randomPattern(), randomPattern()];
+  const savePats = () => { try { localStorage.setItem('acidline-patterns', JSON.stringify(pats)); } catch (_) {} };
+  const state = { started: false, view: 'seq', cursor: 0, toast: '', toastUntil: 0, page: false, pcursor: 0, startHeld: false, startAt: 0, used: false, running: false, playStep: -1 };
+  function flash(m) { state.toast = m; state.toastUntil = performance.now() + 1100; }
+
+  // ---------------------------------------------------------------- the voice
+  let ctx = null, osc, sub, subG, oscG, f1, f2, envCS, vca, shaper, delaySend, analyser, dl;
+  function ensureAudio() {
+    if (ctx) { if (ctx.state === 'suspended') ctx.resume().catch(() => {}); return; }
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) { flash('Audio not supported'); return; }
+    ctx = new AC({ latencyHint: 'interactive' });
+    osc = ctx.createOscillator(); sub = ctx.createOscillator(); sub.type = 'square';
+    oscG = ctx.createGain(); subG = ctx.createGain();
+    f1 = ctx.createBiquadFilter(); f2 = ctx.createBiquadFilter(); f1.type = f2.type = 'lowpass'; f2.Q.value = 0.7;
+    envCS = ctx.createConstantSource(); envCS.offset.value = 0; envCS.connect(f1.frequency); envCS.connect(f2.frequency); envCS.start();
+    vca = ctx.createGain(); vca.gain.value = 0;
+    shaper = ctx.createWaveShaper(); shaper.oversample = '2x';
+    const out = ctx.createGain(); out.gain.value = 0.55;
+    const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -10; comp.ratio.value = 5;
+    analyser = ctx.createAnalyser(); analyser.fftSize = 1024;
+    dl = ctx.createDelay(2); const fb = ctx.createGain(); fb.gain.value = 0.45; const damp = ctx.createBiquadFilter(); damp.type = 'lowpass'; damp.frequency.value = 2200;
+    delaySend = ctx.createGain();
+    osc.connect(oscG); sub.connect(subG); oscG.connect(f1); subG.connect(f1); f1.connect(f2); f2.connect(vca); vca.connect(shaper); shaper.connect(out);
+    out.connect(comp); out.connect(delaySend); delaySend.connect(dl); dl.connect(damp); damp.connect(fb); fb.connect(dl); damp.connect(comp);
+    comp.connect(analyser); analyser.connect(ctx.destination);
+    osc.frequency.value = 110; sub.frequency.value = 55; osc.start(); sub.start();
+    lastK = {}; apply();
+    setInterval(schedule, 20);
+  }
+  let curveDrive = -1;
+  function makeCurve(d) { const n = 1024, c = new Float32Array(n), k = 1 + d * 12; for (let i = 0; i < n; i++) { const x = i / (n - 1) * 2 - 1; c[i] = Math.tanh(k * x) / Math.tanh(k); } return c; }
+  // the four filter knobs: where they rest plus where the sticks push them
+  function knobs() {
+    const L = H.sticks.L.v, R = H.sticks.R.v, sq = H.isDown('l2');
+    return { cut: clamp(S.cut + L.x * 0.5, 0, 1), res: sq ? 0.97 : clamp(S.res + L.y * 0.5, 0, 0.97), env: sq ? 1 : clamp(S.env + R.x * 0.5, 0, 1), dec: clamp(S.dec + R.y * 0.5, 0, 1) };
+  }
+  let lastK = {};
+  function apply() {
+    if (!ctx) return;
+    const k = knobs(), t = ctx.currentTime;
+    const cutHz = 60 * Math.pow(2, k.cut * 7.5);
+    if (lastK.cut !== cutHz) { f1.frequency.setTargetAtTime(cutHz, t, 0.015); f2.frequency.setTargetAtTime(cutHz, t, 0.015); lastK.cut = cutHz; }
+    const q = 0.7 + Math.pow(k.res, 1.5) * 24;
+    if (lastK.q !== q) { f1.Q.setTargetAtTime(q, t, 0.02); lastK.q = q; }
+    osc.type = S.wave ? 'square' : 'sawtooth';
+    if (lastK.sub !== S.sub) { subG.gain.setTargetAtTime(S.sub * 0.8, t, 0.02); oscG.gain.setTargetAtTime(1 - S.sub * 0.3, t, 0.02); lastK.sub = S.sub; }
+    if (curveDrive !== S.drive) { shaper.curve = makeCurve(S.drive); curveDrive = S.drive; }
+    if (lastK.del !== S.delay) { delaySend.gain.setTargetAtTime(S.delay, t, 0.05); lastK.del = S.delay; }
+    const dt = 60 / S.bpm * 0.75; if (lastK.dt !== dt) { dl.delayTime.setTargetAtTime(dt, t, 0.05); lastK.dt = dt; }
+  }
+  // one note: slides glide without restarting; accents hit harder
+  let lastGateEnd = 0;
+  function note(t, midiN, acc, slideIn, len) {
+    const f = mtof(midiN), k = knobs();
+    if (slideIn) { osc.frequency.setTargetAtTime(f, t, 0.045); sub.frequency.setTargetAtTime(f / 2, t, 0.045); }
+    else { osc.frequency.setValueAtTime(f, t); sub.frequency.setValueAtTime(f / 2, t); }
+    const peak = acc ? 0.95 : 0.6;
+    if (!slideIn) {
+      vca.gain.cancelScheduledValues(t); vca.gain.setValueAtTime(vca.gain.value > 0.001 && t - lastGateEnd < 0.01 ? vca.gain.value : 0, t);
+      vca.gain.linearRampToValueAtTime(peak, t + 0.003);
+      const envHz = (300 + k.env * 6500) * (acc ? 1 + S.acc : 1), decay = (0.04 + k.dec * k.dec * 1.2) * (acc ? 0.6 : 1);
+      envCS.offset.cancelScheduledValues(t); envCS.offset.setValueAtTime(envHz, t); envCS.offset.setTargetAtTime(0, t + 0.005, decay / 3);
+    } else vca.gain.setTargetAtTime(peak, t, 0.01);
+    if (len) { const end = t + len; vca.gain.setTargetAtTime(0, end, 0.008); lastGateEnd = end; }
+  }
+  function release(t) { vca.gain.cancelScheduledValues(t); vca.gain.setTargetAtTime(0, t, 0.012); }
+
+  // ---------------------------------------------------------------- the sequencer
+  const steps = () => SCALES[S.scale].steps;
+  const midiOf = (deg, oct) => { const s = steps(), n = s.length; return 45 + S.root - 9 + 12 * oct + s[mod(deg, n)] + 12 * Math.floor(deg / n); };
+  const seq = { next: 0, i: 0 };
+  const shown = [];
+  function schedule() {
+    if (!ctx) return;
+    apply();
+    if (!state.running) return;
+    const stepDur = 60 / S.bpm / 4;
+    while (seq.next < ctx.currentTime + 0.1) {
+      const i = seq.i % S.len, P = pats[S.pat], s = P[i], prev = P[mod(i - 1, S.len)], swing = i % 2 ? S.swing * stepDur : 0, t = seq.next + swing;
+      if (s.on && !held.length) {
+        const slideIn = prev.on && prev.sl;
+        const len = s.sl ? null : stepDur * 0.55;
+        note(t, midiOf(s.deg, s.oct), s.acc, slideIn, len);
+        if (s.sl) { lastGateEnd = t + stepDur * 1.02; }
+      } else if (!s.on && prev.on && prev.sl && !held.length) release(t);
+      shown.push({ t, i });
+      seq.i++; seq.next += stepDur;
+    }
+    while (shown.length && shown[0].t <= ctx.currentTime) { state.playStep = shown.shift().i; }
+  }
+  function startStop() {
+    ensureAudio(); if (!ctx) return;
+    state.running = !state.running; seq.i = 0; seq.next = ctx.currentTime + 0.05; shown.length = 0;
+    if (!state.running) { state.playStep = -1; release(ctx.currentTime); }
+  }
+
+  // ---------------------------------------------------------------- buttons
+  const held = [];
+  function onDown(b) {
+    first();
+    if (state.page) { pageKey(b); return; }
+    if (state.startHeld && b !== 'start') state.used = true;
+    if (b === 'start') { state.startHeld = true; state.startAt = performance.now(); state.used = false; return; }
+    if (b === 'select') { state.view = state.view === 'seq' ? 'play' : 'seq'; flash(state.view === 'seq' ? 'Seq: edit the steps' : 'Play: buttons are notes'); return; }
+    if (b === 'l1' || b === 'r1') { S.pat = mod(S.pat + (b === 'l1' ? -1 : 1), 4); saveS(); flash('Pattern ' + 'ABCD'[S.pat]); return; }
+    if (b === 'r2') { pats[S.pat] = randomPattern(); savePats(); flash('New pattern ' + 'ABCD'[S.pat]); return; }
+    if (b === 'l2') return;
+    if (state.view === 'play') {
+      if (!NOTE_BTNS.includes(b)) return;
+      const legato = held.length > 0;
+      if (!held.includes(b)) held.push(b);
+      if (ctx) note(ctx.currentTime, midiOf(NOTE_BTNS.indexOf(b), 0), 0, legato, null);
+      return;
+    }
+    const P = pats[S.pat], s = P[state.cursor];
+    if (b === 'left') state.cursor = mod(state.cursor - 1, S.len);
+    if (b === 'right') state.cursor = mod(state.cursor + 1, S.len);
+    if (b === 'up' || b === 'down') { s.deg = clamp(s.deg + (b === 'up' ? 1 : -1), -7, 14); s.on = 1; audition(s); }
+    if (b === 'a') { s.on = s.on ? 0 : 1; if (s.on) audition(s); }
+    if (b === 'b') { s.acc = s.acc ? 0 : 1; s.on = 1; }
+    if (b === 'x') { s.sl = s.sl ? 0 : 1; s.on = 1; }
+    if (b === 'y') { s.oct = s.oct === 0 ? 1 : s.oct === 1 ? -1 : 0; s.on = 1; audition(s); }
+    savePats();
+  }
+  function audition(s) { if (ctx && !state.running) note(ctx.currentTime, midiOf(s.deg, s.oct), s.acc, false, 0.18); }
+  function onUp(b) {
+    if (b === 'start') { const was = state.startHeld; state.startHeld = false; if (was && !state.used && !state.page) startStop(); return; }
+    const i = held.indexOf(b);
+    if (i >= 0) {
+      held.splice(i, 1);
+      if (!ctx) return;
+      if (held.length) note(ctx.currentTime, midiOf(NOTE_BTNS.indexOf(held[held.length - 1]), 0), 0, true, null);
+      else release(ctx.currentTime);
+    }
+  }
+  function pageKey(b) {
+    if (b === 'up') state.pcursor = mod(state.pcursor - 1, SET.length);
+    if (b === 'down') state.pcursor = mod(state.pcursor + 1, SET.length);
+    if (b === 'left' || b === 'y') change(state.pcursor, -1);
+    if (b === 'right' || b === 'a') change(state.pcursor, 1);
+    if (b === 'b' || b === 'start') state.page = false;
+  }
+  function change(row, dir) {
+    const s = SET[row];
+    if (s.opts) S[s.k] = mod(S[s.k] + dir, s.opts.length);
+    else { const v = Math.round((S[s.k] + dir * s.step) * 100) / 100; S[s.k] = s.wrap ? (v > s.max ? s.min : v < s.min ? s.max : v) : clamp(v, s.min, s.max); }
+    state.cursor = Math.min(state.cursor, S.len - 1);
+    saveS();
+  }
+  function first() { ensureAudio(); state.started = true; }
+  const H = createHandheld({ onDown, onUp, onFirst: first });
+
+  // ---------------------------------------------------------------- the screen: an LED panel
+  const cv = document.getElementById('screen'), g = cv.getContext('2d');
+  const W = 480, HH = 360, O = '#ff6a13', CREAM = '#f4f1ea', DIM = '#5a5650';
+  const F = { body: '"Chakra Petch", system-ui, sans-serif', mono: '"IBM Plex Mono", ui-monospace, monospace' };
+  function fit() { const dpr = Math.min(window.devicePixelRatio || 1, 3); cv.width = Math.round(cv.clientWidth * dpr); cv.height = Math.round(cv.clientWidth * 0.75 * dpr); g.setTransform(cv.width / W, 0, 0, cv.height / HH, 0, 0); }
+  window.addEventListener('resize', fit);
+  const txt = (t, x, y, size, col, align = 'left', w = 700, font = F.body) => { g.font = `${w} ${size}px ${font}`; g.fillStyle = col; g.textAlign = align; g.textBaseline = 'alphabetic'; g.fillText(t, x, y); };
+  function rr(x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+  const GX0 = 14, GW = 452, GY0 = 132, GH = 132;
+  const scope = new Float32Array(1024);
+  function dial(x, y, label, v, rest) {
+    const a0 = Math.PI * 0.75;
+    g.strokeStyle = '#2a2a2a'; g.lineWidth = 5; g.beginPath(); g.arc(x, y, 16, a0, a0 + Math.PI * 1.5); g.stroke();
+    g.strokeStyle = O; g.lineWidth = 5; g.beginPath(); g.arc(x, y, 16, a0, a0 + Math.PI * 1.5 * v); g.stroke();
+    const ar = a0 + Math.PI * 1.5 * rest; g.fillStyle = CREAM; g.beginPath(); g.arc(x + Math.cos(ar) * 16, y + Math.sin(ar) * 16, 2, 0, 6.2832); g.fill();
+    txt(label, x, y + 30, 9, CREAM, 'center', 700, F.mono);
+  }
+  function draw(now) {
+    H.poll();
+    if (state.startHeld && !state.used && !state.page && now - state.startAt > 450) { state.page = true; state.used = true; }
+    g.fillStyle = '#0b0b0b'; g.fillRect(0, 0, W, HH);
+    // header: pattern, tempo, run state
+    txt('ACIDLINE', 14, 26, 16, CREAM, 'left', 700);
+    txt(`PAT ${'ABCD'[S.pat]}  ${S.bpm} BPM  ${NAMES[S.root]} ${SCALES[S.scale].name.toUpperCase()}`, 104, 25, 10, DIM, 'left', 700, F.mono);
+    rr(W - 92, 10, 78, 22, 3); g.fillStyle = state.running ? O : '#1b1b1b'; g.fill();
+    txt(state.running ? '▶ RUN' : '■ STOP', W - 53, 25, 11, state.running ? '#0b0b0b' : CREAM, 'center', 700, F.mono);
+    // dials: where the sticks have them now (orange) and where they rest (dot)
+    const k = knobs();
+    dial(42, 66, 'CUTOFF', k.cut, S.cut); dial(102, 66, 'RES', k.res, S.res); dial(162, 66, 'ENV', k.env, S.env); dial(222, 66, 'DECAY', k.dec, S.dec);
+    if (H.isDown('l2')) txt('SQUEAL', 132, 112, 10, O, 'center', 700, F.mono);
+    // scope
+    rr(258, 40, 208, 68, 4); g.fillStyle = '#121212'; g.fill();
+    if (analyser) {
+      analyser.getFloatTimeDomainData(scope);
+      let z = 0; for (let i = 1; i < 512; i++) if (scope[i - 1] < 0 && scope[i] >= 0) { z = i; break; }
+      g.strokeStyle = O; g.lineWidth = 1.6; g.beginPath();
+      for (let i = 0; i < 400; i++) { const x = 262 + i / 399 * 200, y = 74 - clamp(scope[z + i] * 1.6, -1, 1) * 30; i ? g.lineTo(x, y) : g.moveTo(x, y); }
+      g.stroke();
+    }
+    txt(state.view === 'seq' ? 'SEQ' : 'PLAY', 262, 104, 9, DIM, 'left', 700, F.mono);
+    // the 16 steps: a bar for the note, accent and slide marks, the playing step lit
+    const P = pats[S.pat], cw = GW / 16;
+    for (let i = 0; i < 16; i++) {
+      const s = P[i], x = GX0 + i * cw, inLen = i < S.len, playing = state.running && state.playStep === i, cur = state.view === 'seq' && state.cursor === i;
+      rr(x + 2, GY0, cw - 4, GH, 3); g.fillStyle = !inLen ? '#0f0f0f' : playing ? '#2a1608' : '#151515'; g.fill();
+      if (inLen && s.on) {
+        const lvl = clamp((s.deg + 7 * s.oct + 8) / 30, 0.05, 1), h = 14 + lvl * (GH - 40);
+        g.fillStyle = playing ? CREAM : s.acc ? O : '#b0480c'; g.fillRect(x + 6, GY0 + GH - 18 - h, cw - 12, h);
+        if (s.sl) { g.strokeStyle = CREAM; g.lineWidth = 1.6; g.beginPath(); g.moveTo(x + cw * 0.5, GY0 + GH - 22 - h); g.quadraticCurveTo(x + cw, GY0 + GH - 34 - h, x + cw + 4, GY0 + GH - 26 - h); g.stroke(); }
+        const m = midiOf(s.deg, s.oct);
+        txt(NAMES[mod(m, 12)], x + cw / 2, GY0 + GH - 5, 8, playing ? CREAM : '#9a968e', 'center', 700, F.mono);
+        if (s.acc) { g.fillStyle = O; g.beginPath(); g.arc(x + cw / 2, GY0 + 9, 3, 0, 6.2832); g.fill(); }
+        if (s.oct) txt(s.oct > 0 ? '▲' : '▼', x + cw / 2, GY0 + 24, 8, CREAM, 'center', 700, F.mono);
+      }
+      if (cur) { g.strokeStyle = CREAM; g.lineWidth = 2; rr(x + 1, GY0 - 1, cw - 2, GH + 2, 3); g.stroke(); }
+      if (i % 4 === 0) { g.fillStyle = DIM; g.fillRect(x + 2, GY0 + GH + 4, cw - 4, 2); }
+    }
+    if (state.view === 'seq') {
+      txt('◀▶ STEP  ▲▼ NOTE  A ON  B ACCENT  X SLIDE  Y OCTAVE', W / 2, 296, 10, CREAM, 'center', 700, F.mono);
+      txt('L1 R1 PATTERN · R2 NEW PATTERN · L2 SQUEAL · SELECT: PLAY VIEW', W / 2, 314, 9, DIM, 'center', 700, F.mono);
+      txt('◉ accent   ↷ slide   ▲▼ octave', W / 2, 340, 9, DIM, 'center', 700, F.mono);
+    } else {
+      const ty = 290, tw = (W - 28 - 7 * 4) / 8;
+      NOTE_BTNS.forEach((b, i) => {
+        const x0 = 14 + i * (tw + 4), on = held.includes(b), m = midiOf(i, 0);
+        rr(x0, ty, tw, 46, 4); g.fillStyle = on ? O : '#1b1b1b'; g.fill();
+        txt(GLYPH[b], x0 + tw / 2, ty + 16, 9, on ? '#0b0b0b' : DIM, 'center', 700, F.mono);
+        txt(NAMES[mod(m, 12)], x0 + tw / 2, ty + 37, 16, on ? '#0b0b0b' : CREAM, 'center', 700);
+      });
+      txt('hold one and press another to slide', W / 2, 352, 9, DIM, 'center', 700, F.mono);
+    }
+    if (state.page) {
+      rr(40, 14, 400, 332, 5); g.fillStyle = 'rgba(11,11,11,0.97)'; g.fill(); g.strokeStyle = O; g.lineWidth = 1; g.stroke();
+      txt('SETTINGS', 60, 44, 18, CREAM, 'left', 700); txt('▲▼ ◀▶ · B CLOSE', 420, 42, 9, DIM, 'right', 700, F.mono);
+      const rows = 12, first = clamp(state.pcursor - 6, 0, SET.length - rows);
+      for (let r = 0; r < rows; r++) {
+        const i = first + r, s = SET[i], y = 70 + r * 22.5, on = i === state.pcursor;
+        if (on) { rr(52, y - 15, 376, 21, 3); g.fillStyle = 'rgba(255,106,19,0.25)'; g.fill(); }
+        txt(s.name, 64, y, 12, on ? CREAM : '#cfcac0', 'left', on ? 700 : 500);
+        txt((on ? '◀ ' : '') + (s.opts ? s.opts[S[s.k]] : s.fmt(S[s.k])) + (on ? ' ▶' : ''), 416, y, 12, O, 'right', 700, F.mono);
+      }
+    }
+    if (state.toast && performance.now() < state.toastUntil && !state.page) {
+      g.font = `700 15px ${F.body}`; const w = g.measureText(state.toast).width + 30;
+      rr(W / 2 - w / 2, 172, w, 32, 3); g.fillStyle = O; g.fill(); txt(state.toast, W / 2, 193, 15, '#0b0b0b', 'center', 700);
+    }
+    if (!state.started) {
+      g.fillStyle = 'rgba(11,11,11,0.86)'; g.fillRect(0, 0, W, HH);
+      txt('TAP TO BEGIN', W / 2, HH / 2 - 6, 30, CREAM, 'center', 700);
+      txt('then press START to run the pattern and move the sticks', W / 2, HH / 2 + 22, 11, O, 'center', 700, F.mono);
+    }
+    requestAnimationFrame(draw);
+  }
+
+  // ---------------------------------------------------------------- touch
+  const toScreen = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * HH }; };
+  let tileB = null;
+  cv.addEventListener('pointerdown', e => {
+    e.preventDefault(); const was = state.started; first(); if (!was) return;
+    const p = toScreen(e);
+    if (state.page) { const rows = 12, first0 = clamp(state.pcursor - 6, 0, SET.length - rows); if (p.y > 55 && p.y < 55 + rows * 22.5 && p.x > 40 && p.x < 440) { const i = first0 + Math.floor((p.y - 55) / 22.5); if (i === state.pcursor) change(i, p.x < 240 ? -1 : 1); else state.pcursor = i; } else state.page = false; return; }
+    if (p.y < 34 && p.x > W - 96) { startStop(); return; }
+    if (p.y < 34) { state.page = true; return; }
+    if (p.y > GY0 && p.y < GY0 + GH) {
+      const i = Math.floor((p.x - GX0) / (GW / 16)); if (i < 0 || i >= S.len) return;
+      state.view = 'seq';
+      if (state.cursor === i) onDown('a'); else state.cursor = i;
+      return;
+    }
+    if (state.view === 'play' && p.y > 290 && p.y < 336) { const tw = (W - 28 - 7 * 4) / 8, i = Math.floor((p.x - 14) / (tw + 4)); if (i >= 0 && i < 8) { tileB = NOTE_BTNS[i]; onDown(tileB); } }
+  });
+  const lift = () => { if (tileB) { onUp(tileB); tileB = null; } };
+  cv.addEventListener('pointerup', lift); cv.addEventListener('pointercancel', lift);
+
+  fit();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  requestAnimationFrame(draw);
+
+})();
+</script>
+<!-- device mode: only the screen, played with the handheld's own buttons -->
+<style>
+#dm-btn { width: min(400px, 100%); font: 700 15px system-ui, sans-serif; padding: 12px 14px; border-radius: 8px; cursor: pointer;
+  background: var(--page-fg, #222); color: var(--page, #fff); border: 0; }
+#dm-btn:focus-visible { outline: 3px solid var(--accent, #48f); outline-offset: 2px; }
+#dm-stage { display: none; }
+html.devmode, html.devmode body { background: #000 !important; overflow: hidden !important; height: 100%; }
+html.devmode body > *:not(#dm-stage):not(#pb):not(#dm-menu):not(script):not(style) { display: none !important; }
+html.devmode #dm-stage { display: flex; position: fixed; inset: 0; align-items: center; justify-content: center; background: #000; z-index: 10; }
+html.devmode #dm-stage #screen { width: min(100vw, calc(100vh * 4 / 3)) !important; width: min(100vw, calc(100dvh * 4 / 3)) !important; height: auto; aspect-ratio: 4 / 3; border-radius: 0; }
+#dm-hint { position: fixed; left: 50%; bottom: 10px; transform: translateX(-50%); background: rgba(0,0,0,0.78); color: #fff; font: 600 13px system-ui, sans-serif;
+  padding: 8px 12px; border-radius: 6px; pointer-events: none; opacity: 0; transition: opacity 0.4s; white-space: nowrap; }
+#dm-hint.show { opacity: 1; }
+#dm-menu { position: fixed; inset: 0; z-index: 900; background: rgba(0,0,0,0.82); display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
+#dm-menu.open { display: flex; }
+#dm-menu button { font: 700 18px system-ui, sans-serif; padding: 14px 22px; min-width: 260px; border-radius: 10px; border: 2px solid #f4f0e6; background: transparent; color: #f4f0e6; cursor: pointer; }
+#dm-menu button:first-child { background: #f4f0e6; color: #111; }
+</style>
+<script>
+(() => {
+  const cv = document.getElementById('screen'), dev = document.getElementById('device');
+  if (!cv || !dev) return;
+  const home = cv.parentNode, after = cv.nextSibling, KEY = 'handheld-device-mode';
+  const APP = !!window.NativeApp;    // inside the Synth Shelf app: always just the screen
+  const toList = () => { try { window.NativeApp.home(); } catch (_) {} };
+  const stage = document.createElement('div'); stage.id = 'dm-stage';
+  const hint = document.createElement('div'); hint.id = 'dm-hint'; stage.appendChild(hint);
+  document.body.appendChild(stage);
+  const btn = document.createElement('button'); btn.id = 'dm-btn'; btn.type = 'button';
+  btn.textContent = 'Device mode: just the screen, play with the real buttons';
+  if (!APP) dev.parentNode.insertBefore(btn, dev);
+  let on = false, wake = null, hintTimer = 0;
+  const pref = () => { try { return localStorage.getItem(KEY); } catch (_) { return null; } };
+  function say(msg, ms) { hint.textContent = msg; hint.classList.add('show'); clearTimeout(hintTimer); hintTimer = setTimeout(() => hint.classList.remove('show'), ms || 4000); }
+  function set(v, save) {
+    if (v === on) return;
+    on = v;
+    document.documentElement.classList.toggle('devmode', on);
+    if (on) stage.insertBefore(cv, hint); else home.insertBefore(cv, after);
+    if (save) { try { localStorage.setItem(KEY, on ? '1' : '0'); } catch (_) {} }
+    window.dispatchEvent(new Event('resize'));
+    if (on) {
+      try { history.pushState({ dm: 1 }, ''); } catch (_) {}
+      say(APP ? 'Hold SELECT + START for the instrument list · two-finger tap for menu' : 'Tap for full screen · two-finger tap for menu · hold SELECT + START to leave', 5000);
+      if (navigator.wakeLock) navigator.wakeLock.request('screen').then(w => { wake = w; }).catch(() => {});
+    } else {
+      if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+      if (wake) { wake.release().catch(() => {}); wake = null; }
+    }
+  }
+  btn.addEventListener('click', () => set(true, true));
+  // two-finger tap: a menu you can always reach by touch, even if the buttons aren't set up yet
+  const menu = document.createElement('div'); menu.id = 'dm-menu'; menu.setAttribute('role', 'dialog'); menu.setAttribute('aria-label', 'Device mode menu');
+  menu.innerHTML = APP ? '<button type="button" data-m="close">Back to playing</button><button type="button" data-m="home">Instrument list</button>'
+    : '<button type="button" data-m="close">Back to playing</button><button type="button" data-m="setup">Set up buttons</button><button type="button" data-m="leave">Leave device mode</button>';
+  document.body.appendChild(menu);
+  menu.addEventListener('click', e => {
+    const m = e.target.dataset && e.target.dataset.m; if (!m) return;
+    menu.classList.remove('open');
+    if (m === 'setup' && window.handheldSetup) window.handheldSetup();
+    if (m === 'leave') set(false, true);
+    if (m === 'home') toList();
+  });
+  stage.addEventListener('touchstart', e => { if (on && e.touches.length >= 2) { e.preventDefault(); e.stopPropagation(); menu.classList.add('open'); menu.querySelector('button').focus(); } }, { capture: true, passive: false });
+  // full screen needs a tap; the first tap on the screen also starts the sound
+  cv.addEventListener('pointerdown', () => {
+    if (on && !APP && !document.fullscreenElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
+  }, true);
+  // the handheld's Back button must not leave the page
+  window.addEventListener('popstate', () => { if (on) { try { history.pushState({ dm: 1 }, ''); } catch (_) {} } });
+  window.addEventListener('keydown', e => { if (on && e.key === 'Escape') set(false, true); });
+  // a game controller (the RG406V's own buttons) switches device mode on, unless you turned it off
+  let both = 0;
+  function poll(t) {
+    let pads = []; try { if (navigator.getGamepads) pads = navigator.getGamepads() || []; } catch (_) { /* this page isn't allowed to read controllers (for example inside an embedded viewer) */ }
+    let any = false, selStart = false;
+    for (const gp of pads) {
+      if (!gp) continue;
+      if (gp.buttons.some(b => b.pressed)) any = true;
+      if (gp.buttons[8] && gp.buttons[9] && gp.buttons[8].pressed && gp.buttons[9].pressed) selStart = true;
+    }
+    if (any && !on && pref() !== '0') set(true, false);
+    if (selStart) { if (both === 0) both = t; else if (both > 0 && t - both > 900) { if (APP) toList(); else set(!on, true); both = -1; } }
+    else both = 0;
+    requestAnimationFrame(poll);
+  }
+  requestAnimationFrame(poll);
+  const q = new URLSearchParams(location.search);
+  if (APP || q.has('device') || location.hash === '#device' || pref() === '1') set(true, false);
+})();
+</script>
+
+</body>
+</html>

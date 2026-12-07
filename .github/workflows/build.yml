@@ -1,0 +1,35 @@
+# Builds the app on every change and publishes the APK, so no computer is needed.
+# Newest APK: https://github.com/onionsamit-ops/SunthShelf/releases/latest/download/SynthShelf.apk
+name: Build Synth Shelf
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: android-actions/setup-android@v3
+      - name: Build
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon --stacktrace
+          cp app/build/outputs/apk/release/app-release.apk SynthShelf.apk
+      - name: Publish
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: Synth Shelf build ${{ github.run_number }}
+          body: Download SynthShelf.apk on the device and open it to install or update.
+          files: SynthShelf.apk
+          make_latest: true

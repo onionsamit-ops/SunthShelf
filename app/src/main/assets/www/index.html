@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Synth Shelf</title>
+<style>
+  :root { --bg: #111416; --card: #1b2023; --fg: #eef2f0; --dim: #9aa5a3; --focus: #ffd34d; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; overflow: hidden;
+    user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+  body { display: flex; flex-direction: column; padding: 3.2vh 3.6vw 2.4vh; gap: 2.4vh; }
+  header { display: flex; align-items: baseline; justify-content: space-between; gap: 2vw; }
+  h1 { margin: 0; font-size: 5.6vh; font-weight: 800; letter-spacing: -0.01em; }
+  header p { margin: 0; color: var(--dim); font-size: 2.6vh; text-align: right; }
+  .grid { flex: 1; display: grid; grid-template-columns: repeat(6, 1fr); grid-template-rows: repeat(var(--rows, 2), 1fr); gap: 2.2vh 1.8vw; min-height: 0; }
+  .card { position: relative; border: 0; border-radius: 1.6vh; padding: 2.2vh 1.6vw; text-align: left; color: var(--ink); background: var(--tone);
+    display: flex; flex-direction: column; justify-content: flex-end; gap: 0.8vh; cursor: pointer; overflow: hidden; font: inherit; outline: none;
+    box-shadow: 0 0 0 0 transparent; transition: transform 0.08s, box-shadow 0.08s; }
+  .card::before { content: ""; position: absolute; inset: 0; background: var(--art); opacity: 0.9; }
+  .card > * { position: relative; }
+  .card b { font-size: 2.7vh; font-weight: 800; line-height: 1.05; }
+  .card span { font-size: 1.8vh; opacity: 0.85; line-height: 1.25; }
+  .card em { position: absolute; top: 1.4vh; right: 1.2vw; font: 700 1.5vh system-ui, sans-serif; font-style: normal; padding: 0.3vh 0.7vw; border-radius: 0.8vh; background: var(--focus); color: #111; }
+  .card.sel, .card:focus-visible { box-shadow: 0 0 0 0.6vh var(--focus); transform: translateY(-0.4vh); }
+  .row { display: flex; gap: 1.8vw; }
+  .opt { flex: 1; border: 2px solid #39434a; background: var(--card); color: var(--fg); border-radius: 1.2vh; padding: 1.6vh 1.4vw; font: 600 2.5vh system-ui, sans-serif;
+    text-align: left; cursor: pointer; outline: none; }
+  .opt.sel, .opt:focus-visible { border-color: var(--focus); }
+  .opt small { display: block; color: var(--dim); font-weight: 400; font-size: 2.1vh; margin-top: 0.4vh; }
+  .hint { color: var(--dim); font-size: 2.2vh; text-align: center; }
+  #note { position: fixed; left: 50%; bottom: 13vh; transform: translateX(-50%); background: var(--focus); color: #111; font: 700 2.6vh system-ui, sans-serif; padding: 1.4vh 2.4vw; border-radius: 1.2vh; display: none; max-width: 80vw; text-align: center; }
+  #note.on { display: block; }
+  #test { position: fixed; inset: 0; background: #0a0c0d; display: none; flex-direction: column; gap: 2vh; padding: 4vh 4vw; }
+  #test.open { display: flex; }
+  #test h2 { margin: 0; font-size: 4vh; }
+  .btns { display: grid; grid-template-columns: repeat(6, 1fr); gap: 1vh 1vw; }
+  .btns i { font-style: normal; text-align: center; padding: 1.2vh 0; border-radius: 1vh; background: #232a2e; color: var(--dim); font-weight: 700; font-size: 2.4vh; }
+  .btns i.on { background: var(--focus); color: #111; }
+  .sticks { display: flex; gap: 4vw; align-items: center; }
+  .stick { width: 16vh; height: 16vh; border-radius: 50%; border: 2px solid #39434a; position: relative; }
+  .stick i { position: absolute; width: 3vh; height: 3vh; margin: -1.5vh 0 0 -1.5vh; border-radius: 50%; background: var(--focus); left: 50%; top: 50%; }
+  #raw { font: 2.1vh ui-monospace, monospace; color: #8fd3c8; white-space: pre-wrap; overflow-wrap: anywhere; flex: 1; overflow: hidden; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Synth Shelf <small style="font-size:0.5em;color:var(--focus);font-weight:700">v2.2</small></h1>
+  <p>D-pad to choose · A or START to play · X removes an added one<br>In an instrument, hold SELECT + START to come back</p>
+</header>
+<div class="grid" id="grid"></div>
+<div class="row">
+  <button class="opt" id="swapBtn" type="button">Face buttons: normal<small>Swap A↔B and X↔Y if they feel backwards</small></button>
+  <button class="opt" id="testBtn" type="button">Controller test<small>See every button, stick and trigger the app receives</small></button>
+  <button class="opt" id="addBtn" type="button">Add or update instrument<small>Pick an instrument .html file, no rebuild needed</small></button>
+</div>
+<div id="note"></div>
+
+<div id="test" role="dialog" aria-label="Controller test">
+  <h2>Controller test</h2>
+  <div class="btns" id="btns"></div>
+  <div class="sticks"><div class="stick" id="sL"><i></i></div><div class="stick" id="sR"><i></i></div><div class="hint" style="text-align:left">Left and right stick.<br>Hold B (bottom) for a second, or tap here, to close.</div></div>
+  <div id="raw"></div>
+</div>
+
+<script>
+(() => {
+  const INSTRUMENTS = [
+    { file: 'groove', name: 'Slice Club', about: 'Groovebox: clips, sampler and steps', tone: '#f3eee2', ink: '#1f1c24', art: 'radial-gradient(circle, rgba(255,79,154,0.45) 1.4px, transparent 1.8px) 0 0 / 9px 9px' },
+    { file: 'airway', name: 'Airway', about: 'A singing throat you shape with the sticks', tone: '#0f1d20', ink: '#dcebe8', art: 'radial-gradient(80% 90% at 85% 10%, rgba(255,178,74,0.4), transparent 60%)' },
+    { file: 'theremin', name: 'Aether Theremin', about: 'Glide and swell, Art Deco', tone: '#14453a', ink: '#e8d6a6', art: 'repeating-conic-gradient(from 270deg at 50% 120%, rgba(232,214,166,0.12) 0 3deg, transparent 3deg 9deg)' },
+    { file: 'orbit', name: 'Orbit Loom', about: 'Generative rhythms that weave', tone: '#161c40', ink: '#f1d58f', art: 'radial-gradient(circle at 75% 35%, transparent 18%, rgba(212,165,72,0.5) 19%, transparent 20.5%, transparent 30%, rgba(212,165,72,0.35) 31%, transparent 32.5%)' },
+    { file: 'balkan', name: 'Balkan Brass Box', about: 'Brass, runs and a band', tone: '#f6ead0', ink: '#8b1d24', art: 'radial-gradient(circle, rgba(178,34,52,0.35) 1.6px, transparent 2px) 0 0 / 10px 10px' },
+    { file: 'pocket-synth', name: 'Pocket Synth', about: 'Wavetable, FM, arps and beats', tone: '#1d1b2e', ink: '#f2f0ff', art: 'linear-gradient(120deg, rgba(120,110,255,0.35), transparent 60%)' },
+    { file: 'cumulus', name: 'Cumulus', about: 'A granular cloud you steer', tone: '#b9cbea', ink: '#2c3a55', art: 'radial-gradient(circle at 30% 70%, rgba(255,255,255,0.8) 0 14%, transparent 15%), radial-gradient(circle at 42% 64%, rgba(255,255,255,0.8) 0 16%, transparent 17%), linear-gradient(180deg, #9fb7e3, #f8d9c6)' },
+    { file: 'strum', name: 'Strum', about: 'Harp, guitar, koto, sitar', tone: '#5a3520', ink: '#f6e7c8', art: 'repeating-linear-gradient(90deg, transparent 0 18px, rgba(233,211,162,0.55) 18px 19.5px), linear-gradient(170deg, #7a4c2e, #3a2416)' },
+    { file: 'patchwork', name: 'Patchwork', about: 'A modular synth with cables', tone: '#c8ccd0', ink: '#1d2024', art: 'radial-gradient(120% 80% at 50% 120%, transparent 55%, rgba(228,87,46,0.7) 56% 59%, transparent 60%), radial-gradient(120% 80% at 30% 130%, transparent 55%, rgba(46,134,171,0.7) 56% 59%, transparent 60%)' },
+    { file: 'acidline', name: 'Acidline', about: 'Acid bass and 16 steps', tone: '#111111', ink: '#f4f1ea', art: 'linear-gradient(180deg, transparent 52%, #111111 52%), repeating-linear-gradient(90deg, rgba(255,106,19,0.85) 0 9px, transparent 9px 15px)' },
+    { file: 'thumper', name: 'THUMPER', about: 'A drum machine played only on the buttons', tone: '#1a1b1d', ink: '#efe9dc', art: 'linear-gradient(180deg, transparent 58%, #1a1b1d 58%), repeating-linear-gradient(90deg, #e8442e 0 12%, #f08a24 12% 25%, #f2c230 25% 37%, #efe9dc 37% 50%)' },
+  ];
+  const grid = document.getElementById('grid'), swapBtn = document.getElementById('swapBtn'), testBtn = document.getElementById('testBtn'), addBtn = document.getElementById('addBtn');
+  const app = window.NativeApp;
+  // instruments added on the device: a file with a built-in's name replaces it, anything else gets a new card
+  let extra = [];
+  try { extra = app && app.listExtra ? JSON.parse(app.listExtra()) : []; } catch (_) {}
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const PALETTE = [['#22313a', '#e9f1f0', '#5fd0c0'], ['#3b1f2b', '#f6e3ea', '#ff7aa8'], ['#2d2a16', '#f3eed2', '#e8c547'], ['#1c2440', '#e3e8ff', '#8fa2ff']];
+  extra.forEach(x => {
+    const base = INSTRUMENTS.find(it => it.file + '.html' === x.file);
+    if (base) { base.path = '/extra/' + x.file + '?device'; base.extra = x.file; base.badge = 'UPDATED'; return; }
+    const [tone, ink, acc] = PALETTE[[...x.file].reduce((a, c) => a + c.charCodeAt(0), 0) % PALETTE.length];
+    INSTRUMENTS.push({ name: x.title, about: 'Added on this device', tone, ink, art: `linear-gradient(135deg, ${acc}55, transparent 60%)`, path: '/extra/' + x.file + '?device', extra: x.file, badge: 'ADDED' });
+  });
+  INSTRUMENTS.forEach((it, i) => {
+    const b = document.createElement('button'); b.className = 'card'; b.type = 'button';
+    b.style.setProperty('--tone', it.tone); b.style.setProperty('--ink', it.ink); b.style.setProperty('--art', it.art);
+    b.innerHTML = `<b>${esc(it.name)}</b><span>${esc(it.about)}</span>` + (it.badge ? `<em>${it.badge}</em>` : '');
+    b.addEventListener('click', () => open(i));
+    grid.appendChild(b);
+  });
+  const items = [...grid.children, swapBtn, testBtn, addBtn];
+  let sel = 0;
+  try { sel = Math.min(items.length - 1, +(localStorage.getItem('shelf-last') || 0)); } catch (_) {}
+  function select(i) { sel = (i + items.length) % items.length; items.forEach((el, k) => el.classList.toggle('sel', k === sel)); }
+  function open(i) { try { localStorage.setItem('shelf-last', String(i)); } catch (_) {} location.href = INSTRUMENTS[i].path || ('instruments/' + INSTRUMENTS[i].file + '.html?device'); }
+  const NC = INSTRUMENTS.length, COLS = 6, NO = items.length - NC;
+  grid.style.setProperty('--rows', Math.max(2, Math.ceil(NC / COLS)));
+  function activate() { if (sel < NC) open(sel); else if (items[sel] === swapBtn) toggleSwap(); else if (items[sel] === testBtn) openTest(); else addInstrument(); }
+  // moving around: the cards in rows of 4, then the two options below
+  function move(dir) {
+    const rows = Math.ceil(NC / COLS);
+    if (sel < NC) {
+      const r = Math.floor(sel / COLS), c = sel % COLS, inRow = Math.min(COLS, NC - r * COLS);
+      if (dir === 'left') select(r * COLS + (c + inRow - 1) % inRow);
+      if (dir === 'right') select(r * COLS + (c + 1) % inRow);
+      const toOpt = NC + Math.min(NO - 1, Math.floor(c / COLS * NO));
+      if (dir === 'up') select(r === 0 ? toOpt : Math.min(NC - 1, (r - 1) * COLS + c));
+      if (dir === 'down') select(r === rows - 1 ? toOpt : Math.min(NC - 1, (r + 1) * COLS + c));
+    } else {
+      const k = sel - NC, col = Math.floor((k + 0.5) / NO * COLS);
+      if (dir === 'left') select(NC + (k + NO - 1) % NO);
+      if (dir === 'right') select(NC + (k + 1) % NO);
+      if (dir === 'up') select(Math.min(NC - 1, (rows - 1) * COLS + col));
+      if (dir === 'down') select(Math.min(NC - 1, col));
+    }
+  }
+  // adding, updating and removing instruments
+  const note = document.getElementById('note'); let noteTimer = 0;
+  function say(t, ms = 2600) { note.textContent = t; note.classList.add('on'); clearTimeout(noteTimer); noteTimer = setTimeout(() => note.classList.remove('on'), ms); }
+  function addInstrument() {
+    if (!app || !app.addInstrument) { say('Adding instruments works inside the Synth Shelf app'); return; }
+    app.addInstrument();
+  }
+  window.__added = name => {
+    if (!name) { say('That was not an instrument .html file'); return; }
+    try { sessionStorage.setItem('shelf-note', name.replace('.html', '') + ' added'); localStorage.setItem('shelf-last', String(Math.max(0, INSTRUMENTS.findIndex(it => it.file + '.html' === name)))); } catch (_) {}
+    location.reload();
+  };
+  try { const n = sessionStorage.getItem('shelf-note'); if (n) { sessionStorage.removeItem('shelf-note'); setTimeout(() => say(n), 300); } } catch (_) {}
+  addBtn.addEventListener('click', addInstrument);
+  // X on an added or updated card removes it (press twice); an updated built-in goes back to the original
+  let armed = -1;
+  function removeSelected() {
+    const it = INSTRUMENTS[sel]; if (sel >= NC || !it || !it.extra) return;
+    if (armed !== sel) { armed = sel; say(it.badge === 'UPDATED' ? 'Press X again to go back to the original ' + it.name : 'Press X again to remove ' + it.name); return; }
+    if (app && app.removeExtra(it.extra)) { try { sessionStorage.setItem('shelf-note', 'Removed'); } catch (_) {} location.reload(); }
+  }
+  function swapLabel() { const on = app ? app.getSwap() : false; swapBtn.firstChild.textContent = 'Face buttons: ' + (on ? 'swapped' : 'normal'); }
+  function toggleSwap() { if (app) app.setSwap(!app.getSwap()); swapLabel(); }
+  swapBtn.addEventListener('click', toggleSwap);
+  testBtn.addEventListener('click', openTest);
+
+  // the controller test
+  const test = document.getElementById('test'), btns = document.getElementById('btns'), raw = document.getElementById('raw');
+  const LABELS = ['B', 'A', 'Y', 'X', 'L1', 'R1', 'L2', 'R2', 'SELECT', 'START', 'L3', 'R3', '▲', '▼', '◀', '▶', 'HOME'];
+  LABELS.forEach(l => { const i = document.createElement('i'); i.textContent = l; btns.appendChild(i); });
+  let testing = false, bHeldSince = 0;
+  function openTest() { testing = true; test.classList.add('open'); }
+  function closeTest() { testing = false; test.classList.remove('open'); }
+  test.addEventListener('click', closeTest);
+
+  // controls arrive from the app as window.__np(bits, axes); in a normal browser, the keyboard works too
+  let bits = '0'.repeat(17), axes = [0, 0, 0, 0], prev = bits, lastMove = 0;
+  window.__np = (b, a) => { bits = b; if (a) axes = a; };
+  const KEYS = { ArrowUp: 12, ArrowDown: 13, ArrowLeft: 14, ArrowRight: 15, Enter: 1, Escape: 0 };
+  const kb = new Set();
+  addEventListener('keydown', e => { if (e.key in KEYS) { kb.add(KEYS[e.key]); e.preventDefault(); } });
+  addEventListener('keyup', e => { if (e.key in KEYS) kb.delete(KEYS[e.key]); });
+  const down = (s, i) => s[i] === '1' || kb.has(i);
+  function tick(t) {
+    const cur = Array.from({ length: 17 }, (_, i) => (down(bits, i) ? '1' : '0')).join('');
+    const pressed = i => cur[i] === '1' && prev[i] !== '1';
+    if (testing) {
+      [...btns.children].forEach((el, i) => el.classList.toggle('on', cur[i] === '1'));
+      const put = (el, x, y) => { el.firstChild.style.transform = `translate(${x * 6.5}vh, ${y * 6.5}vh)`; };
+      put(document.getElementById('sL'), axes[0], axes[1]); put(document.getElementById('sR'), axes[2], axes[3]);
+      raw.textContent = app ? app.rawInfo() : 'Open this inside the Synth Shelf app to see the raw controller data.';
+      if (cur[0] === '1') { if (!bHeldSince) bHeldSince = t; else if (t - bHeldSince > 900) { closeTest(); bHeldSince = 0; } } else bHeldSince = 0;
+    } else {
+      if (pressed(12)) move('up'); if (pressed(13)) move('down'); if (pressed(14)) move('left'); if (pressed(15)) move('right');
+      // the left stick moves the selection too
+      if (t - lastMove > 260) {
+        const [x, y] = axes;
+        if (Math.abs(x) > 0.6 || Math.abs(y) > 0.6) { move(Math.abs(x) > Math.abs(y) ? (x > 0 ? 'right' : 'left') : (y > 0 ? 'down' : 'up')); lastMove = t; }
+      }
+      if (pressed(1) || pressed(9)) activate();
+      if (pressed(3)) removeSelected();
+      if (pressed(12) || pressed(13) || pressed(14) || pressed(15)) armed = -1;
+    }
+    prev = cur;
+    requestAnimationFrame(tick);
+  }
+  swapLabel(); select(sel); requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

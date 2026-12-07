@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Strum</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Karla:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Layout: a walnut handheld with brass hardware, like a small instrument case; the screen shows the strings over dark wood. Single theme by choice. */
+  --page: #1d1410; --page-fg: #f1e4cf; --page-title: #f6e7c8; --page-dim: #b9a283;
+  --accent: #d9b46a;
+  --display: "Cormorant Garamond", Georgia, serif; --body: "Karla", system-ui, sans-serif; --caps: "Karla", system-ui, sans-serif;
+  --body-bg: repeating-linear-gradient(96deg, rgba(0,0,0,0.06) 0 2px, transparent 2px 9px), linear-gradient(170deg, #7a4c2e 0%, #5a3520 55%, #432617 100%);
+  --body-shadow: inset 0 0 0 0.5cqw #d9b46a55, inset 0 1cqw 2cqw rgba(255,220,170,0.12), 0 18px 40px rgba(0,0,0,0.55);
+  --bezel-bg: #1a0f0a; --bezel-shadow: inset 0 0 0 0.5cqw #d9b46a66;
+  --screen-bg: #2a1a12;
+  --sh-bg: linear-gradient(#e6c784, #b88d44); --sh-fg: #2a1a12;
+  --pad-bg: #2a1a12; --pad-fg: #d9b46a; --pad-shadow: #120a06;
+  --face-bg: radial-gradient(circle at 38% 32%, #f3dca3, #c39a52 70%); --face-fg: #3a2416; --face-shadow: #2a1a12;
+  --pressed-bg: #f6e7c8; --pressed-fg: #3a2416;
+  --stick-bg: radial-gradient(circle at 50% 45%, #3a2416, #1a0f0a 75%); --stick-ring: #d9b46a88;
+  --knob-bg: radial-gradient(circle at 40% 35%, #f3dca3, #b88d44 60%, #7a5a26 100%); --knob-ring: #f6e7c8;
+  --label: #e8d3ad; --pill-bg: linear-gradient(#e6c784, #b88d44);
+  --guide-bg: #2a1d16; --guide-fg: #f1e4cf; --guide-border: #5a3a26; --guide-title: #f6e7c8; --guide-dim: #b9a283;
+  --dt-bg: #d9b46a; --dt-fg: #2a1a12;
+  color-scheme: dark;
+}
+
+/* ---------- the handheld (themed by the variables each instrument sets) ---------- */
+.device { width: min(400px, 100%); container-type: inline-size; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.shoulders { display: flex; justify-content: space-between; padding: 0 5cqw; height: 6cqw; align-items: flex-end; }
+.shoulders .side { display: flex; gap: 1.5cqw; align-items: flex-end; }
+.sh { width: 16cqw; border: 0; font: 700 3cqw var(--caps); color: var(--sh-fg); letter-spacing: 0.04em; background: var(--sh-bg); cursor: pointer; padding: 0; }
+.sh.t2 { height: 4.2cqw; border-radius: 2cqw 2cqw 0 0; }
+.sh.t1 { height: 5.6cqw; border-radius: 2.4cqw 2.4cqw 0 0; }
+.body { border-radius: 5cqw 5cqw 9cqw 9cqw; padding: 5.5cqw 5.5cqw 6cqw; background: var(--body-bg); box-shadow: var(--body-shadow);
+  display: flex; flex-direction: column; gap: 5.5cqw; }
+.bezel { background: var(--bezel-bg); border-radius: 3cqw; padding: 2.6cqw; box-shadow: var(--bezel-shadow); }
+#screen { display: block; width: 100%; aspect-ratio: 4 / 3; border-radius: 1cqw; background: var(--screen-bg); cursor: pointer; touch-action: none; }
+.controls { display: grid; grid-template-columns: 1fr 1fr; row-gap: 5cqw; align-items: center; justify-items: center; }
+.dpad, .face { position: relative; width: 33cqw; height: 33cqw; }
+.dpad button { position: absolute; border: 0; background: var(--pad-bg); color: var(--pad-fg); font-size: 3.4cqw; cursor: pointer; padding: 0; box-shadow: 0 0.8cqw 0 var(--pad-shadow); }
+.dpad .up { left: 11.5cqw; top: 0; width: 10cqw; height: 12cqw; border-radius: 1.6cqw 1.6cqw 0 0; }
+.dpad .down { left: 11.5cqw; bottom: 0; width: 10cqw; height: 12cqw; border-radius: 0 0 1.6cqw 1.6cqw; }
+.dpad .left { top: 11.5cqw; left: 0; width: 12cqw; height: 10cqw; border-radius: 1.6cqw 0 0 1.6cqw; }
+.dpad .right { top: 11.5cqw; right: 0; width: 12cqw; height: 10cqw; border-radius: 0 1.6cqw 1.6cqw 0; }
+.dpad .hub { position: absolute; left: 11.5cqw; top: 11.5cqw; width: 10cqw; height: 10cqw; background: var(--pad-bg); pointer-events: none; }
+.dpad .hub::after { content: ""; position: absolute; inset: 3.2cqw; transform: rotate(45deg); background: var(--accent); }
+.face button { position: absolute; width: 11.5cqw; height: 11.5cqw; border-radius: 50%; border: 0; cursor: pointer; padding: 0;
+  background: var(--face-bg); color: var(--face-fg); font: 700 4.4cqw var(--caps); box-shadow: 0 0.8cqw 0 var(--face-shadow); }
+.face .x { left: 10.75cqw; top: 0; } .face .b { left: 10.75cqw; bottom: 0; }
+.face .y { left: 0; top: 10.75cqw; } .face .a { right: 0; top: 10.75cqw; }
+.dpad button.pressed, .face button.pressed { background: var(--pressed-bg); color: var(--pressed-fg); box-shadow: 0 0.2cqw 0 var(--face-shadow); transform: translateY(0.6cqw); }
+.sh.pressed, .pill.pressed { background: var(--pressed-bg); color: var(--pressed-fg); }
+.stick-wrap { display: flex; flex-direction: column; align-items: center; }
+.stick { position: relative; width: 25cqw; height: 25cqw; border-radius: 50%; cursor: grab; background: var(--stick-bg);
+  box-shadow: inset 0 0.8cqw 1.6cqw rgba(0,0,0,0.6), 0 0 0 0.6cqw var(--stick-ring); }
+.knob { position: absolute; left: 50%; top: 50%; width: 15cqw; height: 15cqw; margin: -7.5cqw 0 0 -7.5cqw; border-radius: 50%;
+  background: var(--knob-bg); box-shadow: 0 1cqw 1.6cqw rgba(0,0,0,0.55); transition: transform 0.12s ease-out; pointer-events: none; }
+.knob::after { content: ""; position: absolute; inset: 4cqw; border-radius: 50%; border: 0.6cqw solid var(--knob-ring); }
+.stick.active .knob { transition: none; }
+.stick-label, .pill-label { font: 700 2.8cqw var(--caps); color: var(--label); letter-spacing: 0.06em; text-align: center; opacity: 0.92; }
+.stick-label { margin-top: 2.2cqw; }
+.menu { grid-column: 1 / -1; display: flex; gap: 8cqw; justify-content: center; }
+.pill-wrap { display: flex; flex-direction: column; align-items: center; gap: 1.4cqw; }
+.pill { width: 11cqw; height: 3.6cqw; border-radius: 2cqw; border: 0; cursor: pointer; padding: 0; background: var(--pill-bg); box-shadow: 0 0.5cqw 0 var(--face-shadow); }
+.motif { grid-column: 1 / -1; width: 86%; height: auto; display: block; opacity: 0.9; }
+.device button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .knob { transition: none; } }
+
+/* ---------- page and guide ---------- */
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--page); color: var(--page-fg); font-family: var(--body); padding: 16px 16px 40px;
+  display: flex; flex-direction: column; align-items: center; gap: 18px; }
+header { width: min(400px, 100%); display: flex; flex-direction: column; gap: 6px; }
+h1 { font-family: var(--display); font-weight: 400; font-size: 30px; margin: 0; text-wrap: balance; color: var(--page-title); }
+header p { margin: 0; color: var(--page-dim); font-size: 15px; line-height: 1.45; }
+.guide { width: min(400px, 100%); background: var(--guide-bg); color: var(--guide-fg); border: 1px solid var(--guide-border); border-radius: 12px;
+  padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+.guide h2 { font-family: var(--display); font-weight: 400; font-size: 20px; margin: 0; color: var(--guide-title); }
+.map { display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; font-size: 15px; line-height: 1.38; margin: 0; }
+.map dt { font: 700 12.5px var(--caps); background: var(--dt-bg); color: var(--dt-fg); border-radius: 4px; padding: 3px 7px; align-self: start; white-space: nowrap; letter-spacing: 0.04em; }
+.map dd { margin: 0; }
+.note { font-size: 14px; color: var(--guide-dim); line-height: 1.45; margin: 0; }
+
+
+</style>
+</head>
+<body>
+<!-- button setup: learns how this handheld reports its buttons and shows the page a standard controller -->
+<style>
+#pb-setup-btn { width: min(400px, 100%); font: 700 15px system-ui, sans-serif; padding: 12px 14px; border-radius: 8px; cursor: pointer;
+  background: transparent; color: var(--page-fg, #222); border: 2px solid var(--page-fg, #222); }
+#pb-setup-btn:focus-visible { outline: 3px solid var(--accent, #48f); outline-offset: 2px; }
+#pb { position: fixed; inset: 0; z-index: 1000; background: #111; color: #f4f0e6; display: none; flex-direction: column; align-items: center; justify-content: center;
+  gap: 14px; padding: 18px; font: 16px/1.4 system-ui, sans-serif; text-align: center; }
+#pb.open { display: flex; }
+#pb h2 { margin: 0; font-size: 15px; font-weight: 600; color: #b9b2a3; letter-spacing: 0.04em; }
+#pb .ask { font-size: 30px; font-weight: 800; line-height: 1.15; }
+#pb .sub { color: #b9b2a3; font-size: 15px; max-width: 34em; }
+#pb .bar { width: min(420px, 90%); height: 6px; background: #333; border-radius: 3px; overflow: hidden; }
+#pb .bar i { display: block; height: 100%; background: #ff4f9a; width: 0; }
+#pb .raw { font: 13px ui-monospace, monospace; color: #8fd3c8; min-height: 2.8em; max-width: 90%; overflow-wrap: anywhere; white-space: pre-line; }
+#pb .row { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+#pb button { font: 700 16px system-ui, sans-serif; padding: 12px 20px; border-radius: 8px; border: 2px solid #f4f0e6; background: transparent; color: #f4f0e6; cursor: pointer; min-width: 110px; }
+#pb button.main { background: #f4f0e6; color: #111; }
+</style>
+<script>
+(() => {
+  const KEY = 'handheld-button-map-v1';
+  const STD = { b: 0, a: 1, y: 2, x: 3, l1: 4, r1: 5, l2: 6, r2: 7, select: 8, start: 9, up: 12, down: 13, left: 14, right: 15 };
+  const STEPS = [
+    ['up', 'D-pad UP'], ['down', 'D-pad DOWN'], ['left', 'D-pad LEFT'], ['right', 'D-pad RIGHT'],
+    ['a', 'A', 'the right face button'], ['b', 'B', 'the bottom face button'], ['x', 'X', 'the top face button'], ['y', 'Y', 'the left face button'],
+    ['l1', 'L1'], ['r1', 'R1'], ['l2', 'L2'], ['r2', 'R2'], ['select', 'SELECT'], ['start', 'START'],
+    ['lx', 'Push the LEFT stick RIGHT', '', 1], ['ly', 'Push the LEFT stick UP', '', 1], ['rx', 'Push the RIGHT stick RIGHT', '', 1], ['ry', 'Push the RIGHT stick UP', '', 1],
+  ];
+  // inside the Synth Shelf app, the app reads the controls from Android and hands them over here
+  const APP = !!window.NativeApp;
+  const npad = { id: 'Handheld (from the app)', index: 0, connected: true, mapping: 'standard', timestamp: 0, axes: [0, 0, 0, 0],
+    buttons: Array.from({ length: 17 }, () => ({ pressed: false, touched: false, value: 0 })), vibrationActuator: null };
+  window.__np = (bits, ax) => {
+    for (let i = 0; i < 17; i++) { const v = bits.charCodeAt(i) === 49; npad.buttons[i] = { pressed: v, touched: v, value: v ? 1 : 0 }; }
+    if (ax && ax.length === 4) npad.axes = ax;
+    npad.timestamp = performance.now();
+  };
+  const realGet = navigator.getGamepads ? navigator.getGamepads.bind(navigator) : null;
+  let blocked = false;
+  function raw() {
+    if (!realGet || blocked) return [];
+    try { return Array.from(realGet() || []).filter(Boolean); } catch (_) { blocked = true; return []; }
+  }
+  let map = null;
+  try { map = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (_) {}
+  const keysDown = new Set();
+  let learning = null;   // the setup, while it's open
+
+  // the standard controller the instruments see
+  const mk = () => ({ pressed: false, touched: false, value: 0 });
+  const vpad = { id: 'Handheld (learned layout)', index: 0, connected: true, mapping: 'standard', timestamp: 0, axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, mk), vibrationActuator: null };
+  const on = (p, src) => {
+    if (!src) return false;
+    if (src.t === 'k') return keysDown.has(src.c);
+    if (!p) return false;
+    if (src.t === 'b') { const b = p.buttons[src.i]; return !!b && (b.pressed || b.value > 0.25); }
+    if (src.t === 'a') return ((p.axes[src.i] || 0) - (src.r || 0)) * src.s > 0.35;
+    return false;
+  };
+  const ax = (p, src) => (p && src ? (p.axes[src.i] || 0) * src.s : 0);
+  function virtual() {
+    if (APP) return [npad];
+    const pads = raw();
+    if (learning) return [];                            // the instruments ignore the controller during setup
+    const p = pads[0] || null;
+    if (!map) {
+      if (!p) return [];
+      if (p.mapping === 'standard') return pads;
+      // unknown layout: pass it through as if it were standard
+      vpad.buttons = Array.from({ length: 17 }, (_, i) => { const b = p.buttons[i]; return b ? { pressed: b.pressed, touched: b.pressed, value: b.value } : mk(); });
+      vpad.axes = [0, 1, 2, 3].map(i => p.axes[i] || 0); vpad.timestamp = performance.now();
+      return [vpad];
+    }
+    if (!p && !keysDown.size) { vpad.buttons.forEach(b => { b.pressed = false; b.value = 0; }); }
+    Object.entries(STD).forEach(([name, i]) => { const v = on(p, map.btn[name]); vpad.buttons[i] = { pressed: v, touched: v, value: v ? 1 : 0 }; });
+    vpad.axes = [ax(p, map.stk.lx), -ax(p, map.stk.ly), ax(p, map.stk.rx), -ax(p, map.stk.ry)];
+    vpad.timestamp = performance.now();
+    return [vpad];
+  }
+  try { Object.defineProperty(navigator, 'getGamepads', { value: virtual, configurable: true, writable: true }); } catch (_) { navigator.getGamepads = virtual; }
+
+  const keyName = e => e.code || e.key || ('key' + e.keyCode);
+  const mappedKey = c => map && Object.values(map.btn).some(s => s && s.t === 'k' && s.c === c);
+  window.addEventListener('keydown', e => {
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+    const c = keyName(e);
+    if (learning) { e.preventDefault(); e.stopImmediatePropagation(); learning.key(c, e); return; }
+    if (mappedKey(c)) { keysDown.add(c); e.preventDefault(); }
+  }, true);
+  window.addEventListener('keyup', e => {
+    const c = keyName(e); keysDown.delete(c);
+    if (learning) { e.preventDefault(); e.stopImmediatePropagation(); }
+  }, true);
+  window.addEventListener('blur', () => keysDown.clear());
+
+  // ---------------------------------------------------------------- the setup screen
+  function build() {
+    const el = document.createElement('div'); el.id = 'pb'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Button setup');
+    el.innerHTML = '<h2>BUTTON SETUP</h2><div class="bar"><i></i></div><div class="ask" aria-live="polite"></div><div class="sub"></div><div class="raw"></div>' +
+      '<div class="row"><button type="button" data-act="skip">Skip</button><button type="button" data-act="cancel">Cancel</button></div>';
+    document.body.appendChild(el);
+    return el;
+  }
+  let el = null;
+  function open() {
+    if (!el) el = build();
+    const ask = el.querySelector('.ask'), sub = el.querySelector('.sub'), rawEl = el.querySelector('.raw'), bar = el.querySelector('.bar i');
+    const res = { btn: {}, stk: {} };
+    let step = 0, base = null, waitRelease = false, raf = 0, lastSeen = '';
+    const snap = () => { const p = raw()[0]; return p ? { b: p.buttons.map(b => b.pressed || b.value > 0.25), a: p.axes.slice() } : { b: [], a: [] }; };
+    function show() {
+      const s = STEPS[step];
+      bar.style.width = (step / STEPS.length * 100) + '%';
+      ask.textContent = s[3] ? s[1] : 'Press ' + s[1];
+      sub.textContent = s[3] ? 'Push it all the way and let go.' : (s[0] === 'l2' || s[0] === 'r2') ? 'Squeeze it all the way. If nothing happens, click the ' + (s[0] === 'l2' ? 'LEFT' : 'RIGHT') + ' stick down instead to use it as ' + s[1] + ', or tap Skip.' : (s[2] ? '(' + s[2] + ')' : '');
+      base = snap(); waitRelease = false;
+    }
+    function record(src, label) {
+      const s = STEPS[step];
+      if (s[3]) { if (src.t !== 'a') return; res.stk[s[0]] = { i: src.i, s: src.s }; }
+      else res.btn[s[0]] = src;
+      lastSeen = label + '  →  ' + s[1];
+      waitRelease = true;
+    }
+    function next() {
+      step++;
+      if (step >= STEPS.length) { finish(); return; }
+      show();
+    }
+    function finish() {
+      map = { btn: res.btn, stk: { lx: res.stk.lx || { i: 0, s: 1 }, ly: res.stk.ly || { i: 1, s: -1 }, rx: res.stk.rx || { i: 2, s: 1 }, ry: res.stk.ry || { i: 3, s: -1 } } };
+      try { localStorage.setItem(KEY, JSON.stringify(map)); } catch (_) {}
+      close('Saved. All the instruments will use this layout.');
+    }
+    function close(msg) {
+      cancelAnimationFrame(raf); learning = null; el.classList.remove('open');
+      if (msg) { const h = document.getElementById('dm-hint'); if (h) { h.textContent = msg; h.classList.add('show'); setTimeout(() => h.classList.remove('show'), 3500); } }
+    }
+    function tick() {
+      const pads = raw(), p = pads[0];
+      const info = p ? `controller: ${p.id.slice(0, 60)} · layout: ${p.mapping || 'nonstandard'} · ${p.buttons.length} buttons, ${p.axes.length} axes` : (blocked ? 'this page is not allowed to read controllers here' : 'no controller seen yet: press a button');
+      const live = p ? '\nbuttons down: ' + (p.buttons.map((b, i) => (b.pressed || b.value > 0.05) ? i + (b.value > 0 && b.value < 1 ? '(' + b.value.toFixed(2) + ')' : '') : null).filter(x => x !== null).join(' ') || 'none') + '\naxes: ' + p.axes.map((v, i) => i + ':' + v.toFixed(2)).join('  ') : '';
+      rawEl.textContent = info + live + (lastSeen ? '\nlast: ' + lastSeen : '');
+      const now = snap();
+      if (waitRelease) {
+        const still = now.b.some(Boolean) || now.a.some((v, i) => Math.abs(v - (base.a[i] || 0)) > 0.25) || keysDown.size;
+        if (!still) next();
+      } else if (p) {
+        const bi = now.b.findIndex((v, i) => v && !base.b[i]);
+        if (bi >= 0) record({ t: 'b', i: bi }, 'button ' + bi);
+        else {
+          let best = -1, d = 0.4;
+          now.a.forEach((v, i) => { const dd = Math.abs(v - (base.a[i] || 0)); if (dd > d) { d = dd; best = i; } });
+          if (best >= 0) record({ t: 'a', i: best, s: Math.sign(now.a[best] - (base.a[best] || 0)), r: Math.round((base.a[best] || 0) * 100) / 100 }, 'axis ' + best + (now.a[best] > (base.a[best] || 0) ? ' +' : ' −'));
+        }
+      }
+      raf = requestAnimationFrame(tick);
+    }
+    learning = {
+      key(c, e) {
+        if (waitRelease) return;
+        lastSeen = `key ${c} (key "${e.key}", code ${e.keyCode})`;
+        if (STEPS[step][3]) return;
+        record({ t: 'k', c }, 'key ' + c);
+        keysDown.add(c);
+      },
+    };
+    el.onclick = e => {
+      const a = e.target.dataset && e.target.dataset.act;
+      if (a === 'skip') { waitRelease = false; next(); }
+      if (a === 'cancel') close();
+    };
+    el.classList.add('open'); step = 0; show(); tick();
+    el.querySelector('[data-act=skip]').focus();
+  }
+  window.handheldSetup = open;
+  window.handheldForget = () => { map = null; try { localStorage.removeItem(KEY); } catch (_) {} };
+
+  function addButton() {
+    if (APP) return;
+    const dev = document.getElementById('device'); if (!dev) return;
+    const b = document.createElement('button'); b.id = 'pb-setup-btn'; b.type = 'button';
+    b.textContent = 'Set up buttons (if the handheld’s buttons don’t work)';
+    b.addEventListener('click', open);
+    dev.parentNode.insertBefore(b, dev);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addButton); else addButton();
+  // a controller with a layout the browser doesn't know: offer the setup once
+  let offered = false;
+  (function watch() {
+    if (!map && !offered && !learning && !APP) {
+      const p = raw()[0];
+      if (p && p.mapping !== 'standard' && p.buttons.some(b => b.pressed)) { offered = true; open(); }
+    }
+    if (!offered) requestAnimationFrame(watch);
+  })();
+})();
+</script>
+
+<header>
+  <h1>Strum</h1>
+  <p>Plucked strings, made by simulating a vibrating string. Pick a chord with the buttons and strum across the strings with the sticks, or let it play a pattern. Harp, guitar, koto and sitar. Tap the screen to start.</p>
+</header>
+
+<div class="device" id="device">
+  <div class="shoulders">
+    <div class="side"><button class="sh t2" data-btn="l2" aria-label="L2: hold to mute (palm mute)">L2</button><button class="sh t1" data-btn="l1" aria-label="L1: strum down">L1</button></div>
+    <div class="side"><button class="sh t1" data-btn="r1" aria-label="R1: strum up">R1</button><button class="sh t2" data-btn="r2" aria-label="R2: hold to bend the strings up">R2</button></div>
+  </div>
+  <div class="body">
+    <div class="bezel"><canvas id="screen" aria-label="Strum screen. Drag across the strings to strum, tap the chord tiles to change chord."></canvas></div>
+    <div class="controls">
+      <div class="dpad">
+        <button class="up" data-btn="up" aria-label="Up">▲</button>
+        <button class="left" data-btn="left" aria-label="Left">◀</button>
+        <div class="hub"></div>
+        <button class="right" data-btn="right" aria-label="Right">▶</button>
+        <button class="down" data-btn="down" aria-label="Down">▼</button>
+      </div>
+      <div class="face">
+        <button class="x" data-btn="x">X</button>
+        <button class="y" data-btn="y">Y</button>
+        <button class="a" data-btn="a">A</button>
+        <button class="b" data-btn="b">B</button>
+      </div>
+      <div class="stick-wrap"><div class="stick" id="stickL"><div class="knob"></div></div><div class="stick-label">STRUM LOW STRINGS</div></div>
+      <div class="stick-wrap"><div class="stick" id="stickR"><div class="knob"></div></div><div class="stick-label">STRUM HIGH STRINGS</div></div>
+      <div class="menu">
+        <div class="pill-wrap"><button class="pill" data-btn="select" aria-label="Select: next instrument"></button><span class="pill-label">INSTRUMENT</span></div>
+        <div class="pill-wrap"><button class="pill" data-btn="start" aria-label="Start: tap to start or stop the pattern, hold for settings"></button><span class="pill-label">PATTERN · SET</span></div>
+      </div>
+      <svg class="motif" viewBox="0 0 160 10" aria-hidden="true"><g stroke="#d9b46a" stroke-width="0.8"><line x1="0" y1="2" x2="160" y2="2"/><line x1="0" y1="5" x2="160" y2="5"/><line x1="0" y1="8" x2="160" y2="8"/></g><circle cx="80" cy="5" r="4" fill="none" stroke="#d9b46a" stroke-width="1"/></svg>
+    </div>
+  </div>
+</div>
+
+
+
+<section class="guide">
+  <h2>How it works</h2>
+  <p class="note">Each string is simulated: a pluck sends a burst of energy along it, the string's length sets the note, and how it loses energy sets the tone and how long it rings. Like an Omnichord or autoharp, you pick a chord with the buttons and the 12 strings tune to it; strum them with the sticks.</p>
+  <h2>Controls</h2>
+  <dl class="map">
+    <dt>◀ ▼ ▶ ▲ Y B A X</dt><dd>The 8 chords of the key (I to VII and I an octave up). Hold one, or tap it: the strings stay on the last chord.</dd>
+    <dt>Left stick</dt><dd>Sweep it sideways across the 6 low strings to strum them. Faster is louder.</dd>
+    <dt>Right stick</dt><dd>The same for the 6 high strings, for sparkle and melody.</dd>
+    <dt>L1 / R1</dt><dd>Strum all the low strings down / up in one go.</dd>
+    <dt>L2 (hold)</dt><dd>Palm mute: short, dark, chunky notes.</dd>
+    <dt>R2 (hold)</dt><dd>Bend every ringing string up, like pressing a koto string.</dd>
+    <dt>INSTRUMENT</dt><dd>Harp, Guitar, Koto or Sitar.</dd>
+    <dt>PATTERN (tap)</dt><dd>Start or stop the strumming pattern; change chords with the buttons while it plays.</dd>
+    <dt>PATTERN (hold)</dt><dd>Settings: pattern (folk strum, arpeggio, Travis picking, waltz, reggae), tempo, chord type (triads, sevenths, sus, power), scale, key, octave, ring time, brightness and reverb. ▲ ▼ choose, ◀ ▶ change, B closes.</dd>
+    <dt>Touch</dt><dd>Drag across the strings to strum; tap the chord tiles.</dd>
+  </dl>
+  <h2>Keyboard and controller</h2>
+  <dl class="map">
+    <dt>Arrows, J K L I</dt><dd>D-pad and Y B A X.</dd>
+    <dt>Q / E, Z / C</dt><dd>L1 / R1, L2 / R2.</dd>
+    <dt>A / D, F / H</dt><dd>Sweep the left and right sticks to strum.</dd>
+    <dt>N / M</dt><dd>Instrument / pattern (hold M for settings).</dd>
+  </dl>
+
+</section>
+
+<script>
+(() => {
+  // ---------------------------------------------------------------- handheld input
+  // On-screen buttons and sticks, a computer keyboard and game controllers all end up as
+  // onDown(name) / onUp(name) calls and stick values (x right, y up, -1..1).
+  function createHandheld(opts) {
+    const held = {};
+    const btnEls = {};
+    document.querySelectorAll('[data-btn]').forEach(el => { (btnEls[el.dataset.btn] = btnEls[el.dataset.btn] || []).push(el); });
+    const setVisual = (b, on) => (btnEls[b] || []).forEach(el => el.classList.toggle('pressed', on));
+    function press(b, src) {
+      const s = held[b] || (held[b] = new Set());
+      const was = s.size > 0; s.add(src);
+      if (!was) { setVisual(b, true); opts.onDown(b); }
+    }
+    function release(b, src) {
+      const s = held[b];
+      if (!s || !s.has(src)) return;
+      s.delete(src);
+      if (!s.size) { setVisual(b, false); opts.onUp(b); }
+    }
+    const isDown = b => !!(held[b] && held[b].size);
+
+    document.querySelectorAll('[data-btn]').forEach(el => {
+      const b = el.dataset.btn;
+      el.addEventListener('pointerdown', e => { e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch (_) {} press(b, 'p' + e.pointerId); });
+      const up = e => release(b, 'p' + e.pointerId);
+      el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('lostpointercapture', up);
+    });
+    const dev = document.getElementById('device');
+    if (dev) dev.addEventListener('contextmenu', e => e.preventDefault());
+
+    // sticks: touch wins, then a game controller, then the keyboard
+    const mk = id => ({ el: document.getElementById(id), touch: null, key: { x: 0, y: 0 }, pad: { x: 0, y: 0 }, v: { x: 0, y: 0 } });
+    const sticks = { L: mk('stickL'), R: mk('stickR') };
+    function resolve(s) {
+      let v = s.touch || (Math.abs(s.pad.x) + Math.abs(s.pad.y) > 0 ? s.pad : s.key);
+      const m = Math.hypot(v.x, v.y);
+      if (m > 1) v = { x: v.x / m, y: v.y / m };
+      if (v.x === s.v.x && v.y === s.v.y) return;
+      s.v = { x: v.x, y: v.y };
+      const r = s.el.clientWidth * 0.3;
+      s.el.querySelector('.knob').style.transform = `translate(${v.x * r}px, ${-v.y * r}px)`;
+      if (opts.onStick) opts.onStick();
+    }
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    Object.values(sticks).forEach(s => {
+      const el = s.el; let pid = null;
+      const move = e => {
+        const r = el.getBoundingClientRect(), reach = r.width * 0.3;
+        s.touch = { x: clamp((e.clientX - r.left - r.width / 2) / reach, -1, 1), y: clamp(-(e.clientY - r.top - r.height / 2) / reach, -1, 1) };
+        resolve(s);
+      };
+      el.addEventListener('pointerdown', e => { e.preventDefault(); if (opts.onFirst) opts.onFirst(); pid = e.pointerId; try { el.setPointerCapture(pid); } catch (_) {} el.classList.add('active'); move(e); });
+      el.addEventListener('pointermove', e => { if (e.pointerId === pid) move(e); });
+      const end = e => { if (e.pointerId !== pid) return; pid = null; s.touch = null; el.classList.remove('active'); resolve(s); };
+      el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end); el.addEventListener('lostpointercapture', end);
+    });
+
+    // keyboard
+    const KEYMAP = { ArrowLeft: 'left', ArrowDown: 'down', ArrowRight: 'right', ArrowUp: 'up', j: 'y', k: 'b', l: 'a', i: 'x',
+      q: 'l1', e: 'r1', z: 'l2', c: 'r2', n: 'select', m: 'start' };
+    const STICKKEYS = { w: ['L', 0, 1], s: ['L', 0, -1], a: ['L', -1, 0], d: ['L', 1, 0], t: ['R', 0, 1], g: ['R', 0, -1], f: ['R', -1, 0], h: ['R', 1, 0] };
+    const keysDown = new Set();
+    function keyStick() {
+      ['L', 'R'].forEach(id => {
+        let x = 0, y = 0;
+        keysDown.forEach(k => { const d = STICKKEYS[k]; if (d && d[0] === id) { x += d[1]; y += d[2]; } });
+        sticks[id].key = { x, y }; resolve(sticks[id]);
+      });
+    }
+    const typing = e => e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable);
+    window.addEventListener('keydown', e => {
+      if (e.metaKey || e.ctrlKey || e.altKey || typing(e)) return;
+      const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+      if (KEYMAP[k] || STICKKEYS[k]) e.preventDefault();
+      if (e.repeat) return;
+      if (KEYMAP[k] || STICKKEYS[k]) { if (opts.onFirst) opts.onFirst(); }
+      if (KEYMAP[k]) press(KEYMAP[k], 'k' + k);
+      if (STICKKEYS[k]) { keysDown.add(k); keyStick(); }
+    });
+    window.addEventListener('keyup', e => {
+      if (typing(e)) return;
+      const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+      if (KEYMAP[k]) release(KEYMAP[k], 'k' + k);
+      if (STICKKEYS[k]) { keysDown.delete(k); keyStick(); }
+    });
+    window.addEventListener('blur', () => {
+      Object.keys(held).forEach(b => [...held[b]].forEach(src => { if (src[0] === 'k') release(b, src); }));
+      keysDown.clear(); keyStick();
+    });
+
+    // game controllers (standard mapping, Nintendo-style labels)
+    const PADMAP = { 0: 'b', 1: 'a', 2: 'y', 3: 'x', 4: 'l1', 5: 'r1', 6: 'l2', 7: 'r2', 8: 'select', 9: 'start', 12: 'up', 13: 'down', 14: 'left', 15: 'right' };
+    const padPrev = {};
+    function poll() {
+      let pads = []; try { if (navigator.getGamepads) pads = navigator.getGamepads() || []; } catch (_) { /* this page isn't allowed to read controllers (for example inside an embedded viewer) */ }
+      for (const gp of pads) {
+        if (!gp || gp.mapping !== 'standard') continue;
+        const prev = padPrev[gp.index] || (padPrev[gp.index] = {});
+        for (const i in PADMAP) {
+          const b = gp.buttons[i]; if (!b) continue;
+          if (b.pressed && !prev[i]) { if (opts.onFirst) opts.onFirst(); press(PADMAP[i], 'g' + gp.index + '_' + i); }
+          if (!b.pressed && prev[i]) release(PADMAP[i], 'g' + gp.index + '_' + i);
+          prev[i] = b.pressed;
+        }
+        const dz = v => (Math.abs(v) < 0.15 ? 0 : v);
+        sticks.L.pad = { x: dz(gp.axes[0] || 0), y: -dz(gp.axes[1] || 0) };
+        sticks.R.pad = { x: dz(gp.axes[2] || 0), y: -dz(gp.axes[3] || 0) };
+        resolve(sticks.L); resolve(sticks.R);
+      }
+    }
+    return { isDown, sticks, poll, press, release };
+  }
+
+  // ======================================================== Strum: plucked strings (Karplus-Strong)
+  const ENGINE_SRC = String.raw`
+class StringBank {
+  constructor(sr) {
+    this.sr = sr; this.n = 14; this.S = [];
+    for (let i = 0; i < this.n; i++) this.S.push({ buf: new Float32Array(4096), w: 0, D: 100, lp: 0, g: 0.996, energy: 0, f: 110 });
+    this.p = { t60: 4, damp: 0.5, mute: 0, bend: 0, buzz: 0, pos: 0.15 };
+    this.bendNow = 1; this.queue = []; this.t = 0;
+  }
+  set(q) {
+    if (q.params) Object.assign(this.p, q.params);
+    if (q.plucks) for (const k of q.plucks) this.queue.push({ at: this.t + Math.round((k.d || 0) * this.sr), s: k.s, f: k.f, v: k.v });
+  }
+  pluck(s, f, v) {
+    const st = this.S[s]; if (!st) return;
+    st.f = f;
+    const N = Math.max(4, Math.min(4000, this.sr / f));
+    // the pluck: a burst of noise, softened for a darker tone, with a notch for where the string is plucked
+    const tmp = new Float32Array(Math.ceil(N) + 2);
+    let lp = 0; const soft = 0.15 + 0.8 * (1 - this.p.damp);
+    for (let i = 0; i < tmp.length; i++) { const x = Math.random() * 2 - 1; lp += (x - lp) * soft; tmp[i] = lp; }
+    const off = Math.max(1, Math.round(N * this.p.pos));
+    for (let i = 0; i < tmp.length; i++) {
+      const val = (tmp[i] - (i >= off ? tmp[i - off] : 0)) * v * 0.9;
+      st.buf[(st.w - Math.ceil(N) - 2 + i + 8192) & 4095] += val;
+    }
+    st.energy = Math.max(st.energy, v);
+  }
+  process(L, R, n) {
+    const p = this.p;
+    const target = Math.pow(2, p.bend / 12);
+    for (let i = 0; i < n; i++) { L[i] = 0; R[i] = 0; }
+    this.queue.sort((a, b) => a.at - b.at);
+    while (this.queue.length && this.queue[0].at <= this.t + n) { const k = this.queue.shift(); this.pluck(k.s, k.f, k.v); }
+    this.bendNow += (target - this.bendNow) * 0.04;
+    for (let s = 0; s < this.n; s++) {
+      const st = this.S[s];
+      if (st.energy < 0.0005) continue;
+      const pan = s >= 12 ? 0 : ((s % 6) / 5 - 0.5) * 0.8, gl = Math.cos((pan + 1) * Math.PI / 4), gr = Math.sin((pan + 1) * Math.PI / 4);
+      const t60 = p.mute ? 0.3 : p.t60 * (s >= 12 ? 1.5 : 1) * (1 - 0.4 * (st.f / 2000));
+      const g = Math.pow(0.001, 1 / (Math.max(0.05, t60) * st.f));
+      const damp = p.mute ? 0.15 : 0.25 + 0.7 * p.damp;
+      let e = 0;
+      for (let i = 0; i < n; i++) {
+        const D = Math.max(2, this.sr / (st.f * this.bendNow) - 0.5);
+        let rp = st.w - D; while (rp < 0) rp += 4096;
+        const i0 = Math.floor(rp), fr = rp - i0;
+        const x = st.buf[i0 & 4095] * (1 - fr) + st.buf[(i0 + 1) & 4095] * fr;
+        st.lp += (x - st.lp) * damp;
+        let y = st.lp * g;
+        if (p.buzz > 0 && s < 12) { const th = 0.12; if (y > th) y = th + (y - th) * 0.35; else if (y < -th) y = -th + (y + th) * 0.35; }
+        st.buf[st.w] = y; st.w = (st.w + 1) & 4095;
+        const o = y * (p.buzz > 0 ? 1.3 : 1);
+        L[i] += o * gl; R[i] += o * gr;
+        const a = Math.abs(y); if (a > e) e = a;
+      }
+      st.energy = Math.max(e, st.energy * 0.5) * 0.999;
+      if (e < 0.0003) st.energy = 0;
+    }
+    this.t += n;
+  }
+  vis() { return this.S.map(s => s.energy); }
+}`;
+
+  const NAMES = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
+  const SCALES = [{ name: 'Major', steps: [0, 2, 4, 5, 7, 9, 11] }, { name: 'Minor', steps: [0, 2, 3, 5, 7, 8, 10] }, { name: 'Dorian', steps: [0, 2, 3, 5, 7, 9, 10] },
+    { name: 'Mixolydian', steps: [0, 2, 4, 5, 7, 9, 10] }, { name: 'Harmonic minor', steps: [0, 2, 3, 5, 7, 8, 11] }, { name: 'Japanese (in)', steps: [0, 1, 5, 7, 8] }];
+  const INSTRUMENTS = [
+    { name: 'Harp', t60: 6, damp: 0.85, pos: 0.5, buzz: 0, body: [[2400, 2, 3]], wood: ['#3b2a1c', '#1f150e'], string: '#e9d3a2' },
+    { name: 'Guitar', t60: 3.5, damp: 0.6, pos: 0.13, buzz: 0, body: [[110, 3, 6], [220, 2, 4], [2800, 1.5, 3]], wood: ['#6a4024', '#2a1810'], string: '#d9d9d9' },
+    { name: 'Koto', t60: 3, damp: 0.9, pos: 0.08, buzz: 0, body: [[600, 2, 5], [3200, 1.4, 3]], wood: ['#5a2e1e', '#24110b'], string: '#f3ead2' },
+    { name: 'Sitar', t60: 7, damp: 0.9, pos: 0.04, buzz: 1, body: [[350, 3, 4], [1800, 2, 4]], wood: ['#2f2530', '#140f15'], string: '#e8c27a' },
+  ];
+  const PATTERNS = [
+    { name: 'off' },
+    { name: 'folk strum', beats: 8, ev: ['B', '', 'D', 'U', '', 'U', 'D', 'U'] },
+    { name: 'arpeggio', beats: 8, ev: ['p0', 'p2', 'p3', 'p4', 'p5', 'p4', 'p3', 'p2'] },
+    { name: 'Travis picking', beats: 8, ev: ['p0 p5', 'p3', 'p1', 'p4', 'p0', 'p3', 'p1 p5', 'p4'] },
+    { name: 'waltz', beats: 6, ev: ['B', '', 'd', '', 'd', ''] },
+    { name: 'reggae', beats: 8, ev: ['', '', 'm', '', '', '', 'm', ''] },
+  ];
+  const CHORDS = ['triads', 'sevenths', 'sus4', 'power'];
+  const NOTE_BTNS = ['left', 'down', 'right', 'up', 'y', 'b', 'a', 'x'];
+  const GLYPH = { left: '◀', down: '▼', right: '▶', up: '▲', y: 'Y', b: 'B', a: 'A', x: 'X' };
+  const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'I'];
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const mod = (a, n) => ((a % n) + n) % n;
+  const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+  const pct = v => Math.round(v * 100) + '%';
+  const SET = [
+    { k: 'inst', name: 'Instrument', opts: INSTRUMENTS.map(i => i.name) },
+    { k: 'pattern', name: 'Pattern', opts: PATTERNS.map(p => p.name) },
+    { k: 'bpm', name: 'Tempo', min: 50, max: 200, step: 5, fmt: v => v + ' bpm' },
+    { k: 'chord', name: 'Chords', opts: CHORDS },
+    { k: 'scale', name: 'Scale', opts: SCALES.map(s => s.name) },
+    { k: 'root', name: 'Key', min: 0, max: 11, step: 1, fmt: v => NAMES[v], wrap: true },
+    { k: 'octave', name: 'Octave', min: -1, max: 1, step: 1, fmt: v => (v > 0 ? '+' : '') + v },
+    { k: 'ring', name: 'Ring time', min: 0.3, max: 2, step: 0.1, fmt: v => '×' + v.toFixed(1) },
+    { k: 'bright', name: 'Brightness', min: 0, max: 1, step: 0.1, fmt: pct },
+    { k: 'verb', name: 'Reverb', min: 0, max: 1, step: 0.1, fmt: pct },
+  ];
+  const S = { inst: 1, pattern: 1, bpm: 96, chord: 0, scale: 0, root: 0, octave: 0, ring: 1, bright: 0.5, verb: 0.35 };
+  try { Object.assign(S, JSON.parse(localStorage.getItem('strum-settings') || '{}')); } catch (_) {}
+  const saveS = () => { try { localStorage.setItem('strum-settings', JSON.stringify(S)); } catch (_) {} };
+  const state = { started: false, toast: '', toastUntil: 0, page: false, cursor: 0, startHeld: false, startAt: 0, used: false, chord: 0, playing: false };
+  function flash(m) { state.toast = m; state.toastUntil = performance.now() + 1200; }
+
+  // ---------------------------------------------------------------- chords and string tunings
+  const steps = () => SCALES[S.scale].steps;
+  const semAt = d => { const st = steps(), n = st.length; return st[mod(d, n)] + 12 * Math.floor(d / n); };
+  function chordPCs(deg) {
+    const pick = CHORDS[S.chord];
+    const ds = pick === 'sevenths' ? [0, 2, 4, 6] : pick === 'sus4' ? [0, 3, 4] : pick === 'power' ? [0, 4] : [0, 2, 4];
+    return ds.map(k => semAt(deg + k));
+  }
+  function chordName(deg) {
+    const s = chordPCs(deg), r = s[0], pick = CHORDS[S.chord], nm = NAMES[mod(S.root + r, 12)];
+    if (pick === 'power') return nm + '5';
+    if (pick === 'sus4') return nm + 'sus4';
+    const third = s[1] - r, fifth = s[2] - r;
+    let q = third === 3 ? (fifth === 6 ? '°' : 'm') : third === 4 ? (fifth === 8 ? '+' : '') : '';
+    if (pick === 'sevenths') { const sev = s[3] - r; q = q === '' ? (sev === 11 ? 'maj7' : '7') : q === 'm' ? (sev === 11 ? 'mM7' : 'm7') : q === '°' ? (sev === 9 ? '°7' : 'ø7') : q + '7'; }
+    return nm + q;
+  }
+  // 6 low strings voiced like a guitar from the chord's root up; 6 high strings an octave or two above
+  function tuning(deg) {
+    const pcs = chordPCs(deg).map(x => mod(S.root + x, 12)), rootPc = pcs[0];
+    const low = [], high = [];
+    let m = 40 + 12 * S.octave + mod(rootPc - 4, 12);                 // the lowest string: the root, between E2 and D#3
+    low.push(m);
+    let k = 1;
+    while (low.length < 6) { m++; if (pcs.includes(mod(m, 12)) && m - low[low.length - 1] >= 3) low.push(m); if (m > 100) break; }
+    m = low[0] + 24; high.push(m);
+    while (high.length < 6) { m++; if (pcs.includes(mod(m, 12)) && m - high[high.length - 1] >= 2) high.push(m); if (m > 120) break; }
+    return low.concat(high);
+  }
+  let strings = tuning(0);
+
+  // ---------------------------------------------------------------- audio
+  let ctx = null, send = () => {}, vis = new Array(14).fill(0), bodyIn, bodyFilters = [], verbGain, master;
+  async function ensureAudio() {
+    if (ctx) { if (ctx.state === 'suspended') ctx.resume().catch(() => {}); return; }
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) { flash('Audio not supported'); return; }
+    ctx = new AC({ latencyHint: 'interactive' });
+    master = ctx.createGain(); master.gain.value = 0.85;
+    const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4;
+    bodyIn = ctx.createGain();
+    const conv = ctx.createConvolver(), len = Math.floor(ctx.sampleRate * 2.8), ir = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3); }
+    conv.buffer = ir; verbGain = ctx.createGain();
+    master.connect(comp); master.connect(conv); conv.connect(verbGain); verbGain.connect(comp); comp.connect(ctx.destination);
+    setBody();
+    try {
+      if (!ctx.audioWorklet) throw new Error('no worklet');
+      const code = ENGINE_SRC + `
+class StrumProc extends AudioWorkletProcessor {
+  constructor() { super(); this.b = new StringBank(sampleRate); this.k = 0; this.port.onmessage = e => this.b.set(e.data); }
+  process(ins, outs) { const o = outs[0]; this.b.process(o[0], o[1] || o[0], o[0].length); if (++this.k % 8 === 0) this.port.postMessage(this.b.vis()); return true; }
+}
+registerProcessor('strum-proc', StrumProc);`;
+      await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([code], { type: 'application/javascript' })));
+      const node = new AudioWorkletNode(ctx, 'strum-proc', { numberOfInputs: 0, outputChannelCount: [2] });
+      node.port.onmessage = e => { vis = e.data; };
+      send = q => node.port.postMessage(q);
+      node.connect(bodyIn);
+    } catch (e) {
+      const Bank = new Function(ENGINE_SRC + '\nreturn StringBank;')(), bank = new Bank(ctx.sampleRate);
+      const node = ctx.createScriptProcessor(1024, 0, 2); let k = 0;
+      node.onaudioprocess = ev => { const L = ev.outputBuffer.getChannelData(0), R = ev.outputBuffer.getChannelData(1); for (let o = 0; o < L.length; o += 128) bank.process(L.subarray(o, o + 128), R.subarray(o, o + 128), 128); if (++k % 2 === 0) vis = bank.vis(); };
+      send = q => bank.set(q); node.connect(bodyIn);
+    }
+    params();
+    setInterval(tick, 10);
+  }
+  // the instrument's body: a few resonances after the strings
+  function setBody() {
+    if (!ctx) return;
+    bodyIn.disconnect(); bodyFilters.forEach(f => f.disconnect()); bodyFilters = [];
+    let node = bodyIn;
+    INSTRUMENTS[S.inst].body.forEach(([f, q, gain]) => { const b = ctx.createBiquadFilter(); b.type = 'peaking'; b.frequency.value = f; b.Q.value = q; b.gain.value = gain; node.connect(b); node = b; bodyFilters.push(b); });
+    node.connect(master);
+    verbGain.gain.setTargetAtTime(S.verb * 0.6, ctx.currentTime, 0.1);
+  }
+  function params() {
+    const I = INSTRUMENTS[S.inst];
+    send({ params: { t60: I.t60 * S.ring * 1.6, damp: clamp(I.damp * (0.6 + 0.8 * S.bright), 0.05, 0.98), pos: I.pos, buzz: I.buzz, mute: H.isDown('l2') ? 1 : 0, bend: H.isDown('r2') ? 2 : 0 } });
+  }
+  function pluck(s, v, d = 0) {
+    v = clamp(v, 0.05, 1);
+    send({ plucks: [{ s, f: mtof(strings[s]), v, d }] });
+    lastPluck[s] = performance.now() + d * 1000;
+  }
+  const lastPluck = new Array(14).fill(0);
+  function strum(dir, v = 0.8, from = 0, to = 6, gap = 0.018) {
+    const idx = []; for (let s = from; s < to; s++) idx.push(s);
+    if (dir < 0) idx.reverse();
+    idx.forEach((s, i) => pluck(s, v * (0.85 + Math.random() * 0.15), i * gap));
+  }
+  function setChord(deg, quiet) {
+    state.chord = deg; strings = tuning(deg);
+    // the sitar's drone strings sing along softly with each new chord
+    if (S.inst === 3) { send({ plucks: [{ s: 12, f: mtof(strings[0] - 12 + 12), v: 0.25 }, { s: 13, f: mtof(strings[0] + 7), v: 0.2 }] }); }
+    if (!quiet) flash(chordName(deg));
+  }
+
+  // ---------------------------------------------------------------- the pattern player
+  const pat = { next: 0, i: 0 };
+  function tick() {
+    if (!state.playing || !PATTERNS[S.pattern].ev) return;
+    const now = performance.now(), P = PATTERNS[S.pattern], step = 60000 / S.bpm / 2;
+    if (now < pat.next) return;
+    const ev = P.ev[pat.i % P.beats], swing = 0;
+    pat.i++; pat.next += step; if (pat.next < now) pat.next = now + step;
+    ev.split(' ').filter(Boolean).forEach(e => {
+      if (e === 'B') pluck(0, 0.9);
+      else if (e === 'D') strum(1, 0.8, 1, 6);
+      else if (e === 'U') strum(-1, 0.55, 2, 6, 0.014);
+      else if (e === 'd') strum(1, 0.6, 2, 6, 0.012);
+      else if (e === 'm') { strum(1, 0.75, 1, 6, 0.008); setTimeout(() => { send({ params: { mute: 1 } }); setTimeout(params, 60); }, step * 0.5); }
+      else if (e[0] === 'p') pluck(+e.slice(1), 0.7 + Math.random() * 0.15);
+    });
+  }
+
+  // ---------------------------------------------------------------- buttons and sticks
+  function onDown(b) {
+    first();
+    if (state.page) { pageKey(b); return; }
+    if (state.startHeld && b !== 'start') state.used = true;
+    if (NOTE_BTNS.includes(b)) { const deg = NOTE_BTNS.indexOf(b); setChord(deg); if (!state.playing) strum(1, 0.55); return; }
+    if (b === 'l1') strum(1, 0.9);
+    if (b === 'r1') strum(-1, 0.8);
+    if (b === 'select') { S.inst = (S.inst + 1) % INSTRUMENTS.length; saveS(); setBody(); params(); flash(INSTRUMENTS[S.inst].name); }
+    if (b === 'start') { state.startHeld = true; state.startAt = performance.now(); state.used = false; }
+    if (b === 'l2' || b === 'r2') params();
+  }
+  function onUp(b) {
+    if (b === 'start') {
+      const was = state.startHeld; state.startHeld = false;
+      if (was && !state.used && !state.page) {
+        if (!S.pattern) { flash('Pick a pattern in settings'); return; }
+        state.playing = !state.playing; pat.i = 0; pat.next = performance.now();
+        flash(state.playing ? PATTERNS[S.pattern].name : 'Pattern stopped');
+      }
+      return;
+    }
+    if (b === 'l2' || b === 'r2') params();
+  }
+  // a stick sweeping across the strings plucks each one it passes, harder when faster
+  const picks = { L: { x: 0, t: 0 }, R: { x: 0, t: 0 } };
+  const stringX = (s, side) => (s % 6 - 2.5) / 2.5 * 0.82;
+  function sweep(side) {
+    const st = H.sticks[side].v, pk = picks[side], now = performance.now();
+    const x = st.x, prev = pk.x, dt = Math.max(8, now - pk.t);
+    pk.x = x; pk.t = now;
+    if (Math.abs(x - prev) < 0.02) return;
+    const lo = Math.min(x, prev), hi = Math.max(x, prev), speed = Math.abs(x - prev) / dt * 16;
+    const base = side === 'L' ? 0 : 6, order = [];
+    for (let s = 0; s < 6; s++) { const sx = stringX(s); if (sx > lo && sx <= hi) order.push(s); }
+    if (x < prev) order.reverse();
+    order.forEach((s, i) => pluck(base + s, 0.35 + speed * 0.9, i * 0.004));
+  }
+  function onStick() { sweep('L'); sweep('R'); }
+  function pageKey(b) {
+    if (b === 'up') state.cursor = mod(state.cursor - 1, SET.length);
+    if (b === 'down') state.cursor = mod(state.cursor + 1, SET.length);
+    if (b === 'left' || b === 'y') change(state.cursor, -1);
+    if (b === 'right' || b === 'a') change(state.cursor, 1);
+    if (b === 'b' || b === 'start') state.page = false;
+  }
+  function change(row, dir) {
+    const s = SET[row];
+    if (s.opts) S[s.k] = mod(S[s.k] + dir, s.opts.length);
+    else { const v = Math.round((S[s.k] + dir * s.step) * 100) / 100; S[s.k] = s.wrap ? (v > s.max ? s.min : v < s.min ? s.max : v) : clamp(v, s.min, s.max); }
+    if (s.k === 'pattern' && !S.pattern) state.playing = false;
+    saveS(); setChord(state.chord, true); setBody(); params();
+  }
+  function first() { ensureAudio(); state.started = true; }
+  const H = createHandheld({ onDown, onUp, onFirst: first, onStick });
+
+  // ---------------------------------------------------------------- the screen: strings over wood
+  const cv = document.getElementById('screen'), g = cv.getContext('2d');
+  const W = 480, HH = 360;
+  const F = { display: '"Cormorant Garamond", Georgia, serif', body: '"Karla", system-ui, sans-serif' };
+  function fit() { const dpr = Math.min(window.devicePixelRatio || 1, 3); cv.width = Math.round(cv.clientWidth * dpr); cv.height = Math.round(cv.clientWidth * 0.75 * dpr); g.setTransform(cv.width / W, 0, 0, cv.height / HH, 0, 0); }
+  window.addEventListener('resize', fit);
+  const txt = (t, x, y, size, col, align = 'left', w = 600, font = F.body, italic = false) => { g.font = `${italic ? 'italic ' : ''}${w} ${size}px ${font}`; g.fillStyle = col; g.textAlign = align; g.textBaseline = 'alphabetic'; g.fillText(t, x, y); };
+  function rr(x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+  const GROUPS = [{ x0: 36, x1: 226 }, { x0: 254, x1: 444 }], SY0 = 74, SY1 = 288;
+  const sxPix = s => { const gp = GROUPS[s < 6 ? 0 : 1], k = (stringX(s) / 0.82 + 1) / 2; return gp.x0 + k * (gp.x1 - gp.x0); };
+  const grain = (() => { const c = document.createElement('canvas'); c.width = W; c.height = HH; const q = c.getContext('2d'); for (let i = 0; i < 160; i++) { q.strokeStyle = `rgba(0,0,0,${0.04 + Math.random() * 0.06})`; q.lineWidth = 0.6 + Math.random(); q.beginPath(); const y = Math.random() * HH; q.moveTo(0, y); for (let x = 0; x <= W; x += 40) q.lineTo(x, y + Math.sin(x * 0.01 + i) * 6); q.stroke(); } return c; })();
+
+  function draw(now) {
+    H.poll();
+    if (state.startHeld && !state.used && !state.page && now - state.startAt > 450) { state.page = true; state.used = true; }
+    const I = INSTRUMENTS[S.inst];
+    const bg = g.createLinearGradient(0, 0, 0, HH); bg.addColorStop(0, I.wood[0]); bg.addColorStop(1, I.wood[1]);
+    g.fillStyle = bg; g.fillRect(0, 0, W, HH); g.drawImage(grain, 0, 0, W, HH);
+    // a sound hole / rosette behind the high strings
+    g.strokeStyle = 'rgba(217,180,106,0.35)'; g.lineWidth = 2; g.beginPath(); g.arc(349, 180, 74, 0, 6.2832); g.stroke();
+    g.lineWidth = 1; g.beginPath(); g.arc(349, 180, 66, 0, 6.2832); g.stroke();
+    g.fillStyle = 'rgba(0,0,0,0.35)'; g.beginPath(); g.arc(349, 180, 60, 0, 6.2832); g.fill();
+    // bridge and nut
+    g.fillStyle = 'rgba(217,180,106,0.55)'; GROUPS.forEach(gp => { g.fillRect(gp.x0 - 12, SY0 - 6, gp.x1 - gp.x0 + 24, 4); g.fillRect(gp.x0 - 12, SY1 + 2, gp.x1 - gp.x0 + 24, 5); });
+    // the strings: vibrating with their real energy
+    for (let s = 0; s < 12; s++) {
+      const x = sxPix(s), e = clamp((vis[s] || 0) * 4, 0, 1), thick = s < 6 ? 2.6 - s * 0.3 : 1.4 - (s - 6) * 0.12;
+      g.strokeStyle = I.string; g.lineWidth = thick; g.globalAlpha = 0.65 + 0.35 * e;
+      g.beginPath();
+      for (let k = 0; k <= 24; k++) { const y = SY0 + (SY1 - SY0) * k / 24, amp = Math.sin(Math.PI * k / 24) * e * 7; const xx = x + Math.sin(now * 0.09 + s * 1.7) * amp; k ? g.lineTo(xx, y) : g.moveTo(xx, y); }
+      g.stroke(); g.globalAlpha = 1;
+      if (e > 0.05) { g.strokeStyle = `rgba(255,225,160,${0.35 * e})`; g.lineWidth = thick + 6 * e; g.beginPath(); g.moveTo(x, SY0); g.lineTo(x, SY1); g.stroke(); }
+      txt(NAMES[mod(strings[s], 12)], x, SY1 + 20, 10, 'rgba(241,228,207,0.6)', 'center', 600);
+    }
+    // the two picks, where the sticks are
+    ['L', 'R'].forEach((side, gi) => {
+      const gp = GROUPS[gi], k = (H.sticks[side].v.x / 0.82 + 1) / 2, x = gp.x0 + clamp(k, -0.05, 1.05) * (gp.x1 - gp.x0), y = 180 + H.sticks[side].v.y * -60;
+      g.fillStyle = gi ? '#f6e7c8' : '#d9b46a'; g.beginPath(); g.moveTo(x, y - 11); g.quadraticCurveTo(x + 11, y - 9, x + 8, y + 3); g.lineTo(x, y + 12); g.lineTo(x - 8, y + 3); g.quadraticCurveTo(x - 11, y - 9, x, y - 11); g.fill();
+    });
+    // header
+    txt(chordName(state.chord), 18, 44, 34, '#f6e7c8', 'left', 700, F.display);
+    txt(`${I.name} · ${NAMES[S.root]} ${SCALES[S.scale].name.toLowerCase()} · ${ROMAN[state.chord]}`, 18, 62, 11, '#d9b46a', 'left', 700);
+    const chips = []; if (state.playing) chips.push('▶ ' + PATTERNS[S.pattern].name + ' ' + S.bpm); if (H.isDown('l2')) chips.push('MUTE'); if (H.isDown('r2')) chips.push('BEND');
+    let cx = W - 16;
+    chips.reverse().forEach(c => { g.font = `700 10px ${F.body}`; const w = g.measureText(c).width + 16; cx -= w; rr(cx, 24, w, 20, 4); g.fillStyle = '#d9b46a'; g.fill(); txt(c, cx + w / 2, 38, 10, '#2a1a12', 'center', 700); cx -= 6; });
+    // chord tiles
+    const ty = 312, tw = (W - 32 - 7 * 5) / 8;
+    NOTE_BTNS.forEach((b, i) => {
+      const x0 = 16 + i * (tw + 5), on = state.chord === i;
+      rr(x0, ty, tw, 38, 5); g.fillStyle = on ? '#d9b46a' : 'rgba(0,0,0,0.4)'; g.fill(); g.strokeStyle = 'rgba(217,180,106,0.6)'; g.lineWidth = 1; g.stroke();
+      txt(GLYPH[b] + ' ' + ROMAN[i], x0 + tw / 2, ty + 13, 8, on ? '#2a1a12' : '#b9a283', 'center', 700);
+      txt(chordName(i), x0 + tw / 2, ty + 31, chordName(i).length > 4 ? 13 : 16, on ? '#2a1a12' : '#f1e4cf', 'center', 700, F.display);
+    });
+    if (state.page) {
+      rr(46, 20, 388, 320, 8); g.fillStyle = 'rgba(26,15,10,0.96)'; g.fill(); g.strokeStyle = '#d9b46a'; g.lineWidth = 1; g.stroke();
+      txt('Settings', 70, 56, 28, '#f6e7c8', 'left', 700, F.display); txt('▲▼ choose · ◀▶ change · B close', 410, 54, 10, '#b9a283', 'right', 600);
+      SET.forEach((s, i) => {
+        const y = 88 + i * 25, on = i === state.cursor;
+        if (on) { rr(60, y - 17, 360, 23, 4); g.fillStyle = 'rgba(217,180,106,0.18)'; g.fill(); }
+        txt(s.name, 76, y, 13, on ? '#f6e7c8' : '#d8c3a0', 'left', on ? 700 : 600);
+        txt((on ? '◀ ' : '') + (s.opts ? s.opts[S[s.k]] : s.fmt(S[s.k])) + (on ? ' ▶' : ''), 406, y, 13, '#d9b46a', 'right', 700);
+      });
+    }
+    if (state.toast && performance.now() < state.toastUntil && !state.page) {
+      g.font = `700 22px ${F.display}`; const w = g.measureText(state.toast).width + 40;
+      rr(W / 2 - w / 2, 92, w, 38, 6); g.fillStyle = 'rgba(26,15,10,0.92)'; g.fill(); g.strokeStyle = '#d9b46a'; g.stroke(); txt(state.toast, W / 2, 118, 22, '#f6e7c8', 'center', 700, F.display);
+    }
+    if (!state.started) {
+      g.fillStyle = 'rgba(20,12,8,0.82)'; g.fillRect(0, 0, W, HH);
+      txt('Tap to begin', W / 2, HH / 2 - 6, 38, '#f6e7c8', 'center', 700, F.display);
+      txt('then press a chord button and sweep a stick across the strings', W / 2, HH / 2 + 22, 12, '#d9b46a', 'center', 600);
+    }
+    requestAnimationFrame(draw);
+  }
+
+  // ---------------------------------------------------------------- touch: drag across strings, tap chords
+  const toScreen = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * HH }; };
+  const touches = new Map();
+  const tileAt = p => { const tw = (W - 32 - 7 * 5) / 8; if (p.y < 312 || p.y > 350) return -1; const i = Math.floor((p.x - 16) / (tw + 5)); return i >= 0 && i < 8 ? i : -1; };
+  cv.addEventListener('pointerdown', e => {
+    e.preventDefault(); const was = state.started; first(); if (!was) return;
+    const p = toScreen(e);
+    if (state.page) { if (p.y > 71 && p.y < 71 + SET.length * 25) { const i = Math.floor((p.y - 71) / 25); if (i === state.cursor) change(i, p.x < 240 ? -1 : 1); else state.cursor = i; } else if (p.y < 20 || p.y > 340) state.page = false; return; }
+    const t = tileAt(p);
+    if (t >= 0) { setChord(t); return; }
+    if (p.y < 66) { state.page = true; return; }
+    try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+    touches.set(e.pointerId, p);
+  });
+  cv.addEventListener('pointermove', e => {
+    const prev = touches.get(e.pointerId); if (!prev) return;
+    const p = toScreen(e), lo = Math.min(p.x, prev.x), hi = Math.max(p.x, prev.x), speed = Math.abs(p.x - prev.x) / 12;
+    const hit = []; for (let s = 0; s < 12; s++) { const x = sxPix(s); if (x > lo && x <= hi) hit.push(s); }
+    if (p.x < prev.x) hit.reverse();
+    hit.forEach((s, i) => pluck(s, 0.4 + speed * 0.5, i * 0.004));
+    touches.set(e.pointerId, p);
+  });
+  const lift = e => touches.delete(e.pointerId);
+  cv.addEventListener('pointerup', lift); cv.addEventListener('pointercancel', lift);
+
+  fit();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  requestAnimationFrame(draw);
+
+})();
+</script>
+<!-- device mode: only the screen, played with the handheld's own buttons -->
+<style>
+#dm-btn { width: min(400px, 100%); font: 700 15px system-ui, sans-serif; padding: 12px 14px; border-radius: 8px; cursor: pointer;
+  background: var(--page-fg, #222); color: var(--page, #fff); border: 0; }
+#dm-btn:focus-visible { outline: 3px solid var(--accent, #48f); outline-offset: 2px; }
+#dm-stage { display: none; }
+html.devmode, html.devmode body { background: #000 !important; overflow: hidden !important; height: 100%; }
+html.devmode body > *:not(#dm-stage):not(#pb):not(#dm-menu):not(script):not(style) { display: none !important; }
+html.devmode #dm-stage { display: flex; position: fixed; inset: 0; align-items: center; justify-content: center; background: #000; z-index: 10; }
+html.devmode #dm-stage #screen { width: min(100vw, calc(100vh * 4 / 3)) !important; width: min(100vw, calc(100dvh * 4 / 3)) !important; height: auto; aspect-ratio: 4 / 3; border-radius: 0; }
+#dm-hint { position: fixed; left: 50%; bottom: 10px; transform: translateX(-50%); background: rgba(0,0,0,0.78); color: #fff; font: 600 13px system-ui, sans-serif;
+  padding: 8px 12px; border-radius: 6px; pointer-events: none; opacity: 0; transition: opacity 0.4s; white-space: nowrap; }
+#dm-hint.show { opacity: 1; }
+#dm-menu { position: fixed; inset: 0; z-index: 900; background: rgba(0,0,0,0.82); display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
+#dm-menu.open { display: flex; }
+#dm-menu button { font: 700 18px system-ui, sans-serif; padding: 14px 22px; min-width: 260px; border-radius: 10px; border: 2px solid #f4f0e6; background: transparent; color: #f4f0e6; cursor: pointer; }
+#dm-menu button:first-child { background: #f4f0e6; color: #111; }
+</style>
+<script>
+(() => {
+  const cv = document.getElementById('screen'), dev = document.getElementById('device');
+  if (!cv || !dev) return;
+  const home = cv.parentNode, after = cv.nextSibling, KEY = 'handheld-device-mode';
+  const APP = !!window.NativeApp;    // inside the Synth Shelf app: always just the screen
+  const toList = () => { try { window.NativeApp.home(); } catch (_) {} };
+  const stage = document.createElement('div'); stage.id = 'dm-stage';
+  const hint = document.createElement('div'); hint.id = 'dm-hint'; stage.appendChild(hint);
+  document.body.appendChild(stage);
+  const btn = document.createElement('button'); btn.id = 'dm-btn'; btn.type = 'button';
+  btn.textContent = 'Device mode: just the screen, play with the real buttons';
+  if (!APP) dev.parentNode.insertBefore(btn, dev);
+  let on = false, wake = null, hintTimer = 0;
+  const pref = () => { try { return localStorage.getItem(KEY); } catch (_) { return null; } };
+  function say(msg, ms) { hint.textContent = msg; hint.classList.add('show'); clearTimeout(hintTimer); hintTimer = setTimeout(() => hint.classList.remove('show'), ms || 4000); }
+  function set(v, save) {
+    if (v === on) return;
+    on = v;
+    document.documentElement.classList.toggle('devmode', on);
+    if (on) stage.insertBefore(cv, hint); else home.insertBefore(cv, after);
+    if (save) { try { localStorage.setItem(KEY, on ? '1' : '0'); } catch (_) {} }
+    window.dispatchEvent(new Event('resize'));
+    if (on) {
+      try { history.pushState({ dm: 1 }, ''); } catch (_) {}
+      say(APP ? 'Hold SELECT + START for the instrument list · two-finger tap for menu' : 'Tap for full screen · two-finger tap for menu · hold SELECT + START to leave', 5000);
+      if (navigator.wakeLock) navigator.wakeLock.request('screen').then(w => { wake = w; }).catch(() => {});
+    } else {
+      if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+      if (wake) { wake.release().catch(() => {}); wake = null; }
+    }
+  }
+  btn.addEventListener('click', () => set(true, true));
+  // two-finger tap: a menu you can always reach by touch, even if the buttons aren't set up yet
+  const menu = document.createElement('div'); menu.id = 'dm-menu'; menu.setAttribute('role', 'dialog'); menu.setAttribute('aria-label', 'Device mode menu');
+  menu.innerHTML = APP ? '<button type="button" data-m="close">Back to playing</button><button type="button" data-m="home">Instrument list</button>'
+    : '<button type="button" data-m="close">Back to playing</button><button type="button" data-m="setup">Set up buttons</button><button type="button" data-m="leave">Leave device mode</button>';
+  document.body.appendChild(menu);
+  menu.addEventListener('click', e => {
+    const m = e.target.dataset && e.target.dataset.m; if (!m) return;
+    menu.classList.remove('open');
+    if (m === 'setup' && window.handheldSetup) window.handheldSetup();
+    if (m === 'leave') set(false, true);
+    if (m === 'home') toList();
+  });
+  stage.addEventListener('touchstart', e => { if (on && e.touches.length >= 2) { e.preventDefault(); e.stopPropagation(); menu.classList.add('open'); menu.querySelector('button').focus(); } }, { capture: true, passive: false });
+  // full screen needs a tap; the first tap on the screen also starts the sound
+  cv.addEventListener('pointerdown', () => {
+    if (on && !APP && !document.fullscreenElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
+  }, true);
+  // the handheld's Back button must not leave the page
+  window.addEventListener('popstate', () => { if (on) { try { history.pushState({ dm: 1 }, ''); } catch (_) {} } });
+  window.addEventListener('keydown', e => { if (on && e.key === 'Escape') set(false, true); });
+  // a game controller (the RG406V's own buttons) switches device mode on, unless you turned it off
+  let both = 0;
+  function poll(t) {
+    let pads = []; try { if (navigator.getGamepads) pads = navigator.getGamepads() || []; } catch (_) { /* this page isn't allowed to read controllers (for example inside an embedded viewer) */ }
+    let any = false, selStart = false;
+    for (const gp of pads) {
+      if (!gp) continue;
+      if (gp.buttons.some(b => b.pressed)) any = true;
+      if (gp.buttons[8] && gp.buttons[9] && gp.buttons[8].pressed && gp.buttons[9].pressed) selStart = true;
+    }
+    if (any && !on && pref() !== '0') set(true, false);
+    if (selStart) { if (both === 0) both = t; else if (both > 0 && t - both > 900) { if (APP) toList(); else set(!on, true); both = -1; } }
+    else both = 0;
+    requestAnimationFrame(poll);
+  }
+  requestAnimationFrame(poll);
+  const q = new URLSearchParams(location.search);
+  if (APP || q.has('device') || location.hash === '#device' || pref() === '1') set(true, false);
+})();
+</script>
+
+</body>
+</html>
