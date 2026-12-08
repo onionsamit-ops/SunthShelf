@@ -1,0 +1,1191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Double Neck</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Karla:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Layout: a walnut handheld with brass hardware, like a small instrument case; the screen shows the strings over dark wood. Single theme by choice. */
+  --page: #1d1410; --page-fg: #f1e4cf; --page-title: #f6e7c8; --page-dim: #b9a283;
+  --accent: #d9b46a;
+  --display: "Cormorant Garamond", Georgia, serif; --body: "Karla", system-ui, sans-serif; --caps: "Karla", system-ui, sans-serif;
+  --body-bg: repeating-linear-gradient(96deg, rgba(0,0,0,0.06) 0 2px, transparent 2px 9px), linear-gradient(170deg, #7a4c2e 0%, #5a3520 55%, #432617 100%);
+  --body-shadow: inset 0 0 0 0.5cqw #d9b46a55, inset 0 1cqw 2cqw rgba(255,220,170,0.12), 0 18px 40px rgba(0,0,0,0.55);
+  --bezel-bg: #1a0f0a; --bezel-shadow: inset 0 0 0 0.5cqw #d9b46a66;
+  --screen-bg: #2a1a12;
+  --sh-bg: linear-gradient(#e6c784, #b88d44); --sh-fg: #2a1a12;
+  --pad-bg: #2a1a12; --pad-fg: #d9b46a; --pad-shadow: #120a06;
+  --face-bg: radial-gradient(circle at 38% 32%, #f3dca3, #c39a52 70%); --face-fg: #3a2416; --face-shadow: #2a1a12;
+  --pressed-bg: #f6e7c8; --pressed-fg: #3a2416;
+  --stick-bg: radial-gradient(circle at 50% 45%, #3a2416, #1a0f0a 75%); --stick-ring: #d9b46a88;
+  --knob-bg: radial-gradient(circle at 40% 35%, #f3dca3, #b88d44 60%, #7a5a26 100%); --knob-ring: #f6e7c8;
+  --label: #e8d3ad; --pill-bg: linear-gradient(#e6c784, #b88d44);
+  --guide-bg: #2a1d16; --guide-fg: #f1e4cf; --guide-border: #5a3a26; --guide-title: #f6e7c8; --guide-dim: #b9a283;
+  --dt-bg: #d9b46a; --dt-fg: #2a1a12;
+  color-scheme: dark;
+}
+
+/* ---------- the handheld (themed by the variables each instrument sets) ---------- */
+.device { width: min(400px, 100%); container-type: inline-size; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.shoulders { display: flex; justify-content: space-between; padding: 0 5cqw; height: 6cqw; align-items: flex-end; }
+.shoulders .side { display: flex; gap: 1.5cqw; align-items: flex-end; }
+.sh { width: 16cqw; border: 0; font: 700 3cqw var(--caps); color: var(--sh-fg); letter-spacing: 0.04em; background: var(--sh-bg); cursor: pointer; padding: 0; }
+.sh.t2 { height: 4.2cqw; border-radius: 2cqw 2cqw 0 0; }
+.sh.t1 { height: 5.6cqw; border-radius: 2.4cqw 2.4cqw 0 0; }
+.body { border-radius: 5cqw 5cqw 9cqw 9cqw; padding: 5.5cqw 5.5cqw 6cqw; background: var(--body-bg); box-shadow: var(--body-shadow);
+  display: flex; flex-direction: column; gap: 5.5cqw; }
+.bezel { background: var(--bezel-bg); border-radius: 3cqw; padding: 2.6cqw; box-shadow: var(--bezel-shadow); }
+#screen { display: block; width: 100%; aspect-ratio: 4 / 3; border-radius: 1cqw; background: var(--screen-bg); cursor: pointer; touch-action: none; }
+.controls { display: grid; grid-template-columns: 1fr 1fr; row-gap: 5cqw; align-items: center; justify-items: center; }
+.dpad, .face { position: relative; width: 33cqw; height: 33cqw; }
+.dpad button { position: absolute; border: 0; background: var(--pad-bg); color: var(--pad-fg); font-size: 3.4cqw; cursor: pointer; padding: 0; box-shadow: 0 0.8cqw 0 var(--pad-shadow); }
+.dpad .up { left: 11.5cqw; top: 0; width: 10cqw; height: 12cqw; border-radius: 1.6cqw 1.6cqw 0 0; }
+.dpad .down { left: 11.5cqw; bottom: 0; width: 10cqw; height: 12cqw; border-radius: 0 0 1.6cqw 1.6cqw; }
+.dpad .left { top: 11.5cqw; left: 0; width: 12cqw; height: 10cqw; border-radius: 1.6cqw 0 0 1.6cqw; }
+.dpad .right { top: 11.5cqw; right: 0; width: 12cqw; height: 10cqw; border-radius: 0 1.6cqw 1.6cqw 0; }
+.dpad .hub { position: absolute; left: 11.5cqw; top: 11.5cqw; width: 10cqw; height: 10cqw; background: var(--pad-bg); pointer-events: none; }
+.dpad .hub::after { content: ""; position: absolute; inset: 3.2cqw; transform: rotate(45deg); background: var(--accent); }
+.face button { position: absolute; width: 11.5cqw; height: 11.5cqw; border-radius: 50%; border: 0; cursor: pointer; padding: 0;
+  background: var(--face-bg); color: var(--face-fg); font: 700 4.4cqw var(--caps); box-shadow: 0 0.8cqw 0 var(--face-shadow); }
+.face .x { left: 10.75cqw; top: 0; } .face .b { left: 10.75cqw; bottom: 0; }
+.face .y { left: 0; top: 10.75cqw; } .face .a { right: 0; top: 10.75cqw; }
+.dpad button.pressed, .face button.pressed { background: var(--pressed-bg); color: var(--pressed-fg); box-shadow: 0 0.2cqw 0 var(--face-shadow); transform: translateY(0.6cqw); }
+.sh.pressed, .pill.pressed { background: var(--pressed-bg); color: var(--pressed-fg); }
+.stick-wrap { display: flex; flex-direction: column; align-items: center; }
+.stick { position: relative; width: 25cqw; height: 25cqw; border-radius: 50%; cursor: grab; background: var(--stick-bg);
+  box-shadow: inset 0 0.8cqw 1.6cqw rgba(0,0,0,0.6), 0 0 0 0.6cqw var(--stick-ring); }
+.knob { position: absolute; left: 50%; top: 50%; width: 15cqw; height: 15cqw; margin: -7.5cqw 0 0 -7.5cqw; border-radius: 50%;
+  background: var(--knob-bg); box-shadow: 0 1cqw 1.6cqw rgba(0,0,0,0.55); transition: transform 0.12s ease-out; pointer-events: none; }
+.knob::after { content: ""; position: absolute; inset: 4cqw; border-radius: 50%; border: 0.6cqw solid var(--knob-ring); }
+.stick.active .knob { transition: none; }
+.stick-label, .pill-label { font: 700 2.8cqw var(--caps); color: var(--label); letter-spacing: 0.06em; text-align: center; opacity: 0.92; }
+.stick-label { margin-top: 2.2cqw; }
+.menu { grid-column: 1 / -1; display: flex; gap: 8cqw; justify-content: center; }
+.pill-wrap { display: flex; flex-direction: column; align-items: center; gap: 1.4cqw; }
+.pill { width: 11cqw; height: 3.6cqw; border-radius: 2cqw; border: 0; cursor: pointer; padding: 0; background: var(--pill-bg); box-shadow: 0 0.5cqw 0 var(--face-shadow); }
+.motif { grid-column: 1 / -1; width: 86%; height: auto; display: block; opacity: 0.9; }
+.device button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .knob { transition: none; } }
+
+/* ---------- page and guide ---------- */
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--page); color: var(--page-fg); font-family: var(--body); padding: 16px 16px 40px;
+  display: flex; flex-direction: column; align-items: center; gap: 18px; }
+header { width: min(400px, 100%); display: flex; flex-direction: column; gap: 6px; }
+h1 { font-family: var(--display); font-weight: 400; font-size: 30px; margin: 0; text-wrap: balance; color: var(--page-title); }
+header p { margin: 0; color: var(--page-dim); font-size: 15px; line-height: 1.45; }
+.guide { width: min(400px, 100%); background: var(--guide-bg); color: var(--guide-fg); border: 1px solid var(--guide-border); border-radius: 12px;
+  padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+.guide h2 { font-family: var(--display); font-weight: 400; font-size: 20px; margin: 0; color: var(--guide-title); }
+.map { display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; font-size: 15px; line-height: 1.38; margin: 0; }
+.map dt { font: 700 12.5px var(--caps); background: var(--dt-bg); color: var(--dt-fg); border-radius: 4px; padding: 3px 7px; align-self: start; white-space: nowrap; letter-spacing: 0.04em; }
+.map dd { margin: 0; }
+.note { font-size: 14px; color: var(--guide-dim); line-height: 1.45; margin: 0; }
+
+
+</style>
+</head>
+<body>
+<!-- button setup: learns how this handheld reports its buttons and shows the page a standard controller -->
+<style>
+#pb-setup-btn { width: min(400px, 100%); font: 700 15px system-ui, sans-serif; padding: 12px 14px; border-radius: 8px; cursor: pointer;
+  background: transparent; color: var(--page-fg, #222); border: 2px solid var(--page-fg, #222); }
+#pb-setup-btn:focus-visible { outline: 3px solid var(--accent, #48f); outline-offset: 2px; }
+#pb { position: fixed; inset: 0; z-index: 1000; background: #111; color: #f4f0e6; display: none; flex-direction: column; align-items: center; justify-content: center;
+  gap: 14px; padding: 18px; font: 16px/1.4 system-ui, sans-serif; text-align: center; }
+#pb.open { display: flex; }
+#pb h2 { margin: 0; font-size: 15px; font-weight: 600; color: #b9b2a3; letter-spacing: 0.04em; }
+#pb .ask { font-size: 30px; font-weight: 800; line-height: 1.15; }
+#pb .sub { color: #b9b2a3; font-size: 15px; max-width: 34em; }
+#pb .bar { width: min(420px, 90%); height: 6px; background: #333; border-radius: 3px; overflow: hidden; }
+#pb .bar i { display: block; height: 100%; background: #ff4f9a; width: 0; }
+#pb .raw { font: 13px ui-monospace, monospace; color: #8fd3c8; min-height: 2.8em; max-width: 90%; overflow-wrap: anywhere; white-space: pre-line; }
+#pb .row { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+#pb button { font: 700 16px system-ui, sans-serif; padding: 12px 20px; border-radius: 8px; border: 2px solid #f4f0e6; background: transparent; color: #f4f0e6; cursor: pointer; min-width: 110px; }
+#pb button.main { background: #f4f0e6; color: #111; }
+</style>
+<script>
+(() => {
+  const KEY = 'handheld-button-map-v1';
+  const STD = { b: 0, a: 1, y: 2, x: 3, l1: 4, r1: 5, l2: 6, r2: 7, select: 8, start: 9, up: 12, down: 13, left: 14, right: 15 };
+  const STEPS = [
+    ['up', 'D-pad UP'], ['down', 'D-pad DOWN'], ['left', 'D-pad LEFT'], ['right', 'D-pad RIGHT'],
+    ['a', 'A', 'the right face button'], ['b', 'B', 'the bottom face button'], ['x', 'X', 'the top face button'], ['y', 'Y', 'the left face button'],
+    ['l1', 'L1'], ['r1', 'R1'], ['l2', 'L2'], ['r2', 'R2'], ['select', 'SELECT'], ['start', 'START'],
+    ['lx', 'Push the LEFT stick RIGHT', '', 1], ['ly', 'Push the LEFT stick UP', '', 1], ['rx', 'Push the RIGHT stick RIGHT', '', 1], ['ry', 'Push the RIGHT stick UP', '', 1],
+  ];
+  // inside the Synth Shelf app, the app reads the controls from Android and hands them over here
+  const APP = !!window.NativeApp;
+  const npad = { id: 'Handheld (from the app)', index: 0, connected: true, mapping: 'standard', timestamp: 0, axes: [0, 0, 0, 0],
+    buttons: Array.from({ length: 17 }, () => ({ pressed: false, touched: false, value: 0 })), vibrationActuator: null };
+  window.__np = (bits, ax) => {
+    for (let i = 0; i < 17; i++) { const v = bits.charCodeAt(i) === 49; npad.buttons[i] = { pressed: v, touched: v, value: v ? 1 : 0 }; }
+    if (ax && ax.length === 4) npad.axes = ax;
+    npad.timestamp = performance.now();
+  };
+  const realGet = navigator.getGamepads ? navigator.getGamepads.bind(navigator) : null;
+  let blocked = false;
+  function raw() {
+    if (!realGet || blocked) return [];
+    try { return Array.from(realGet() || []).filter(Boolean); } catch (_) { blocked = true; return []; }
+  }
+  let map = null;
+  try { map = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (_) {}
+  const keysDown = new Set();
+  let learning = null;   // the setup, while it's open
+
+  // the standard controller the instruments see
+  const mk = () => ({ pressed: false, touched: false, value: 0 });
+  const vpad = { id: 'Handheld (learned layout)', index: 0, connected: true, mapping: 'standard', timestamp: 0, axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, mk), vibrationActuator: null };
+  const on = (p, src) => {
+    if (!src) return false;
+    if (src.t === 'k') return keysDown.has(src.c);
+    if (!p) return false;
+    if (src.t === 'b') { const b = p.buttons[src.i]; return !!b && (b.pressed || b.value > 0.25); }
+    if (src.t === 'a') return ((p.axes[src.i] || 0) - (src.r || 0)) * src.s > 0.35;
+    return false;
+  };
+  const ax = (p, src) => (p && src ? (p.axes[src.i] || 0) * src.s : 0);
+  function virtual() {
+    if (APP) return [npad];
+    const pads = raw();
+    if (learning) return [];                            // the instruments ignore the controller during setup
+    const p = pads[0] || null;
+    if (!map) {
+      if (!p) return [];
+      if (p.mapping === 'standard') return pads;
+      // unknown layout: pass it through as if it were standard
+      vpad.buttons = Array.from({ length: 17 }, (_, i) => { const b = p.buttons[i]; return b ? { pressed: b.pressed, touched: b.pressed, value: b.value } : mk(); });
+      vpad.axes = [0, 1, 2, 3].map(i => p.axes[i] || 0); vpad.timestamp = performance.now();
+      return [vpad];
+    }
+    if (!p && !keysDown.size) { vpad.buttons.forEach(b => { b.pressed = false; b.value = 0; }); }
+    Object.entries(STD).forEach(([name, i]) => { const v = on(p, map.btn[name]); vpad.buttons[i] = { pressed: v, touched: v, value: v ? 1 : 0 }; });
+    vpad.axes = [ax(p, map.stk.lx), -ax(p, map.stk.ly), ax(p, map.stk.rx), -ax(p, map.stk.ry)];
+    vpad.timestamp = performance.now();
+    return [vpad];
+  }
+  try { Object.defineProperty(navigator, 'getGamepads', { value: virtual, configurable: true, writable: true }); } catch (_) { navigator.getGamepads = virtual; }
+
+  const keyName = e => e.code || e.key || ('key' + e.keyCode);
+  const mappedKey = c => map && Object.values(map.btn).some(s => s && s.t === 'k' && s.c === c);
+  window.addEventListener('keydown', e => {
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+    const c = keyName(e);
+    if (learning) { e.preventDefault(); e.stopImmediatePropagation(); learning.key(c, e); return; }
+    if (mappedKey(c)) { keysDown.add(c); e.preventDefault(); }
+  }, true);
+  window.addEventListener('keyup', e => {
+    const c = keyName(e); keysDown.delete(c);
+    if (learning) { e.preventDefault(); e.stopImmediatePropagation(); }
+  }, true);
+  window.addEventListener('blur', () => keysDown.clear());
+
+  // ---------------------------------------------------------------- the setup screen
+  function build() {
+    const el = document.createElement('div'); el.id = 'pb'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Button setup');
+    el.innerHTML = '<h2>BUTTON SETUP</h2><div class="bar"><i></i></div><div class="ask" aria-live="polite"></div><div class="sub"></div><div class="raw"></div>' +
+      '<div class="row"><button type="button" data-act="skip">Skip</button><button type="button" data-act="cancel">Cancel</button></div>';
+    document.body.appendChild(el);
+    return el;
+  }
+  let el = null;
+  function open() {
+    if (!el) el = build();
+    const ask = el.querySelector('.ask'), sub = el.querySelector('.sub'), rawEl = el.querySelector('.raw'), bar = el.querySelector('.bar i');
+    const res = { btn: {}, stk: {} };
+    let step = 0, base = null, waitRelease = false, raf = 0, lastSeen = '';
+    const snap = () => { const p = raw()[0]; return p ? { b: p.buttons.map(b => b.pressed || b.value > 0.25), a: p.axes.slice() } : { b: [], a: [] }; };
+    function show() {
+      const s = STEPS[step];
+      bar.style.width = (step / STEPS.length * 100) + '%';
+      ask.textContent = s[3] ? s[1] : 'Press ' + s[1];
+      sub.textContent = s[3] ? 'Push it all the way and let go.' : (s[0] === 'l2' || s[0] === 'r2') ? 'Squeeze it all the way. If nothing happens, click the ' + (s[0] === 'l2' ? 'LEFT' : 'RIGHT') + ' stick down instead to use it as ' + s[1] + ', or tap Skip.' : (s[2] ? '(' + s[2] + ')' : '');
+      base = snap(); waitRelease = false;
+    }
+    function record(src, label) {
+      const s = STEPS[step];
+      if (s[3]) { if (src.t !== 'a') return; res.stk[s[0]] = { i: src.i, s: src.s }; }
+      else res.btn[s[0]] = src;
+      lastSeen = label + '  →  ' + s[1];
+      waitRelease = true;
+    }
+    function next() {
+      step++;
+      if (step >= STEPS.length) { finish(); return; }
+      show();
+    }
+    function finish() {
+      map = { btn: res.btn, stk: { lx: res.stk.lx || { i: 0, s: 1 }, ly: res.stk.ly || { i: 1, s: -1 }, rx: res.stk.rx || { i: 2, s: 1 }, ry: res.stk.ry || { i: 3, s: -1 } } };
+      try { localStorage.setItem(KEY, JSON.stringify(map)); } catch (_) {}
+      close('Saved. All the instruments will use this layout.');
+    }
+    function close(msg) {
+      cancelAnimationFrame(raf); learning = null; el.classList.remove('open');
+      if (msg) { const h = document.getElementById('dm-hint'); if (h) { h.textContent = msg; h.classList.add('show'); setTimeout(() => h.classList.remove('show'), 3500); } }
+    }
+    function tick() {
+      const pads = raw(), p = pads[0];
+      const info = p ? `controller: ${p.id.slice(0, 60)} · layout: ${p.mapping || 'nonstandard'} · ${p.buttons.length} buttons, ${p.axes.length} axes` : (blocked ? 'this page is not allowed to read controllers here' : 'no controller seen yet: press a button');
+      const live = p ? '\nbuttons down: ' + (p.buttons.map((b, i) => (b.pressed || b.value > 0.05) ? i + (b.value > 0 && b.value < 1 ? '(' + b.value.toFixed(2) + ')' : '') : null).filter(x => x !== null).join(' ') || 'none') + '\naxes: ' + p.axes.map((v, i) => i + ':' + v.toFixed(2)).join('  ') : '';
+      rawEl.textContent = info + live + (lastSeen ? '\nlast: ' + lastSeen : '');
+      const now = snap();
+      if (waitRelease) {
+        const still = now.b.some(Boolean) || now.a.some((v, i) => Math.abs(v - (base.a[i] || 0)) > 0.25) || keysDown.size;
+        if (!still) next();
+      } else if (p) {
+        const bi = now.b.findIndex((v, i) => v && !base.b[i]);
+        if (bi >= 0) record({ t: 'b', i: bi }, 'button ' + bi);
+        else {
+          let best = -1, d = 0.4;
+          now.a.forEach((v, i) => { const dd = Math.abs(v - (base.a[i] || 0)); if (dd > d) { d = dd; best = i; } });
+          if (best >= 0) record({ t: 'a', i: best, s: Math.sign(now.a[best] - (base.a[best] || 0)), r: Math.round((base.a[best] || 0) * 100) / 100 }, 'axis ' + best + (now.a[best] > (base.a[best] || 0) ? ' +' : ' −'));
+        }
+      }
+      raf = requestAnimationFrame(tick);
+    }
+    learning = {
+      key(c, e) {
+        if (waitRelease) return;
+        lastSeen = `key ${c} (key "${e.key}", code ${e.keyCode})`;
+        if (STEPS[step][3]) return;
+        record({ t: 'k', c }, 'key ' + c);
+        keysDown.add(c);
+      },
+    };
+    el.onclick = e => {
+      const a = e.target.dataset && e.target.dataset.act;
+      if (a === 'skip') { waitRelease = false; next(); }
+      if (a === 'cancel') close();
+    };
+    el.classList.add('open'); step = 0; show(); tick();
+    el.querySelector('[data-act=skip]').focus();
+  }
+  window.handheldSetup = open;
+  window.handheldForget = () => { map = null; try { localStorage.removeItem(KEY); } catch (_) {} };
+
+  function addButton() {
+    if (APP) return;
+    const dev = document.getElementById('device'); if (!dev) return;
+    const b = document.createElement('button'); b.id = 'pb-setup-btn'; b.type = 'button';
+    b.textContent = 'Set up buttons (if the handheld’s buttons don’t work)';
+    b.addEventListener('click', open);
+    dev.parentNode.insertBefore(b, dev);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addButton); else addButton();
+  // a controller with a layout the browser doesn't know: offer the setup once
+  let offered = false;
+  (function watch() {
+    if (!map && !offered && !learning && !APP) {
+      const p = raw()[0];
+      if (p && p.mapping !== 'standard' && p.buttons.some(b => b.pressed)) { offered = true; open(); }
+    }
+    if (!offered) requestAnimationFrame(watch);
+  })();
+})();
+</script>
+
+<header>
+  <h1>Double Neck</h1>
+  <p>A guitar and a bass on one body. Pick a chord with the buttons, strum each neck with its own stick, or start a rhythm where the guitar and bass each play their own part. Drop tunings, odd meters, six looks. Tap the screen to start.</p>
+</header>
+
+<div class="device" id="device">
+  <div class="shoulders">
+    <div class="side"><button class="sh t2" data-btn="l2" aria-label="L2: hold: palm mute · with a chord button: major ⇄ minor">L2</button><button class="sh t1" data-btn="l1" aria-label="L1: guitar part on / off">L1</button></div>
+    <div class="side"><button class="sh t1" data-btn="r1" aria-label="R1: bass part on / off">R1</button><button class="sh t2" data-btn="r2" aria-label="R2: hold: bend · with a chord button: add the 7th (L2+R2: sus4)">R2</button></div>
+  </div>
+  <div class="body">
+    <div class="bezel"><canvas id="screen" aria-label="Double Neck screen. Drag up or down across the strings to strum, tap the chord tiles to change chord."></canvas></div>
+    <div class="controls">
+      <div class="dpad">
+        <button class="up" data-btn="up" aria-label="Up">▲</button>
+        <button class="left" data-btn="left" aria-label="Left">◀</button>
+        <div class="hub"></div>
+        <button class="right" data-btn="right" aria-label="Right">▶</button>
+        <button class="down" data-btn="down" aria-label="Down">▼</button>
+      </div>
+      <div class="face">
+        <button class="x" data-btn="x">X</button>
+        <button class="y" data-btn="y">Y</button>
+        <button class="a" data-btn="a">A</button>
+        <button class="b" data-btn="b">B</button>
+      </div>
+      <div class="stick-wrap"><div class="stick" id="stickL"><div class="knob"></div></div><div class="stick-label">STRUM GUITAR (up / down)</div></div>
+      <div class="stick-wrap"><div class="stick" id="stickR"><div class="knob"></div></div><div class="stick-label">STRUM BASS (up / down)</div></div>
+      <div class="menu">
+        <div class="pill-wrap"><button class="pill" data-btn="select" aria-label="Select: next look (Ivory, Sunburst, Midnight, Seafoam, Neon, Blueprint)"></button><span class="pill-label">LOOK</span></div>
+        <div class="pill-wrap"><button class="pill" data-btn="start" aria-label="Start: tap to start or stop the rhythm, hold for settings (tunings, parts, rhythm)"></button><span class="pill-label">PLAY · SET</span></div>
+      </div>
+      <svg class="motif" viewBox="0 0 160 10" aria-hidden="true"><g stroke="#d9b46a" stroke-width="0.8"><line x1="0" y1="2" x2="160" y2="2"/><line x1="0" y1="5" x2="160" y2="5"/><line x1="0" y1="8" x2="160" y2="8"/></g><circle cx="80" cy="5" r="4" fill="none" stroke="#d9b46a" stroke-width="1"/></svg>
+    </div>
+  </div>
+</div>
+
+
+
+<section class="guide">
+  <h2>How it works</h2>
+  <p class="note">A guitar and a bass on one body, lying sideways as you'd see them from the front. Every string is simulated. The chord buttons finger real chord shapes on both necks for the current tunings; the dots show where the fingers go.</p>
+  <h2>Controls</h2>
+  <dl class="map">
+    <dt>◀ ▼ ▶ ▲ Y B A X</dt><dd>The 8 chords of the key (I to VII and I an octave up).</dd>
+    <dt>Left stick</dt><dd>Push it up and down across the guitar strings to strum. Faster is louder.</dd>
+    <dt>Right stick</dt><dd>The same for the bass.</dd>
+    <dt>L1</dt><dd>Guitar part on / off (the rhythm keeps going; turn parts on and off as you play).</dd>
+    <dt>R1</dt><dd>Bass part on / off.</dd>
+    <dt>L2 (hold)</dt><dd>Palm mute. Hold it while pressing a chord button to flip that chord major ⇄ minor.</dd>
+    <dt>R2 (hold)</dt><dd>Bend. Hold it while pressing a chord button to add the 7th; L2 + R2 + a chord button makes it sus4.</dd>
+    <dt>START (tap)</dt><dd>Start or stop the rhythm. Chord changes land on the next beat (or group in odd meters).</dd>
+    <dt>START (hold)</dt><dd>Settings: rhythm, guitar part, bass part, tempo, chord changes, guitar tuning, bass tuning, chord type, scale, key, ring time, brightness, reverb and look.</dd>
+    <dt>SELECT</dt><dd>Next look: Ivory, Sunburst, Midnight, Seafoam, Neon, Blueprint.</dd>
+  </dl>
+  <h2>Parts</h2>
+  <p class="note">Both necks follow one rhythm (4/4, 3/4, 6/8, 12/8, 5/8, 7/8 as 2+2+3 or 3+2+2, 8/8, 9/8, 11/8), each in its own style. Guitar: strum, strum 16ths, single strum, pick, Travis, chop. Bass: roots, root + fifth, line, strum, pick. So you can strum the guitar over a picked bass, pick both, or strum the bass under a picked guitar.</p>
+  <h2>Tunings</h2>
+  <p class="note">Guitar: standard, drop D, half-step down, drop C♯, drop C, drop B, DADGAD, open G, open D, open E. Bass: follow guitar (it drops with it), or pick its own. At the nut, × means a string isn't played and ○ means it rings open.</p>
+  <h2>Keyboard</h2>
+  <dl class="map">
+    <dt>Arrows, J K L I</dt><dd>D-pad and Y B A X.</dd>
+    <dt>Q / E, Z / C</dt><dd>L1 / R1, L2 / R2.</dd>
+    <dt>W / S, T / G</dt><dd>Left and right sticks up / down to strum.</dd>
+    <dt>N / M</dt><dd>Look / play (hold M for settings).</dd>
+  </dl>
+
+</section>
+
+<script>
+(() => {
+  // ---------------------------------------------------------------- handheld input
+  // On-screen buttons and sticks, a computer keyboard and game controllers all end up as
+  // onDown(name) / onUp(name) calls and stick values (x right, y up, -1..1).
+  function createHandheld(opts) {
+    const held = {};
+    const btnEls = {};
+    document.querySelectorAll('[data-btn]').forEach(el => { (btnEls[el.dataset.btn] = btnEls[el.dataset.btn] || []).push(el); });
+    const setVisual = (b, on) => (btnEls[b] || []).forEach(el => el.classList.toggle('pressed', on));
+    function press(b, src) {
+      const s = held[b] || (held[b] = new Set());
+      const was = s.size > 0; s.add(src);
+      if (!was) { setVisual(b, true); opts.onDown(b); }
+    }
+    function release(b, src) {
+      const s = held[b];
+      if (!s || !s.has(src)) return;
+      s.delete(src);
+      if (!s.size) { setVisual(b, false); opts.onUp(b); }
+    }
+    const isDown = b => !!(held[b] && held[b].size);
+
+    document.querySelectorAll('[data-btn]').forEach(el => {
+      const b = el.dataset.btn;
+      el.addEventListener('pointerdown', e => { e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch (_) {} press(b, 'p' + e.pointerId); });
+      const up = e => release(b, 'p' + e.pointerId);
+      el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('lostpointercapture', up);
+    });
+    const dev = document.getElementById('device');
+    if (dev) dev.addEventListener('contextmenu', e => e.preventDefault());
+
+    // sticks: touch wins, then a game controller, then the keyboard
+    const mk = id => ({ el: document.getElementById(id), touch: null, key: { x: 0, y: 0 }, pad: { x: 0, y: 0 }, v: { x: 0, y: 0 } });
+    const sticks = { L: mk('stickL'), R: mk('stickR') };
+    function resolve(s) {
+      let v = s.touch || (Math.abs(s.pad.x) + Math.abs(s.pad.y) > 0 ? s.pad : s.key);
+      const m = Math.hypot(v.x, v.y);
+      if (m > 1) v = { x: v.x / m, y: v.y / m };
+      if (v.x === s.v.x && v.y === s.v.y) return;
+      s.v = { x: v.x, y: v.y };
+      const r = s.el.clientWidth * 0.3;
+      s.el.querySelector('.knob').style.transform = `translate(${v.x * r}px, ${-v.y * r}px)`;
+      if (opts.onStick) opts.onStick();
+    }
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    Object.values(sticks).forEach(s => {
+      const el = s.el; let pid = null;
+      const move = e => {
+        const r = el.getBoundingClientRect(), reach = r.width * 0.3;
+        s.touch = { x: clamp((e.clientX - r.left - r.width / 2) / reach, -1, 1), y: clamp(-(e.clientY - r.top - r.height / 2) / reach, -1, 1) };
+        resolve(s);
+      };
+      el.addEventListener('pointerdown', e => { e.preventDefault(); if (opts.onFirst) opts.onFirst(); pid = e.pointerId; try { el.setPointerCapture(pid); } catch (_) {} el.classList.add('active'); move(e); });
+      el.addEventListener('pointermove', e => { if (e.pointerId === pid) move(e); });
+      const end = e => { if (e.pointerId !== pid) return; pid = null; s.touch = null; el.classList.remove('active'); resolve(s); };
+      el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end); el.addEventListener('lostpointercapture', end);
+    });
+
+    // keyboard
+    const KEYMAP = { ArrowLeft: 'left', ArrowDown: 'down', ArrowRight: 'right', ArrowUp: 'up', j: 'y', k: 'b', l: 'a', i: 'x',
+      q: 'l1', e: 'r1', z: 'l2', c: 'r2', n: 'select', m: 'start' };
+    const STICKKEYS = { w: ['L', 0, 1], s: ['L', 0, -1], a: ['L', -1, 0], d: ['L', 1, 0], t: ['R', 0, 1], g: ['R', 0, -1], f: ['R', -1, 0], h: ['R', 1, 0] };
+    const keysDown = new Set();
+    function keyStick() {
+      ['L', 'R'].forEach(id => {
+        let x = 0, y = 0;
+        keysDown.forEach(k => { const d = STICKKEYS[k]; if (d && d[0] === id) { x += d[1]; y += d[2]; } });
+        sticks[id].key = { x, y }; resolve(sticks[id]);
+      });
+    }
+    const typing = e => e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable);
+    window.addEventListener('keydown', e => {
+      if (e.metaKey || e.ctrlKey || e.altKey || typing(e)) return;
+      const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+      if (KEYMAP[k] || STICKKEYS[k]) e.preventDefault();
+      if (e.repeat) return;
+      if (KEYMAP[k] || STICKKEYS[k]) { if (opts.onFirst) opts.onFirst(); }
+      if (KEYMAP[k]) press(KEYMAP[k], 'k' + k);
+      if (STICKKEYS[k]) { keysDown.add(k); keyStick(); }
+    });
+    window.addEventListener('keyup', e => {
+      if (typing(e)) return;
+      const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+      if (KEYMAP[k]) release(KEYMAP[k], 'k' + k);
+      if (STICKKEYS[k]) { keysDown.delete(k); keyStick(); }
+    });
+    window.addEventListener('blur', () => {
+      Object.keys(held).forEach(b => [...held[b]].forEach(src => { if (src[0] === 'k') release(b, src); }));
+      keysDown.clear(); keyStick();
+    });
+
+    // game controllers (standard mapping, Nintendo-style labels)
+    const PADMAP = { 0: 'b', 1: 'a', 2: 'y', 3: 'x', 4: 'l1', 5: 'r1', 6: 'l2', 7: 'r2', 8: 'select', 9: 'start', 12: 'up', 13: 'down', 14: 'left', 15: 'right' };
+    const padPrev = {};
+    function poll() {
+      let pads = []; try { if (navigator.getGamepads) pads = navigator.getGamepads() || []; } catch (_) { /* this page isn't allowed to read controllers (for example inside an embedded viewer) */ }
+      for (const gp of pads) {
+        if (!gp || gp.mapping !== 'standard') continue;
+        const prev = padPrev[gp.index] || (padPrev[gp.index] = {});
+        for (const i in PADMAP) {
+          const b = gp.buttons[i]; if (!b) continue;
+          if (b.pressed && !prev[i]) { if (opts.onFirst) opts.onFirst(); press(PADMAP[i], 'g' + gp.index + '_' + i); }
+          if (!b.pressed && prev[i]) release(PADMAP[i], 'g' + gp.index + '_' + i);
+          prev[i] = b.pressed;
+        }
+        const dz = v => (Math.abs(v) < 0.15 ? 0 : v);
+        sticks.L.pad = { x: dz(gp.axes[0] || 0), y: -dz(gp.axes[1] || 0) };
+        sticks.R.pad = { x: dz(gp.axes[2] || 0), y: -dz(gp.axes[3] || 0) };
+        resolve(sticks.L); resolve(sticks.R);
+      }
+    }
+    return { isDown, sticks, poll, press, release };
+  }
+
+  // ======================================================== Double Neck: plucked strings (Karplus-Strong)
+  const ENGINE_SRC = String.raw`
+class StringBank {
+  constructor(sr) {
+    this.sr = sr; this.n = 14; this.S = [];
+    for (let i = 0; i < this.n; i++) this.S.push({ buf: new Float32Array(4096), w: 0, D: 100, lp: 0, g: 0.996, energy: 0, f: 110 });
+    this.p = { t60: 4, damp: 0.5, mute: 0, bend: 0, buzz: 0, pos: 0.15 };
+    this.bendNow = 1; this.queue = []; this.t = 0;
+  }
+  set(q) {
+    if (q.params) Object.assign(this.p, q.params);
+    if (q.plucks) for (const k of q.plucks) this.queue.push({ at: k.w !== undefined && this.f0 !== undefined ? Math.round(k.w * this.sr) - this.f0 : this.t + Math.round((k.d || 0) * this.sr), s: k.s, f: k.f, v: k.v });
+  }
+  pluck(s, f, v) {
+    const st = this.S[s]; if (!st) return;
+    st.f = f;
+    const N = Math.max(4, Math.min(4000, this.sr / f));
+    // the pluck: a burst of noise, softened for a darker tone, with a notch for where the string is plucked
+    const tmp = new Float32Array(Math.ceil(N) + 2);
+    let lp = 0; const soft = 0.15 + 0.8 * (1 - this.p.damp);
+    for (let i = 0; i < tmp.length; i++) { const x = Math.random() * 2 - 1; lp += (x - lp) * soft; tmp[i] = lp; }
+    const off = Math.max(1, Math.round(N * this.p.pos));
+    for (let i = 0; i < tmp.length; i++) {
+      const val = (tmp[i] - (i >= off ? tmp[i - off] : 0)) * v * 0.9;
+      st.buf[(st.w - Math.ceil(N) - 2 + i + 8192) & 4095] += val;
+    }
+    st.energy = Math.max(st.energy, v);
+  }
+  process(L, R, n) {
+    const p = this.p;
+    const target = Math.pow(2, p.bend / 12);
+    for (let i = 0; i < n; i++) { L[i] = 0; R[i] = 0; }
+    this.queue.sort((a, b) => a.at - b.at);
+    while (this.queue.length && this.queue[0].at <= this.t + n) { const k = this.queue.shift(); this.pluck(k.s, k.f, k.v); }
+    this.bendNow += (target - this.bendNow) * 0.04;
+    for (let s = 0; s < this.n; s++) {
+      const st = this.S[s];
+      if (st.energy < 0.0005) continue;
+      const pan = s >= 12 ? 0 : ((s % 6) / 5 - 0.5) * 0.8, gl = Math.cos((pan + 1) * Math.PI / 4), gr = Math.sin((pan + 1) * Math.PI / 4);
+      const t60 = p.mute ? 0.3 : p.t60 * (s >= 12 ? 1.5 : 1) * (1 - 0.4 * (st.f / 2000));
+      const g = Math.pow(0.001, 1 / (Math.max(0.05, t60) * st.f));
+      const damp = p.mute ? 0.15 : 0.25 + 0.7 * p.damp;
+      let e = 0;
+      for (let i = 0; i < n; i++) {
+        const D = Math.max(2, this.sr / (st.f * this.bendNow) - 0.5);
+        let rp = st.w - D; while (rp < 0) rp += 4096;
+        const i0 = Math.floor(rp), fr = rp - i0;
+        const x = st.buf[i0 & 4095] * (1 - fr) + st.buf[(i0 + 1) & 4095] * fr;
+        st.lp += (x - st.lp) * damp;
+        let y = st.lp * g;
+        if (p.buzz > 0 && s < 12) { const th = 0.12; if (y > th) y = th + (y - th) * 0.35; else if (y < -th) y = -th + (y + th) * 0.35; }
+        st.buf[st.w] = y; st.w = (st.w + 1) & 4095;
+        const o = y * (p.buzz > 0 ? 1.3 : 1);
+        L[i] += o * gl; R[i] += o * gr;
+        const a = Math.abs(y); if (a > e) e = a;
+      }
+      st.energy = Math.max(e, st.energy * 0.5) * 0.999;
+      if (e < 0.0003) st.energy = 0;
+    }
+    this.t += n;
+  }
+  vis() { return this.S.map(s => s.energy); }
+}`;
+
+  // ======================================================== music: names, scales (with microtones), chords
+  const NAMES = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const mod = (a, n) => ((a % n) + n) % n;
+  const near = (a, b, t = 0.2) => Math.abs(a - b) < t;
+  const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+  const pct = v => Math.round(v * 100) + '%';
+  // a pitch (MIDI, may be fractional) as a name; ↓ / ↑ mark microtones below / above the nearest semitone
+  function noteName(m) { const n = Math.round(m), d = m - n; return NAMES[mod(n, 12)] + (d < -0.12 ? '↓' : d > 0.12 ? '↑' : ''); }
+  const c2s = a => a.map(c => c / 100);       // cents -> semitones
+  const SCALES = [
+    { name: 'Major', steps: [0, 2, 4, 5, 7, 9, 11] }, { name: 'Minor', steps: [0, 2, 3, 5, 7, 8, 10] }, { name: 'Dorian', steps: [0, 2, 3, 5, 7, 9, 10] },
+    { name: 'Mixolydian', steps: [0, 2, 4, 5, 7, 9, 10] }, { name: 'Harmonic minor', steps: [0, 2, 3, 5, 7, 8, 11] }, { name: 'Japanese (in)', steps: [0, 1, 5, 7, 8] },
+    // Arabic maqamat, quarter tones (24 to the octave)
+    { name: 'Maqam Rast', steps: [0, 2, 3.5, 5, 7, 9, 10.5] }, { name: 'Maqam Bayati', steps: [0, 1.5, 3, 5, 7, 8, 10] }, { name: 'Maqam Saba', steps: [0, 1.5, 3, 4, 7, 8, 10] },
+    { name: 'Maqam Hijaz', steps: [0, 1, 4, 5, 7, 8, 10] }, { name: 'Maqam Sikah', steps: [0, 1.5, 3.5, 5.5, 7, 8.5, 10.5] }, { name: 'Maqam Nahawand', steps: [0, 2, 3, 5, 7, 8, 11] },
+    { name: 'Maqam Kurd', steps: [0, 1, 3, 5, 7, 8, 10] },
+    // Turkish makamlar, in commas (53 to the octave), written as cents
+    { name: 'Makam Rast (TR)', steps: c2s([0, 204, 384, 498, 702, 906, 1086]) }, { name: 'Makam Uşşak', steps: c2s([0, 181, 294, 498, 702, 792, 996]) },
+    { name: 'Makam Hüseyni', steps: c2s([0, 181, 294, 498, 702, 883, 996]) }, { name: 'Makam Hicaz (TR)', steps: c2s([0, 113, 384, 498, 702, 883, 996]) },
+    { name: 'Makam Kürdi', steps: c2s([0, 90, 294, 498, 702, 792, 996]) },
+  ];
+  const steps = () => SCALES[S.scale].steps;
+  const semAt = d => { const st = steps(), n = st.length; return st[mod(d, n)] + 12 * Math.floor(d / n); };
+  const microScale = () => steps().some(x => !near(x, Math.round(x), 0.06));
+
+
+  // ======================================================== Double Neck: guitar + bass
+  const GUITAR = { t60: 3.5, damp: 0.6, pos: 0.13, buzz: 0, body: [[110, 3, 6], [220, 2, 4], [2800, 1.5, 3]] };
+  const INST = () => GUITAR;
+  const G_TUNINGS = [
+    { name: 'Standard', open: [40, 45, 50, 55, 59, 64], bass: 0 }, { name: 'Drop D', open: [38, 45, 50, 55, 59, 64], bass: 1 },
+    { name: 'Half-step down', open: [39, 44, 49, 54, 58, 63], bass: 2 }, { name: 'Drop C♯', open: [37, 44, 49, 54, 58, 63], bass: 3 },
+    { name: 'Drop C', open: [36, 43, 48, 53, 57, 62], bass: 4 }, { name: 'Drop B', open: [35, 42, 47, 52, 56, 61], bass: 5 },
+    { name: 'DADGAD', open: [38, 45, 50, 55, 57, 62], bass: 1 }, { name: 'Open G', open: [38, 43, 50, 55, 59, 62], bass: 1 },
+    { name: 'Open D', open: [38, 45, 50, 54, 57, 62], bass: 1 }, { name: 'Open E', open: [40, 47, 52, 56, 59, 64], bass: 0 },
+  ];
+  const B_TUNINGS = [
+    { name: 'Standard', open: [28, 33, 38, 43] }, { name: 'Drop D', open: [26, 33, 38, 43] }, { name: 'Half-step down', open: [27, 32, 37, 42] },
+    { name: 'Drop C♯', open: [25, 32, 37, 42] }, { name: 'Drop C', open: [24, 31, 36, 41] }, { name: 'Drop B', open: [23, 30, 35, 40] },
+  ];
+  const G_STRINGS = [0, 1, 2, 3, 4, 5], B_STRINGS = [6, 7, 8, 9];
+  const gOpen = () => G_TUNINGS[S.gtune].open;
+  const bOpen = () => B_TUNINGS[S.btune === 0 ? G_TUNINGS[S.gtune].bass : S.btune - 1].open;
+  const bTuneName = () => S.btune === 0 ? 'follow guitar (' + B_TUNINGS[G_TUNINGS[S.gtune].bass].name + ')' : B_TUNINGS[S.btune - 1].name;
+
+  // rhythms: groups of eighth notes. Both necks follow the same rhythm, each in its own style.
+  const RHYTHMS = [
+    { name: '4/4', groups: [2, 2, 2, 2] }, { name: '3/4', groups: [2, 2, 2] }, { name: '6/8', groups: [3, 3] }, { name: '12/8 shuffle', groups: [3, 3, 3, 3] },
+    { name: '5/8 · 2+3', groups: [2, 3] }, { name: '7/8 · 2+2+3', groups: [2, 2, 3] }, { name: '7/8 · 3+2+2', groups: [3, 2, 2] },
+    { name: '8/8 · 3+3+2', groups: [3, 3, 2] }, { name: '9/8 · 2+2+2+3', groups: [2, 2, 2, 3] }, { name: '11/8 · 2+2+3+2+2', groups: [2, 2, 3, 2, 2] },
+  ];
+  const G_STYLES = ['strum', 'strum 16ths', 'single strum', 'pick', 'Travis', 'chop'];
+  const B_STYLES = ['roots', 'root + fifth', 'line', 'strum', 'pick'];
+  // one bar of a part, as 16th steps of tokens. D down strum, U up, d light down, u light up, m chop, pN pick string N (low = 0),
+  // r root, f fifth, o octave (bass). A leading > accents.
+  function buildPart(neck, style, groups) {
+    const ev = [], count = [];
+    let e = 0;
+    groups.forEach((n, gi) => {
+      for (let k = 0; k < n; k++, e++) {
+        const acc = k === 0 ? '>' : '';
+        let a = '', b = '';                         // a: on the eighth, b: on the 16th after it
+        if (neck === 'g') {
+          if (style === 'strum') a = k === 0 ? 'D' : n === 3 && k === 1 ? 'd' : 'U';
+          if (style === 'strum 16ths') { a = k === 0 ? 'D' : 'd'; b = 'u'; }
+          if (style === 'single strum') a = k === 0 ? 'D' : '';
+          if (style === 'pick') a = k === 0 ? (gi % 2 ? 'p1' : 'p0') : ['p3', 'p4', 'p5', 'p4', 'p2'][e % 5];
+          if (style === 'Travis') a = k === 0 ? (gi % 2 ? 'p1 p4' : 'p0 p5') : k === 1 ? 'p3' : 'p4';
+          if (style === 'chop') a = k === n - 1 ? 'm' : '';
+        } else {
+          if (style === 'roots') a = k === 0 ? 'r' : '';
+          if (style === 'root + fifth') a = k === 0 ? (gi % 2 ? 'f' : 'r') : '';
+          if (style === 'line') a = k === 0 ? 'r' : k === 1 ? 'o' : 'f';
+          if (style === 'strum') a = k === 0 ? 'D' : '';
+          if (style === 'pick') a = k === 0 ? 'r' : ['p1', 'p2', 'p3', 'p2'][e % 4];
+        }
+        ev.push(a ? acc + a : ''); ev.push(b);
+        count.push(String(k + 1), '');
+      }
+    });
+    return { ev, count };
+  }
+  const THEMES = ['Ivory', 'Sunburst', 'Midnight', 'Seafoam', 'Neon', 'Blueprint'];
+  const SET = [
+    { k: 'rhythm', name: 'Rhythm', opts: RHYTHMS.map(r => r.name) },
+    { k: 'gstyle', name: 'Guitar part', opts: G_STYLES },
+    { k: 'bstyle', name: 'Bass part', opts: B_STYLES },
+    { k: 'bpm', name: 'Tempo', min: 50, max: 240, step: 5, fmt: v => v + ' bpm' },
+    { k: 'quant', name: 'Chord changes', opts: ['instantly', 'on the beat'] },
+    { k: 'gtune', name: 'Guitar tuning', opts: G_TUNINGS.map(t => t.name) },
+    { k: 'btune', name: 'Bass tuning', opts: ['follow guitar', ...B_TUNINGS.map(t => t.name)] },
+    { k: 'chord', name: 'Chords', opts: null },
+    { k: 'scale', name: 'Scale', opts: null },
+    { k: 'root', name: 'Key', min: 0, max: 11, step: 1, fmt: v => NAMES[v], wrap: true },
+    { k: 'ring', name: 'Ring time', min: 0.3, max: 2, step: 0.1, fmt: v => '×' + v.toFixed(1) },
+    { k: 'bright', name: 'Brightness', min: 0, max: 1, step: 0.1, fmt: pct },
+    { k: 'verb', name: 'Reverb', min: 0, max: 1, step: 0.1, fmt: pct },
+    { k: 'theme', name: 'Look', opts: THEMES },
+  ];
+  const S = { rhythm: 0, gstyle: 0, bstyle: 1, bpm: 100, quant: 1, gtune: 0, btune: 0, chord: 0, scale: 0, root: 0, ring: 1, bright: 0.5, verb: 0.3, theme: 0, octave: 0, speed: 1 };
+  try { Object.assign(S, JSON.parse(localStorage.getItem('doubleneck-settings') || '{}')); } catch (_) {}
+  const saveS = () => { try { localStorage.setItem('doubleneck-settings', JSON.stringify(S)); } catch (_) {} };
+  const state = { started: false, toast: '', toastUntil: 0, page: false, cursor: 0, startHeld: false, startAt: 0, used: false, chord: 0, playing: false,
+    flavor: { flip: false, sev: false }, pending: null, l2mod: false, r2mod: false, stepNow: -1, gOn: true, bOn: true };
+  function flash(m) { state.toast = m; state.toastUntil = performance.now() + 1200; }
+  const CHORDS = ['triads', 'sevenths', 'sus4', 'power', 'add9', 'sus2', 'sixths'];
+  SET.find(s => s.k === 'chord').opts = CHORDS; SET.find(s => s.k === 'scale').opts = SCALES.map(s => s.name);
+  SET.forEach(s => { if (s.opts && !(S[s.k] >= 0 && S[s.k] < s.opts.length)) S[s.k] = 0; });
+  // ---------------------------------------------------------------- chords
+  const NO_FLAVOR = { flip: false, sev: false };
+  function chordOf(deg, fl = NO_FLAVOR) {
+    const pick = CHORDS[S.chord], r = semAt(deg), iv = k => mod(semAt(deg + k) - r, 12);
+    let third = iv(2), fifth = iv(4);
+    const extra = [];
+    if (pick === 'power') return { r, iv: [0, 7] };
+    if (pick === 'sevenths') extra.push(iv(6));
+    if (pick === 'add9') extra.push(2);
+    if (pick === 'sixths') extra.push(9);
+    const sus = pick === 'sus4' ? 5 : pick === 'sus2' ? 2 : 0;
+    const maj = near(third, 4), min = near(third, 3);
+    if (fl.flip && fl.sev) { third = 5; fifth = 7; }                                   // both shoulders: sus4
+    else if (fl.flip && sus) { /* L2 resolves a sus chord to the scale's own triad */ }
+    else if (fl.flip && (maj || min)) { third = maj ? 3 : 4; fifth = 7; }              // major <-> minor
+    if (sus && !fl.flip) third = sus;
+    if (fl.sev && !fl.flip && pick === 'sixths') extra.length = 0;
+    const hasSev = extra.some(e => near(e, 10) || near(e, 11));
+    if (fl.sev && !(fl.flip && !sus) && !hasSev) extra.push(near(third, 4) && !fl.flip || near(third, 3) && near(fifth, 6) ? iv(6) : 10);
+    if ((fl.flip || near(third, 5)) && !near(third, 4)) { const k = extra.findIndex(e => near(e, 11)); if (k >= 0) extra[k] = 10; }
+    if (near(third, 3) && near(fifth, 6) && pick === 'sixths') { const k = extra.findIndex(e => near(e, 9)); if (k >= 0) extra[k] = 10; }
+    return { r, iv: [0, third, fifth, ...extra] };
+  }
+  const chordPCs = (deg, fl) => { const c = chordOf(deg, fl); return c.iv.map(x => mod(S.root + c.r + x, 12)); };
+  function chordName(deg, fl) {
+    const c = chordOf(deg, fl), nm = noteName(S.root + c.r);
+    if (c.iv.length === 2) return nm + '5';
+    const t = c.iv[1], f = c.iv[2], ext = c.iv.slice(3), has = x => ext.some(e => near(e, x, 0.25));
+    let q = near(t, 3, 0.25) ? (near(f, 6) ? '°' : 'm') : near(t, 4, 0.25) ? (near(f, 8) ? '+' : '') : near(t, 3.5, 0.26) ? 'n' : near(t, 5) ? 'sus4' : near(t, 2) ? 'sus2' : '';
+    const sev = has(11) ? 11 : has(10) ? 10 : q === '°' && has(9) ? 9 : 0;
+    if (sev) {
+      if (q === '') q = sev === 11 ? 'maj7' : '7';
+      else if (q === 'm') q = sev === 11 ? 'mM7' : 'm7';
+      else if (q === '°') q = sev === 9 ? '°7' : 'ø7';
+      else if (q === '+') q = sev === 11 ? '+maj7' : '+7';
+      else if (q === 'n') q = 'n7';
+      else q = (sev === 11 ? 'maj7' : '7') + q;
+    } else if (has(9)) q = q.startsWith('sus') ? '6' + q : q + '6';
+    if (has(2) && !near(t, 2)) q += 'add9';
+    return nm + q;
+  }
+
+  const pcHit = (m, pcs) => pcs.findIndex(pc => Math.abs(mod(m - pc + 6, 12) - 6) < 0.06);
+  // a playable chord shape on a fretted neck: low root, every chord tone if possible, at most 4 fingers (a barre counts once)
+  const shapeCache = new Map();
+  function shape(open, pcs, span = 3) {
+    const key = open.join() + '|' + pcs.map(p => p.toFixed(2)).join();
+    if (shapeCache.has(key)) return shapeCache.get(key);
+    const n = open.length; let best = null, bestScore = 1e9;
+    for (let p = 0; p <= 9; p++) {
+      const lo = Math.max(1, p), hi = p + span;
+      const cands = open.map(o => {
+        const c = [null]; if (pcHit(o, pcs) >= 0) c.push(0);
+        pcs.forEach(pc => { for (let k = 0; k < 2; k++) { const f = mod(pc - o, 12) + 12 * k; if (f >= lo - 1e-6 && f <= hi + 1e-6 && f > 0.01) c.push(f); } });
+        return [...new Set(c.map(x => x === null ? 'x' : x.toFixed(3)))].map(x => x === 'x' ? null : +x);
+      });
+      const pick = new Array(n);
+      const walk = i => {
+        if (i === n) {
+          let k0 = pick.findIndex(f => f !== null); if (k0 < 0) return;
+          for (let j = k0 + 1; j < n; j++) if (pick[j] === null && j !== n - 1) return;           // no muted strings in the middle
+          const sounding = []; for (let j = k0; j < n; j++) if (pick[j] !== null) sounding.push(j);
+          if (sounding.length < Math.min(3, n)) return;
+          const fr = sounding.map(j => pick[j]).filter(f => f > 0.01);
+          const minF = fr.length ? Math.min(...fr) : 0, maxF = fr.length ? Math.max(...fr) : 0;
+          if (maxF - minF > span + 1e-6) return;
+          const atMin = fr.filter(f => near(f, minF, 0.01)).length, fingers = fr.length - (atMin > 1 ? atMin - 1 : 0);
+          if (fingers > 4) return;
+          const got = new Set(sounding.map(j => pcHit(open[j] + pick[j], pcs)));
+          const W8 = [200, 40, 8, 30, 30];
+          let score = 0; pcs.forEach((_, q) => { if (!got.has(q)) score += W8[q] || 30; });
+          if (pcHit(open[k0] + pick[k0], pcs) !== 0) score += 45;                                  // not a root position
+          score += k0 * 4 + (pick[n - 1] === null ? 6 : 0) + minF * 2.5 + (maxF - minF) * 1.5 + fingers * 0.5;
+          if (score < bestScore) { bestScore = score; best = pick.slice(); }
+          return;
+        }
+        for (const f of cands[i]) { pick[i] = f; walk(i + 1); }
+      };
+      walk(0);
+    }
+    shapeCache.set(key, best);
+    return best;
+  }
+  // ---------------------------------------------------------------- audio
+  let ctx = null, send = () => {}, vis = new Array(14).fill(0), bodyIn, bodyFilters = [], verbGain, master;
+  async function ensureAudio() {
+    if (ctx) { if (ctx.state === 'suspended') ctx.resume().catch(() => {}); return; }
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) { flash('Audio not supported'); return; }
+    ctx = new AC({ latencyHint: 'interactive' });
+    master = ctx.createGain(); master.gain.value = 0.55;
+    const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4;
+    bodyIn = ctx.createGain();
+    const conv = ctx.createConvolver(), len = Math.floor(ctx.sampleRate * 2.8), ir = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3); }
+    conv.buffer = ir; verbGain = ctx.createGain();
+    master.connect(comp); master.connect(conv); conv.connect(verbGain); verbGain.connect(comp); comp.connect(ctx.destination);
+    setBody();
+    try {
+      if (!ctx.audioWorklet) throw new Error('no worklet');
+      const code = ENGINE_SRC + `
+class StrumProc extends AudioWorkletProcessor {
+  constructor() { super(); this.b = new StringBank(sampleRate); this.k = 0; this.port.onmessage = e => this.b.set(e.data); }
+  process(ins, outs) { const o = outs[0]; this.b.f0 = currentFrame - this.b.t; this.b.process(o[0], o[1] || o[0], o[0].length); if (++this.k % 8 === 0) this.port.postMessage(this.b.vis()); return true; }
+}
+registerProcessor('strum-proc', StrumProc);`;
+      await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([code], { type: 'application/javascript' })));
+      const node = new AudioWorkletNode(ctx, 'strum-proc', { numberOfInputs: 0, outputChannelCount: [2] });
+      node.port.onmessage = e => { vis = e.data; };
+      send = q => node.port.postMessage(q);
+      node.connect(bodyIn);
+    } catch (e) {
+      const Bank = new Function(ENGINE_SRC + '\nreturn StringBank;')(), bank = new Bank(ctx.sampleRate);
+      const node = ctx.createScriptProcessor(1024, 0, 2); let k = 0;
+      node.onaudioprocess = ev => { bank.f0 = Math.round(ev.playbackTime * ctx.sampleRate) - bank.t; const L = ev.outputBuffer.getChannelData(0), R = ev.outputBuffer.getChannelData(1); for (let o = 0; o < L.length; o += 128) bank.process(L.subarray(o, o + 128), R.subarray(o, o + 128), 128); if (++k % 2 === 0) vis = bank.vis(); };
+      send = q => bank.set(q); node.connect(bodyIn);
+    }
+    params();
+    setInterval(tick, 10);
+  }
+  function setBody() {
+    if (!ctx) return;
+    bodyIn.disconnect(); bodyFilters.forEach(f => f.disconnect()); bodyFilters = [];
+    let node = bodyIn;
+    INST().body.forEach(([f, q, gain]) => { const b = ctx.createBiquadFilter(); b.type = 'peaking'; b.frequency.value = f; b.Q.value = q; b.gain.value = gain; node.connect(b); node = b; bodyFilters.push(b); });
+    node.connect(master);
+    verbGain.gain.setTargetAtTime(S.verb * 0.6, ctx.currentTime, 0.1);
+  }
+  function params() {
+    const I = INST();
+    send({ params: { t60: I.t60 * S.ring * 1.6, damp: clamp(I.damp * (0.6 + 0.8 * S.bright), 0.05, 0.98), pos: I.pos, buzz: I.buzz, mute: H.isDown('l2') && !state.l2mod ? 1 : 0, bend: H.isDown('r2') && !state.r2mod ? 2 : 0 } });
+  }
+
+  // ---------------------------------------------------------------- the two necks: pitch and fret of every string
+  let strings = new Array(14).fill(null), frets = new Array(14).fill(null), opens = new Array(14).fill(null);
+  function layout(deg) {
+    strings = new Array(14).fill(null); frets = new Array(14).fill(null); opens = new Array(14).fill(null);
+    const pcs = chordPCs(deg, state.flavor);
+    [[G_STRINGS, gOpen()], [B_STRINGS, bOpen()]].forEach(([ss, open]) => {
+      const sh = shape(open, pcs) || open.map(() => 0);
+      ss.forEach((s, k) => { opens[s] = open[k]; frets[s] = sh[k]; strings[s] = sh[k] === null ? null : open[k] + sh[k]; });
+    });
+  }
+  const lastPluck = new Array(14).fill(0);
+  let schedT = null;              // set while the pattern player schedules a step ahead of time
+  function pluck(s, v, d = 0, pitch) {
+    const m = pitch !== undefined ? pitch : strings[s];
+    if (m === null || m === undefined) return;
+    v = clamp(v, 0.05, 1);
+    send({ plucks: [schedT !== null ? { s, f: mtof(m), v, w: schedT + d } : { s, f: mtof(m), v, d }] });
+    lastPluck[s] = performance.now() + d * 1000;
+  }
+  // the sounding strings of a neck, lowest first
+  const voicesOf = neck => (neck === 'g' ? G_STRINGS : B_STRINGS).filter(s => strings[s] !== null);
+  function strum(neck, dir, v = 0.8, from = 0, to = 6, gap = 0.018) {
+    const V = voicesOf(neck), a = Math.floor(from / 6 * V.length), b = Math.max(a + 1, Math.ceil(to / 6 * V.length));
+    const idx = V.slice(a, b); if (dir < 0) idx.reverse();
+    idx.forEach((s, i) => pluck(s, v * (0.85 + Math.random() * 0.15), i * gap));
+  }
+  // bass notes for the line styles: the root is the shape's lowest note; fifth and octave from the shape when it has them
+  function bassNote(kind) {
+    const V = voicesOf('b'); if (!V.length) return null;
+    const root = strings[V[0]];
+    if (kind === 'r') return [V[0], root];
+    const want = kind === 'f' ? root + 7 : root + 12;
+    const hit = V.find(s => Math.abs(strings[s] - want) < 0.06);
+    if (hit !== undefined) return [hit, want];
+    // otherwise the string whose open note is closest below it
+    let best = V[V.length - 1]; B_STRINGS.forEach(s => { if (opens[s] <= want + 0.01 && want - opens[s] <= 9) best = s; });
+    return [best, want];
+  }
+  function setChord(deg, quiet, fl) {
+    if (fl) state.flavor = fl;
+    state.chord = deg; layout(deg);
+  }
+
+  // ---------------------------------------------------------------- the pattern player: both necks, one rhythm, own styles
+  const pat = { next: 0, i: 0 };
+  let parts = null;
+  function rebuildParts() { const gr = RHYTHMS[S.rhythm].groups; parts = { g: buildPart('g', G_STYLES[S.gstyle], gr), b: buildPart('b', B_STYLES[S.bstyle], gr) }; }
+  rebuildParts();
+  function tick() {
+    if (!state.playing || !ctx) return;
+    const step = 60 / S.bpm / 4;
+    if (pat.next < ctx.currentTime) pat.next = ctx.currentTime + 0.02;
+    while (pat.next < ctx.currentTime + 0.2) { playStep(pat.i % parts.g.ev.length, pat.next, step); pat.i++; pat.next += step; }
+  }
+  function playStep(i, T, stepS) {
+    const lead = Math.max(0, (T - ctx.currentTime) * 1000), step = stepS * 1000;
+    if (state.pending && parts.g.count[i] === '1') { const q = state.pending; state.pending = null; setChord(q.deg, true, q.fl); }
+    setTimeout(() => { state.stepNow = i; }, lead);
+    const later = (fn, ms) => setTimeout(fn, lead + ms);
+    schedT = T;
+    const run = (neck, tok) => {
+      const acc = tok[0] === '>', e = acc ? tok.slice(1) : tok, a = acc ? 1.15 : 1;
+      if (e === 'D') strum(neck, 1, 0.8 * a, 0, 6, 0.009);
+      else if (e === 'U') strum(neck, -1, 0.55 * a, 2, 6, 0.007);
+      else if (e === 'd') strum(neck, 1, 0.55 * a, 1, 6, 0.007);
+      else if (e === 'u') strum(neck, -1, 0.4 * a, 3, 6, 0.006);
+      else if (e === 'm') { strum(neck, 1, 0.75 * a, 1, 6, 0.005); later(() => { send({ params: { mute: 1 } }); setTimeout(params, 60); }, step); }
+      else if (e[0] === 'p') { const V = voicesOf(neck); if (V.length) pluck(V[clamp(+e.slice(1) - (6 - V.length) * (neck === 'g' ? 1 : 0), 0, V.length - 1)], (acc ? 0.95 : 0.62) + Math.random() * 0.1); }
+      else if (e === 'r' || e === 'f' || e === 'o') { const bn = bassNote(e); if (bn) pluck(bn[0], (acc ? 0.95 : 0.75) + Math.random() * 0.05, 0, bn[1]); }
+    };
+    if (state.gOn) parts.g.ev[i].split(' ').filter(Boolean).forEach(t => run('g', t));
+    if (state.bOn) parts.b.ev[i].split(' ').filter(Boolean).forEach(t => run('b', t));
+    schedT = null;
+  }
+
+  // ---------------------------------------------------------------- buttons and sticks
+  const NOTE_BTNS = ['left', 'down', 'right', 'up', 'y', 'b', 'a', 'x'];
+  const GLYPH = { left: '◀', down: '▼', right: '▶', up: '▲', y: 'Y', b: 'B', a: 'A', x: 'X' };
+  const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'I'];
+  function onDown(b) {
+    first();
+    if (state.page) { pageKey(b); return; }
+    if (state.startHeld && b !== 'start') state.used = true;
+    if (NOTE_BTNS.includes(b)) {
+      const deg = NOTE_BTNS.indexOf(b), fl = { flip: H.isDown('l2'), sev: H.isDown('r2') };
+      if (fl.flip) state.l2mod = true;
+      if (fl.sev) state.r2mod = true;
+      if (fl.flip || fl.sev) params();
+      if (state.playing && S.quant) { state.pending = { deg, fl }; return; }
+      setChord(deg, false, fl);
+      if (!state.playing) { if (state.gOn) strum('g', 1, 0.55); if (state.bOn) { const bn = bassNote('r'); if (bn) pluck(bn[0], 0.7, 0, bn[1]); } }
+      return;
+    }
+    if (b === 'l1') { state.gOn = !state.gOn; flash(state.gOn ? 'Guitar on' : 'Guitar off'); }
+    if (b === 'r1') { state.bOn = !state.bOn; flash(state.bOn ? 'Bass on' : 'Bass off'); }
+    if (b === 'select') { S.theme = (S.theme + 1) % THEMES.length; saveS(); flash(THEMES[S.theme]); }
+    if (b === 'start') { state.startHeld = true; state.startAt = performance.now(); state.used = false; }
+    if (b === 'l2') state.l2mod = false;
+    if (b === 'r2') state.r2mod = false;
+    if (b === 'l2' || b === 'r2') params();
+  }
+  function onUp(b) {
+    if (b === 'start') {
+      const was = state.startHeld; state.startHeld = false;
+      if (was && !state.used && !state.page) {
+        state.playing = !state.playing; pat.i = 0; pat.next = ctx ? ctx.currentTime + 0.03 : 0; state.pending = null; state.stepNow = -1;
+        flash(state.playing ? RHYTHMS[S.rhythm].name : 'Stopped');
+      }
+      return;
+    }
+    if (b === 'l2' || b === 'r2') params();
+  }
+  // the strings run across the screen: push a stick up or down across them. Left: guitar, right: bass.
+  const picks = { L: { y: 0, t: 0 }, R: { y: 0, t: 0 } };
+  function sweep(side) {
+    const st = H.sticks[side].v, pk = picks[side], now = performance.now();
+    const y = st.y, prev = pk.y, dt = Math.max(8, now - pk.t);
+    pk.y = y; pk.t = now;
+    if (Math.abs(y - prev) < 0.02) return;
+    const speed = Math.abs(y - prev) / dt * 16, G = side === 'L' ? G_STRINGS : B_STRINGS;
+    const lo = Math.min(y, prev), hi = Math.max(y, prev), order = [];
+    G.forEach((s, k) => { const sy = (1 - 2 * (k + 0.5) / G.length) * 0.85; if (sy > lo && sy <= hi) order.push(s); });
+    if (y > prev) order.reverse();
+    order.forEach((s, i) => pluck(s, 0.35 + speed * 0.9, i * 0.004));
+  }
+  function onStick() { sweep('L'); sweep('R'); }
+  function pageKey(b) {
+    if (b === 'up') state.cursor = mod(state.cursor - 1, SET.length);
+    if (b === 'down') state.cursor = mod(state.cursor + 1, SET.length);
+    if (b === 'left' || b === 'y') change(state.cursor, -1);
+    if (b === 'right' || b === 'a') change(state.cursor, 1);
+    if (b === 'b' || b === 'start') state.page = false;
+  }
+  function change(row, dir) {
+    const s = SET[row];
+    if (s.opts) S[s.k] = mod(S[s.k] + dir, s.opts.length);
+    else { const v = Math.round((S[s.k] + dir * s.step) * 100) / 100; S[s.k] = s.wrap ? (v > s.max ? s.min : v < s.min ? s.max : v) : clamp(v, s.min, s.max); }
+    saveS(); rebuildParts(); setChord(state.chord, true); setBody(); params();
+  }
+  function first() { ensureAudio(); state.started = true; }
+  const H = createHandheld({ onDown, onUp, onFirst: first, onStick });
+  setChord(0, true);
+
+  // ======================================================== the screen
+  const cv = document.getElementById('screen'), g = cv.getContext('2d');
+  const W = 480, HH = 360, RH = 18;
+  const F = { display: '"Cormorant Garamond", Georgia, serif', body: '"Karla", system-ui, sans-serif' };
+  function fit() { const dpr = Math.min(window.devicePixelRatio || 1, 3); cv.width = Math.round(cv.clientWidth * dpr); cv.height = Math.round(cv.clientWidth * 0.75 * dpr); g.setTransform(cv.width / W, 0, 0, cv.height / HH, 0, 0); }
+  window.addEventListener('resize', fit);
+  const txt = (t, x, y, size, col, align = 'left', w = 600, font = F.body) => { g.font = `${w} ${size}px ${font}`; g.fillStyle = col; g.textAlign = align; g.textBaseline = 'alphabetic'; g.fillText(t, x, y); };
+  function rr(x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+  const grain = (() => { const c = document.createElement('canvas'); c.width = W; c.height = HH; const q = c.getContext('2d'); for (let i = 0; i < 160; i++) { q.strokeStyle = `rgba(0,0,0,${0.04 + Math.random() * 0.06})`; q.lineWidth = 0.6 + Math.random(); q.beginPath(); const y = Math.random() * HH; q.moveTo(0, y); for (let x = 0; x <= W; x += 40) q.lineTo(x, y + Math.sin(x * 0.01 + i) * 6); q.stroke(); } return c; })();
+  // the looks. outline: drawn as line art (blueprint); glow: neon
+  const LOOK = {
+    Ivory: { bg: ['#4a3a30', '#1d1713'], grain: 1, body: '#eee8dc', edge: 'rgba(0,0,0,0.25)', guard: '#121212', pickup: '#9a9a9a', bridge: '#b5b5b5', board: '#2b1a12', head: '#c9a874', headInk: 'rgba(40,25,15,0.9)', nut: '#efe6d2', fret: '#cfcfcf', inlay: 'rgba(240,230,210,0.5)', string: '#d9d9d9', dot: '#f6e7c8', dotInk: '#2a1a12', accent: '#d9b46a', text: '#f6e7c8', dim: 'rgba(241,228,207,0.55)' },
+    Sunburst: { bg: ['#1d1f27', '#0b0c10'], grain: 0.5, burst: ['#f6c04a', '#c2521a', '#3a1206'], edge: '#f3ead8', guard: '#f3ead8', pickup: '#262626', bridge: '#d0d0d0', board: '#3a1d10', head: '#2a1408', headInk: '#f3d9a0', nut: '#f3ead8', fret: '#d8d8d8', inlay: 'rgba(255,240,210,0.6)', string: '#e8e8e8', dot: '#ffcf6b', dotInk: '#2a1408', accent: '#f0a03c', text: '#fff1d6', dim: 'rgba(255,241,214,0.55)' },
+    Midnight: { bg: ['#141416', '#050506'], grain: 0.4, body: '#0f0f11', edge: '#c9a45c', guard: '#1d1d21', pickup: '#c9a45c', bridge: '#c9a45c', board: '#0a0806', head: '#0f0f11', headInk: '#c9a45c', nut: '#e8dcc0', fret: '#b8955a', inlay: '#e8e0d0', string: '#cfcfcf', dot: '#c9a45c', dotInk: '#0f0f11', accent: '#c9a45c', text: '#efe6d2', dim: 'rgba(201,164,92,0.6)' },
+    Seafoam: { bg: ['#25393d', '#0f1a1c'], grain: 0.4, body: '#93d6c4', edge: 'rgba(0,0,0,0.25)', guard: '#f7f4ec', pickup: '#d4d4d4', bridge: '#d4d4d4', board: '#3b2214', head: '#93d6c4', headInk: '#173a33', nut: '#f7f4ec', fret: '#dcdcdc', inlay: '#f7f4ec', string: '#e4e4e4', dot: '#ffd27a', dotInk: '#173a33', accent: '#ffd27a', text: '#f2fbf8', dim: 'rgba(242,251,248,0.55)' },
+    Neon: { bg: ['#16052f', '#06010e'], grain: 0, body: '#1a0a38', edge: '#ff3fd8', guard: '#0d0221', pickup: '#2de2e6', bridge: '#2de2e6', board: '#0b021c', head: '#1a0a38', headInk: '#2de2e6', nut: '#2de2e6', fret: 'rgba(45,226,230,0.55)', inlay: '#ff3fd8', string: '#f6f0ff', dot: '#ff3fd8', dotInk: '#ffffff', accent: '#2de2e6', text: '#f6f0ff', dim: 'rgba(45,226,230,0.6)', glow: true },
+    Blueprint: { bg: ['#14467a', '#0b2a4b'], grain: 0, grid: true, outline: true, body: 'rgba(255,255,255,0.05)', edge: '#e8f1ff', guard: 'rgba(255,255,255,0)', pickup: 'rgba(255,255,255,0)', bridge: 'rgba(255,255,255,0)', board: 'rgba(255,255,255,0.04)', head: 'rgba(255,255,255,0.05)', headInk: '#e8f1ff', nut: '#e8f1ff', fret: 'rgba(207,224,255,0.75)', inlay: '#e8f1ff', string: '#ffffff', dot: '#ffffff', dotInk: '#14467a', accent: '#ffd166', text: '#e8f1ff', dim: 'rgba(232,241,255,0.6)' },
+  };
+  const L = () => LOOK[THEMES[S.theme]] || LOOK.Ivory;
+  const NECKS = () => [
+    { neck: 'b', strings: B_STRINGS, y0: 98, y1: 134, label: 'BASS', on: state.bOn, key: 'R1', stick: 'R' },
+    { neck: 'g', strings: G_STRINGS, y0: 180, y1: 270, label: 'GUITAR', on: state.gOn, key: 'L1', stick: 'L' }];
+  const NUT = 50, SCALE_L = 560, MAXF = 12, BODY_X = 330, BRIDGE = 430;
+  const fretX = f => NUT + SCALE_L * (1 - Math.pow(2, -f / 12));
+  const strY = (nk, k) => nk.y0 + (nk.y1 - nk.y0) * k / (nk.strings.length - 1);
+  // outline-or-fill helper for the blueprint look
+  function paint(fill, edgeCol, lw = 1.2) { const T = L(); if (T.outline) { g.strokeStyle = edgeCol || T.edge; g.lineWidth = lw; g.stroke(); } else { g.fillStyle = fill; g.fill(); } }
+  function drawBody(T) {
+    g.beginPath(); g.moveTo(322, 74); g.quadraticCurveTo(400, 62, 452, 78); g.quadraticCurveTo(478, 154, 470, 234); g.quadraticCurveTo(466, 296, 420, 302);
+    g.quadraticCurveTo(360, 308, 322, 290); g.quadraticCurveTo(340, 226, 322, 154); g.quadraticCurveTo(338, 116, 322, 74);
+    if (T.burst) { const gr = g.createRadialGradient(400, 190, 10, 400, 190, 130); gr.addColorStop(0, T.burst[0]); gr.addColorStop(0.55, T.burst[1]); gr.addColorStop(1, T.burst[2]); g.fillStyle = gr; g.fill(); }
+    else if (!T.outline) { g.fillStyle = T.body; g.fill(); }
+    if (T.glow) { g.shadowColor = T.edge; g.shadowBlur = 14; }
+    g.strokeStyle = T.edge; g.lineWidth = T.outline || T.glow || T.burst ? 1.6 : 1; g.stroke(); g.shadowBlur = 0;
+  }
+  function drawNeck(nk, now, T) {
+    const n = nk.strings.length, gap = (nk.y1 - nk.y0) / (n - 1), top = nk.y0 - gap * 0.6 - 4, bot = nk.y1 + gap * 0.6 + 4, alpha = nk.on ? 1 : 0.38;
+    // pickguard, pickups, bridge
+    rr(BODY_X + 20, top - 6, 50, bot - top + 12, 8); paint(T.guard);
+    [BODY_X + 40, BODY_X + 84].forEach(x => { rr(x - 8, top, 16, bot - top, 3); paint(T.pickup); });
+    rr(BRIDGE - 5, top + 2, 12, bot - top - 4, 2); paint(T.bridge);
+    // fingerboard, headstock, nut, inlays, frets (microtonal fretlets in gold where the scale needs them)
+    rr(NUT, top, BODY_X - NUT + 8, bot - top, 3); paint(T.board);
+    rr(6, top - 6, NUT - 10, bot - top + 12, 5); paint(T.head);
+    g.fillStyle = T.nut; g.fillRect(NUT - 3, top, 4, bot - top);
+    [3, 5, 7, 9].forEach(f => { const x = (fretX(f) + fretX(f - 1)) / 2; g.fillStyle = T.inlay; g.beginPath(); g.arc(x, (top + bot) / 2, 2.6, 0, 6.2832); g.fill(); });
+    if (T.glow) { g.shadowColor = T.fret; g.shadowBlur = 6; }
+    for (let f = 1; f <= MAXF; f++) { g.fillStyle = T.fret; g.fillRect(fretX(f) - 1, top, 2, bot - top); }
+    g.shadowBlur = 0;
+    if (microScale()) {
+      const scalePcs = steps().map(x => mod(S.root + x, 12));
+      nk.strings.forEach((s, k) => { const o = opens[s]; for (let oc = 0; oc < 2; oc++) scalePcs.forEach(pc => { const f = mod(pc - o, 12) + 12 * oc; if (f < 0.05 || f > MAXF || near(f, Math.round(f), 0.06)) return; g.fillStyle = '#e2b84f'; g.fillRect(fretX(f) - 0.8, strY(nk, k) - gap * 0.45, 1.6, gap * 0.9); }); });
+    }
+    // strings, vibrating from the finger to the bridge
+    g.globalAlpha = alpha;
+    nk.strings.forEach((s, k) => {
+      const y = strY(nk, k), e = clamp((vis[s] || 0) * 4, 0, 1), xf = frets[s] ? fretX(frets[s]) : NUT, thick = clamp(2.6 - (opens[s] - 28) / 20, 0.7, 2.6);
+      g.strokeStyle = strings[s] === null ? 'rgba(160,160,160,0.35)' : T.string; g.lineWidth = thick;
+      if (T.glow && e > 0.05) { g.shadowColor = T.dot; g.shadowBlur = 10 * e; }
+      g.beginPath(); g.moveTo(NUT, y); if (xf > NUT) g.lineTo(xf, y);
+      for (let q = 0; q <= 20; q++) { const x = xf + (BRIDGE - xf) * q / 20, amp = Math.sin(Math.PI * q / 20) * e * 4; g.lineTo(x, y + Math.sin(now * 0.09 + s * 1.7) * amp); }
+      g.stroke(); g.shadowBlur = 0;
+      // at the nut: the string's open note, × if it isn't played, ○ if it rings open
+      txt(noteName(opens[s]), NUT - 14, y + 3.5, 9, T.headInk, 'center', 700);
+      if (strings[s] === null) txt('×', NUT - 30, y + 4, 11, '#e0533f', 'center', 700);
+      else if (!(frets[s] > 0.01)) { g.strokeStyle = T.headInk; g.lineWidth = 1.2; g.beginPath(); g.arc(NUT - 30, y, 3.6, 0, 6.2832); g.stroke(); }
+      // the finger
+      if (strings[s] !== null && frets[s] > 0.01) {
+        const xa = fretX(frets[s]), xb = fretX(Math.max(0, frets[s] - (near(frets[s], Math.round(frets[s]), 0.01) ? 1 : 0.5))), x = xa - Math.min(9, (xa - xb) * 0.45);
+        if (T.glow) { g.shadowColor = T.dot; g.shadowBlur = 8; }
+        g.fillStyle = T.dot; g.beginPath(); g.arc(x, y, nk.neck === 'b' ? 6 : 6.5, 0, 6.2832); g.fill(); g.shadowBlur = 0;
+        txt(noteName(strings[s]), x, y + 2.6, 6.5, T.dotInk, 'center', 700);
+      }
+    });
+    g.globalAlpha = 1;
+    // label with on/off
+    txt(nk.label + ' · ' + nk.key + (nk.on ? ' ON' : ' OFF') + ' · ' + (nk.neck === 'g' ? G_STYLES[S.gstyle] : B_STYLES[S.bstyle]), NUT + 4, top - 5, 8.5, nk.on ? T.accent : T.dim, 'left', 700);
+    // the pick, where the stick is
+    const v = H.sticks[nk.stick].v.y, py = nk.y0 + (0.85 - clamp(v, -1.05, 1.05)) / 1.7 * (nk.y1 - nk.y0), px = BRIDGE - 34;
+    g.fillStyle = nk.neck === 'g' ? T.accent : T.text; g.beginPath(); g.moveTo(px - 11, py); g.quadraticCurveTo(px - 9, py - 11, px + 3, py - 8); g.lineTo(px + 12, py); g.lineTo(px + 3, py + 8); g.quadraticCurveTo(px - 9, py + 11, px - 11, py); g.fill();
+  }
+
+  function draw(now) {
+    H.poll();
+    if (state.startHeld && !state.used && !state.page && now - state.startAt > 450) { state.page = true; state.used = true; }
+    const T = L();
+    const bg = g.createLinearGradient(0, 0, 0, HH); bg.addColorStop(0, T.bg[0]); bg.addColorStop(1, T.bg[1]);
+    g.fillStyle = bg; g.fillRect(0, 0, W, HH);
+    if (T.grain) { g.globalAlpha = T.grain; g.drawImage(grain, 0, 0, W, HH); g.globalAlpha = 1; }
+    if (T.grid) { g.strokeStyle = 'rgba(255,255,255,0.07)'; g.lineWidth = 1; for (let x = 0; x <= W; x += 16) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, HH); g.stroke(); } for (let y = 0; y <= HH; y += 16) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); } }
+    drawBody(T);
+    NECKS().forEach(nk => drawNeck(nk, now, T));
+    // header: chord, tunings, key
+    txt(chordName(state.chord, state.flavor), 18, 44, 34, T.text, 'left', 700, F.display);
+    txt(`${NAMES[S.root]} ${SCALES[S.scale].name.replace(/^(Maqam|Makam) /, '').toLowerCase()} · ${ROMAN[state.chord]} · ${G_TUNINGS[S.gtune].name} / bass ${S.btune === 0 ? B_TUNINGS[G_TUNINGS[S.gtune].bass].name : B_TUNINGS[S.btune - 1].name}`, 18, 62, 10, T.accent, 'left', 700);
+    const chips = [];
+    if (state.playing) chips.push('▶ ' + RHYTHMS[S.rhythm].name + ' ' + S.bpm);
+    if (state.pending) chips.push('NEXT ' + chordName(state.pending.deg, state.pending.fl));
+    if (H.isDown('l2')) chips.push(state.l2mod || H.isDown('r2') ? 'MAJ⇄MIN' : 'MUTE');
+    if (H.isDown('r2')) chips.push(H.isDown('l2') ? 'SUS4' : state.r2mod ? '+7' : 'BEND');
+    let cx = W - 16;
+    chips.reverse().forEach(c => { g.font = `700 10px ${F.body}`; const w = g.measureText(c).width + 16; cx -= w; rr(cx, 22, w, 20, 4); g.fillStyle = T.accent; g.fill(); txt(c, cx + w / 2, 36, 10, T.outline ? '#14467a' : '#1b1208', 'center', 700); cx -= 6; });
+    if (state.playing && state.stepNow >= 0) {
+      const P = parts.g, n8 = P.ev.length / 2, cur = Math.floor(state.stepNow / 2), w = Math.min(16, 170 / n8);
+      for (let k = 0; k < n8; k++) {
+        const x = W - 16 - n8 * w + k * w + w / 2, lab = P.count[k * 2], head = lab === '1', now8 = k === cur;
+        if (head && k) { g.fillStyle = T.dim; g.fillRect(x - w / 2 - 0.5, 48, 1, 13); }
+        txt(lab, x, 59, now8 ? 13 : 10, now8 ? T.text : head ? T.accent : T.dim, 'center', 700);
+      }
+    }
+    // the eight chord buttons
+    const ty = 312, tw = (W - 32 - 7 * 5) / 8;
+    NOTE_BTNS.forEach((b, i) => {
+      const x0 = 16 + i * (tw + 5), on = state.chord === i;
+      rr(x0, ty, tw, 38, 5); g.fillStyle = on ? T.accent : 'rgba(0,0,0,0.45)'; g.fill(); g.strokeStyle = T.dim; g.lineWidth = 1; g.stroke();
+      txt(GLYPH[b] + ' ' + ROMAN[i], x0 + tw / 2, ty + 13, 8, on ? '#1b1208' : T.dim, 'center', 700);
+      const live = (H.isDown('l2') || H.isDown('r2')) ? { flip: H.isDown('l2'), sev: H.isDown('r2') } : on ? state.flavor : NO_FLAVOR, nm = chordName(i, live);
+      txt(nm, x0 + tw / 2, ty + 31, nm.length > 6 ? 10 : nm.length > 4 ? 12 : 16, on ? '#1b1208' : T.text, 'center', 700, F.display);
+    });
+    if (state.page) {
+      rr(40, 14, 400, 332, 8); g.fillStyle = 'rgba(14,10,8,0.96)'; g.fill(); g.strokeStyle = T.accent; g.lineWidth = 1; g.stroke();
+      txt('Settings', 62, 46, 26, T.text, 'left', 700, F.display); txt('▲▼ choose · ◀▶ change · B close', 420, 44, 10, T.dim, 'right', 600);
+      SET.forEach((s, i) => {
+        const y = 74 + i * RH, on = i === state.cursor;
+        if (on) { rr(52, y - 13, 376, RH - 1, 4); g.fillStyle = 'rgba(255,255,255,0.1)'; g.fill(); }
+        const val = s.k === 'btune' ? bTuneName() : s.opts ? s.opts[S[s.k]] : s.fmt(S[s.k]);
+        txt(s.name, 66, y, 11.5, on ? T.text : 'rgba(255,255,255,0.72)', 'left', on ? 700 : 600);
+        txt((on ? '◀ ' : '') + val + (on ? ' ▶' : ''), 416, y, 11.5, T.accent, 'right', 700);
+      });
+    }
+    if (state.toast && performance.now() < state.toastUntil && !state.page) {
+      g.font = `700 20px ${F.display}`; const w = g.measureText(state.toast).width + 36;
+      rr(W / 2 - w / 2, 140, w, 34, 6); g.fillStyle = 'rgba(14,10,8,0.92)'; g.fill(); g.strokeStyle = T.accent; g.stroke(); txt(state.toast, W / 2, 163, 20, T.text, 'center', 700, F.display);
+    }
+    if (!state.started) {
+      g.fillStyle = 'rgba(10,8,6,0.84)'; g.fillRect(0, 0, W, HH);
+      txt('Double Neck', W / 2, HH / 2 - 8, 40, T.text, 'center', 700, F.display);
+      txt('press a chord button, then push the sticks up or down across the strings', W / 2, HH / 2 + 20, 12, T.accent, 'center', 600);
+    }
+    requestAnimationFrame(draw);
+  }
+
+  // ---------------------------------------------------------------- touch: drag up/down across strings, tap the tiles
+  const toScreen = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * HH }; };
+  const touches = new Map();
+  const tileAt = p => { const tw = (W - 32 - 7 * 5) / 8; if (p.y < 312 || p.y > 350) return -1; const i = Math.floor((p.x - 16) / (tw + 5)); return i >= 0 && i < 8 ? i : -1; };
+  cv.addEventListener('pointerdown', e => {
+    e.preventDefault(); const was = state.started; first(); if (!was) return;
+    const p = toScreen(e);
+    if (state.page) { if (p.y > 61 && p.y < 61 + SET.length * RH) { const i = Math.floor((p.y - 61) / RH); if (i === state.cursor) change(i, p.x < 240 ? -1 : 1); else state.cursor = i; } else if (p.y < 14 || p.y > 346) state.page = false; return; }
+    const t = tileAt(p);
+    if (t >= 0) { setChord(t); return; }
+    if (p.y < 66) { state.page = true; return; }
+    try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+    touches.set(e.pointerId, p);
+  });
+  cv.addEventListener('pointermove', e => {
+    const prev = touches.get(e.pointerId); if (!prev) return;
+    const p = toScreen(e), lo = Math.min(p.y, prev.y), hi = Math.max(p.y, prev.y), speed = Math.abs(p.y - prev.y) / 12, hit = [];
+    NECKS().forEach(nk => nk.strings.forEach((s, k) => { const y = strY(nk, k); if (y > lo && y <= hi) hit.push([y, s]); }));
+    hit.sort((a, b) => a[0] - b[0]); if (p.y < prev.y) hit.reverse();
+    hit.forEach(([, s], i) => pluck(s, 0.4 + speed * 0.5, i * 0.004));
+    touches.set(e.pointerId, p);
+  });
+  const lift = e => touches.delete(e.pointerId);
+  cv.addEventListener('pointerup', lift); cv.addEventListener('pointercancel', lift);
+
+  fit();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  requestAnimationFrame(draw);
+
+})();
+</script>
+<!-- device mode: only the screen, played with the handheld's own buttons -->
+<style>
+#dm-btn { width: min(400px, 100%); font: 700 15px system-ui, sans-serif; padding: 12px 14px; border-radius: 8px; cursor: pointer;
+  background: var(--page-fg, #222); color: var(--page, #fff); border: 0; }
+#dm-btn:focus-visible { outline: 3px solid var(--accent, #48f); outline-offset: 2px; }
+#dm-stage { display: none; }
+html.devmode, html.devmode body { background: #000 !important; overflow: hidden !important; height: 100%; }
+html.devmode body > *:not(#dm-stage):not(#pb):not(#dm-menu):not(script):not(style) { display: none !important; }
+html.devmode #dm-stage { display: flex; position: fixed; inset: 0; align-items: center; justify-content: center; background: #000; z-index: 10; }
+html.devmode #dm-stage #screen { width: min(100vw, calc(100vh * 4 / 3)) !important; width: min(100vw, calc(100dvh * 4 / 3)) !important; height: auto; aspect-ratio: 4 / 3; border-radius: 0; }
+#dm-hint { position: fixed; left: 50%; bottom: 10px; transform: translateX(-50%); background: rgba(0,0,0,0.78); color: #fff; font: 600 13px system-ui, sans-serif;
+  padding: 8px 12px; border-radius: 6px; pointer-events: none; opacity: 0; transition: opacity 0.4s; white-space: nowrap; }
+#dm-hint.show { opacity: 1; }
+#dm-menu { position: fixed; inset: 0; z-index: 900; background: rgba(0,0,0,0.82); display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
+#dm-menu.open { display: flex; }
+#dm-menu button { font: 700 18px system-ui, sans-serif; padding: 14px 22px; min-width: 260px; border-radius: 10px; border: 2px solid #f4f0e6; background: transparent; color: #f4f0e6; cursor: pointer; }
+#dm-menu button:first-child { background: #f4f0e6; color: #111; }
+</style>
+<script>
+(() => {
+  const cv = document.getElementById('screen'), dev = document.getElementById('device');
+  if (!cv || !dev) return;
+  const home = cv.parentNode, after = cv.nextSibling, KEY = 'handheld-device-mode';
+  const APP = !!window.NativeApp;    // inside the Synth Shelf app: always just the screen
+  const toList = () => { try { window.NativeApp.home(); } catch (_) {} };
+  const stage = document.createElement('div'); stage.id = 'dm-stage';
+  const hint = document.createElement('div'); hint.id = 'dm-hint'; stage.appendChild(hint);
+  document.body.appendChild(stage);
+  const btn = document.createElement('button'); btn.id = 'dm-btn'; btn.type = 'button';
+  btn.textContent = 'Device mode: just the screen, play with the real buttons';
+  if (!APP) dev.parentNode.insertBefore(btn, dev);
+  let on = false, wake = null, hintTimer = 0;
+  const pref = () => { try { return localStorage.getItem(KEY); } catch (_) { return null; } };
+  function say(msg, ms) { hint.textContent = msg; hint.classList.add('show'); clearTimeout(hintTimer); hintTimer = setTimeout(() => hint.classList.remove('show'), ms || 4000); }
+  function set(v, save) {
+    if (v === on) return;
+    on = v;
+    document.documentElement.classList.toggle('devmode', on);
+    if (on) stage.insertBefore(cv, hint); else home.insertBefore(cv, after);
+    if (save) { try { localStorage.setItem(KEY, on ? '1' : '0'); } catch (_) {} }
+    window.dispatchEvent(new Event('resize'));
+    if (on) {
+      try { history.pushState({ dm: 1 }, ''); } catch (_) {}
+      say(APP ? 'Hold SELECT + START for the instrument list · two-finger tap for menu' : 'Tap for full screen · two-finger tap for menu · hold SELECT + START to leave', 5000);
+      if (navigator.wakeLock) navigator.wakeLock.request('screen').then(w => { wake = w; }).catch(() => {});
+    } else {
+      if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+      if (wake) { wake.release().catch(() => {}); wake = null; }
+    }
+  }
+  btn.addEventListener('click', () => set(true, true));
+  // two-finger tap: a menu you can always reach by touch, even if the buttons aren't set up yet
+  const menu = document.createElement('div'); menu.id = 'dm-menu'; menu.setAttribute('role', 'dialog'); menu.setAttribute('aria-label', 'Device mode menu');
+  menu.innerHTML = APP ? '<button type="button" data-m="close">Back to playing</button><button type="button" data-m="home">Instrument list</button>'
+    : '<button type="button" data-m="close">Back to playing</button><button type="button" data-m="setup">Set up buttons</button><button type="button" data-m="leave">Leave device mode</button>';
+  document.body.appendChild(menu);
+  menu.addEventListener('click', e => {
+    const m = e.target.dataset && e.target.dataset.m; if (!m) return;
+    menu.classList.remove('open');
+    if (m === 'setup' && window.handheldSetup) window.handheldSetup();
+    if (m === 'leave') set(false, true);
+    if (m === 'home') toList();
+  });
+  stage.addEventListener('touchstart', e => { if (on && e.touches.length >= 2) { e.preventDefault(); e.stopPropagation(); menu.classList.add('open'); menu.querySelector('button').focus(); } }, { capture: true, passive: false });
+  // full screen needs a tap; the first tap on the screen also starts the sound
+  cv.addEventListener('pointerdown', () => {
+    if (on && !APP && !document.fullscreenElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
+  }, true);
+  // the handheld's Back button must not leave the page
+  window.addEventListener('popstate', () => { if (on) { try { history.pushState({ dm: 1 }, ''); } catch (_) {} } });
+  window.addEventListener('keydown', e => { if (on && e.key === 'Escape') set(false, true); });
+  // a game controller (the RG406V's own buttons) switches device mode on, unless you turned it off
+  let both = 0;
+  function poll(t) {
+    let pads = []; try { if (navigator.getGamepads) pads = navigator.getGamepads() || []; } catch (_) { /* this page isn't allowed to read controllers (for example inside an embedded viewer) */ }
+    let any = false, selStart = false;
+    for (const gp of pads) {
+      if (!gp) continue;
+      if (gp.buttons.some(b => b.pressed)) any = true;
+      if (gp.buttons[8] && gp.buttons[9] && gp.buttons[8].pressed && gp.buttons[9].pressed) selStart = true;
+    }
+    if (any && !on && pref() !== '0') set(true, false);
+    if (selStart) { if (both === 0) both = t; else if (both > 0 && t - both > 900) { if (APP) toList(); else set(!on, true); both = -1; } }
+    else both = 0;
+    requestAnimationFrame(poll);
+  }
+  requestAnimationFrame(poll);
+  const q = new URLSearchParams(location.search);
+  if (APP || q.has('device') || location.hash === '#device' || pref() === '1') set(true, false);
+})();
+</script>
+
+</body>
+</html>

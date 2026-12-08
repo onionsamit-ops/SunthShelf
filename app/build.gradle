@@ -10,8 +10,8 @@ android {
         applicationId 'com.synthshelf.app'
         minSdk 26
         targetSdk 34
-        versionCode 8
-        versionName '2.4.2'
+        versionCode 9
+        versionName '2.5'
     }
 
     // one fixed key for every build (GitHub and Android Studio alike), so a new APK always installs over
