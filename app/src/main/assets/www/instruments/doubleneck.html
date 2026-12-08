@@ -316,8 +316,8 @@ header p { margin: 0; color: var(--page-dim); font-size: 15px; line-height: 1.45
         <button class="a" data-btn="a">A</button>
         <button class="b" data-btn="b">B</button>
       </div>
-      <div class="stick-wrap"><div class="stick" id="stickL"><div class="knob"></div></div><div class="stick-label">STRUM GUITAR (up / down)</div></div>
-      <div class="stick-wrap"><div class="stick" id="stickR"><div class="knob"></div></div><div class="stick-label">STRUM BASS (up / down)</div></div>
+      <div class="stick-wrap"><div class="stick" id="stickL"><div class="knob"></div></div><div class="stick-label">GUITAR: wiggle (side to side), bend (up / down) · or strum</div></div>
+      <div class="stick-wrap"><div class="stick" id="stickR"><div class="knob"></div></div><div class="stick-label">BASS: wiggle (side to side), bend (up / down) · or strum</div></div>
       <div class="menu">
         <div class="pill-wrap"><button class="pill" data-btn="select" aria-label="Select: next look (Ivory, Sunburst, Midnight, Seafoam, Neon, Blueprint)"></button><span class="pill-label">LOOK</span></div>
         <div class="pill-wrap"><button class="pill" data-btn="start" aria-label="Start: tap to start or stop the rhythm, hold for settings (tunings, parts, rhythm)"></button><span class="pill-label">PLAY · SET</span></div>
@@ -335,14 +335,14 @@ header p { margin: 0; color: var(--page-dim); font-size: 15px; line-height: 1.45
   <h2>Controls</h2>
   <dl class="map">
     <dt>◀ ▼ ▶ ▲ Y B A X</dt><dd>The 8 chords of the key (I to VII and I an octave up).</dd>
-    <dt>Left stick</dt><dd>Push it up and down across the guitar strings to strum. Faster is louder.</dd>
+    <dt>Left stick</dt><dd>Wiggle the guitar's ringing notes: side to side for vibrato, up to bend them up (about a whole tone), down to dip them like a whammy bar. With Sticks set to strum, push it up and down across the strings instead; with strum + wiggle, up and down strums and side to side wiggles.</dd>
     <dt>Right stick</dt><dd>The same for the bass.</dd>
     <dt>L1</dt><dd>Guitar part on / off (the rhythm keeps going; turn parts on and off as you play).</dd>
     <dt>R1</dt><dd>Bass part on / off.</dd>
     <dt>L2 (hold)</dt><dd>Palm mute. Hold it while pressing a chord button to flip that chord major ⇄ minor.</dd>
     <dt>R2 (hold)</dt><dd>Bend. Hold it while pressing a chord button to add the 7th; L2 + R2 + a chord button makes it sus4.</dd>
     <dt>START (tap)</dt><dd>Start or stop the rhythm. Chord changes land on the next beat (or group in odd meters).</dd>
-    <dt>START (hold)</dt><dd>Settings: rhythm, guitar part, bass part, tempo, chord changes, guitar tuning, bass tuning, chord type, scale, key, ring time, brightness, reverb and look.</dd>
+    <dt>START (hold)</dt><dd>Settings: rhythm, guitar part, bass part, tempo, chord changes, guitar tuning, bass tuning, chord type, scale, key, ring time, brightness, reverb, what the sticks do (wiggle, strum, or strum + wiggle) and look.</dd>
     <dt>SELECT</dt><dd>Next look: Ivory, Sunburst, Midnight, Seafoam, Neon, Blueprint.</dd>
   </dl>
   <h2>Parts</h2>
@@ -479,7 +479,7 @@ header p { margin: 0; color: var(--page-dim); font-size: 15px; line-height: 1.45
 class StringBank {
   constructor(sr) {
     this.sr = sr; this.n = 14; this.S = [];
-    for (let i = 0; i < this.n; i++) this.S.push({ buf: new Float32Array(4096), w: 0, D: 100, lp: 0, g: 0.996, energy: 0, f: 110 });
+    for (let i = 0; i < this.n; i++) this.S.push({ buf: new Float32Array(4096), w: 0, D: 100, lp: 0, g: 0.996, energy: 0, f: 110, bn: 1 });
     this.p = { t60: 4, damp: 0.5, mute: 0, bend: 0, buzz: 0, pos: 0.15 };
     this.bendNow = 1; this.queue = []; this.t = 0;
   }
@@ -504,13 +504,12 @@ class StringBank {
   }
   process(L, R, n) {
     const p = this.p;
-    const target = Math.pow(2, p.bend / 12);
     for (let i = 0; i < n; i++) { L[i] = 0; R[i] = 0; }
     this.queue.sort((a, b) => a.at - b.at);
     while (this.queue.length && this.queue[0].at <= this.t + n) { const k = this.queue.shift(); this.pluck(k.s, k.f, k.v); }
-    this.bendNow += (target - this.bendNow) * 0.04;
     for (let s = 0; s < this.n; s++) {
       const st = this.S[s];
+      st.bn += (Math.pow(2, (p.bend + (p.sb ? p.sb[s] || 0 : 0)) / 12) - st.bn) * 0.25;
       if (st.energy < 0.0005) continue;
       const pan = s >= 12 ? 0 : ((s % 6) / 5 - 0.5) * 0.8, gl = Math.cos((pan + 1) * Math.PI / 4), gr = Math.sin((pan + 1) * Math.PI / 4);
       const t60 = p.mute ? 0.3 : p.t60 * (s >= 12 ? 1.5 : 1) * (1 - 0.4 * (st.f / 2000));
@@ -518,7 +517,7 @@ class StringBank {
       const damp = p.mute ? 0.15 : 0.25 + 0.7 * p.damp;
       let e = 0;
       for (let i = 0; i < n; i++) {
-        const D = Math.max(2, this.sr / (st.f * this.bendNow) - 0.5);
+        const D = Math.max(2, this.sr / (st.f * st.bn) - 0.5);
         let rp = st.w - D; while (rp < 0) rp += 4096;
         const i0 = Math.floor(rp), fr = rp - i0;
         const x = st.buf[i0 & 4095] * (1 - fr) + st.buf[(i0 + 1) & 4095] * fr;
@@ -636,9 +635,10 @@ class StringBank {
     { k: 'ring', name: 'Ring time', min: 0.3, max: 2, step: 0.1, fmt: v => '×' + v.toFixed(1) },
     { k: 'bright', name: 'Brightness', min: 0, max: 1, step: 0.1, fmt: pct },
     { k: 'verb', name: 'Reverb', min: 0, max: 1, step: 0.1, fmt: pct },
+    { k: 'sticks', name: 'Sticks', opts: ['wiggle', 'strum', 'strum + wiggle'] },
     { k: 'theme', name: 'Look', opts: THEMES },
   ];
-  const S = { rhythm: 0, gstyle: 0, bstyle: 1, bpm: 100, quant: 1, gtune: 0, btune: 0, chord: 0, scale: 0, root: 0, ring: 1, bright: 0.5, verb: 0.3, theme: 0, octave: 0, speed: 1 };
+  const S = { rhythm: 0, gstyle: 0, bstyle: 1, bpm: 100, quant: 1, gtune: 0, btune: 0, chord: 0, scale: 0, root: 0, ring: 1, bright: 0.5, verb: 0.3, theme: 0, sticks: 0, octave: 0, speed: 1 };
   try { Object.assign(S, JSON.parse(localStorage.getItem('doubleneck-settings') || '{}')); } catch (_) {}
   const saveS = () => { try { localStorage.setItem('doubleneck-settings', JSON.stringify(S)); } catch (_) {} };
   const state = { started: false, toast: '', toastUntil: 0, page: false, cursor: 0, startHeld: false, startAt: 0, used: false, chord: 0, playing: false,
@@ -904,7 +904,16 @@ registerProcessor('strum-proc', StrumProc);`;
     if (y > prev) order.reverse();
     order.forEach((s, i) => pluck(s, 0.35 + speed * 0.9, i * 0.004));
   }
-  function onStick() { sweep('L'); sweep('R'); }
+  const wig = { g: 0, b: 0, sent: '' };
+  const dz = v => Math.sign(v) * Math.max(0, Math.abs(v) - 0.12) / 0.88;
+  function wiggle() {
+    const mode = S.sticks, f = st => mode === 0 ? dz(st.x) * 0.6 + (dz(st.y) > 0 ? dz(st.y) * 2 : dz(st.y) * 1.5) : mode === 2 ? dz(st.x) * 0.6 : 0;
+    wig.g = f(H.sticks.L.v); wig.b = f(H.sticks.R.v);
+    const sb = new Array(14).fill(0); G_STRINGS.forEach(s => { sb[s] = wig.g; }); B_STRINGS.forEach(s => { sb[s] = wig.b; });
+    const key = wig.g.toFixed(3) + wig.b.toFixed(3);
+    if (key !== wig.sent) { wig.sent = key; send({ params: { sb } }); }
+  }
+  function onStick() { if (S.sticks !== 0) { sweep('L'); sweep('R'); } wiggle(); }
   function pageKey(b) {
     if (b === 'up') state.cursor = mod(state.cursor - 1, SET.length);
     if (b === 'down') state.cursor = mod(state.cursor + 1, SET.length);
@@ -978,7 +987,7 @@ registerProcessor('strum-proc', StrumProc);`;
     // strings, vibrating from the finger to the bridge
     g.globalAlpha = alpha;
     nk.strings.forEach((s, k) => {
-      const y = strY(nk, k), e = clamp((vis[s] || 0) * 4, 0, 1), xf = frets[s] ? fretX(frets[s]) : NUT, thick = clamp(2.6 - (opens[s] - 28) / 20, 0.7, 2.6);
+      const wb = nk.neck === 'g' ? wig.g : wig.b, y = strY(nk, k) - wb * 2.2, e = clamp((vis[s] || 0) * 4, 0, 1), xf = frets[s] ? fretX(frets[s]) : NUT, thick = clamp(2.6 - (opens[s] - 28) / 20, 0.7, 2.6);
       g.strokeStyle = strings[s] === null ? 'rgba(160,160,160,0.35)' : T.string; g.lineWidth = thick;
       if (T.glow && e > 0.05) { g.shadowColor = T.dot; g.shadowBlur = 10 * e; }
       g.beginPath(); g.moveTo(NUT, y); if (xf > NUT) g.lineTo(xf, y);
@@ -1000,6 +1009,7 @@ registerProcessor('strum-proc', StrumProc);`;
     // label with on/off
     txt(nk.label + ' · ' + nk.key + (nk.on ? ' ON' : ' OFF') + ' · ' + (nk.neck === 'g' ? G_STYLES[S.gstyle] : B_STYLES[S.bstyle]), NUT + 4, top - 5, 8.5, nk.on ? T.accent : T.dim, 'left', 700);
     // the pick, where the stick is
+    if (S.sticks === 0) return;
     const v = H.sticks[nk.stick].v.y, py = nk.y0 + (0.85 - clamp(v, -1.05, 1.05)) / 1.7 * (nk.y1 - nk.y0), px = BRIDGE - 34;
     g.fillStyle = nk.neck === 'g' ? T.accent : T.text; g.beginPath(); g.moveTo(px - 11, py); g.quadraticCurveTo(px - 9, py - 11, px + 3, py - 8); g.lineTo(px + 12, py); g.lineTo(px + 3, py + 8); g.quadraticCurveTo(px - 9, py + 11, px - 11, py); g.fill();
   }
@@ -1022,6 +1032,7 @@ registerProcessor('strum-proc', StrumProc);`;
     if (state.pending) chips.push('NEXT ' + chordName(state.pending.deg, state.pending.fl));
     if (H.isDown('l2')) chips.push(state.l2mod || H.isDown('r2') ? 'MAJ⇄MIN' : 'MUTE');
     if (H.isDown('r2')) chips.push(H.isDown('l2') ? 'SUS4' : state.r2mod ? '+7' : 'BEND');
+    if (Math.abs(wig.g) > 0.05 || Math.abs(wig.b) > 0.05) chips.push('~ ' + (Math.abs(wig.g) >= Math.abs(wig.b) ? 'guitar ' + (wig.g > 0 ? '+' : '') + wig.g.toFixed(1) : 'bass ' + (wig.b > 0 ? '+' : '') + wig.b.toFixed(1)));
     let cx = W - 16;
     chips.reverse().forEach(c => { g.font = `700 10px ${F.body}`; const w = g.measureText(c).width + 16; cx -= w; rr(cx, 22, w, 20, 4); g.fillStyle = T.accent; g.fill(); txt(c, cx + w / 2, 36, 10, T.outline ? '#14467a' : '#1b1208', 'center', 700); cx -= 6; });
     if (state.playing && state.stepNow >= 0) {
