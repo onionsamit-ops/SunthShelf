@@ -378,6 +378,15 @@ header p { margin: 0; color: var(--page-dim); font-size: 15px; line-height: 1.45
     <dt>L3 (click)</dt><dd>Finger drums: the 8 buttons become pads (kick, snare, hat, open hat, three toms, crash; or the darbuka and tapan sounds). R1 or R3 records what you play into the bar, snapped to the nearest 16th, and it loops with the groove; L1 clears it. Click L3 again for the groove controls.</dd>
   </dl>
   <p class="note">Fills alternate between a snare build and a roll round the toms. Settings also hold the drum tone (tight, natural, boomy), the drums' own room, swing, humanize (looser timing and dynamics) and a one-bar count-in of stick clicks.</p>
+  <h2>START + a button</h2>
+  <p class="note">Hold START and press a button for quick things (keep holding START without pressing anything to open settings):</p>
+  <dl class="map">
+    <dt>START + L1</dt><dd>Record a chord loop: it starts on the next bar; play your chords, press START + L1 again and the loop closes at the end of that bar. It then plays your chords by itself, so your hands are free.</dd>
+    <dt>START + R1</dt><dd>Chord loop on / off. Settings also have ready-made loops, one chord a bar: Balkan i–VII–VI–V, čoček i–iv–i–V, pop I–V–vi–IV, folk I–IV–V–IV, jazz ii–V–I, minor i–iv–v–i.</dd>
+    <dt>START + Y</dt><dd>Lead: the 8 buttons play the notes of the scale on the guitar neck (the yellow dot), L2 / R2 held for an octave down / up, and the left stick bends, slides and wiggles them. Great over a chord loop.</dd>
+    <dt>START + A</dt><dd>Guitar amp: clean, crunch, fuzz (the bass stays clean).</dd>
+    <dt>START + X</dt><dd>Tap tempo: tap a few times.</dd>
+  </dl>
   <h2>Parts</h2>
   <p class="note">Both necks follow one rhythm (4/4, 3/4, 6/8, 12/8, 5/8, 7/8 as 2+2+3 or 3+2+2, 8/8, 9/8, 11/8), each in its own style. Guitar: strum, strum 16ths, single strum, pick, Travis, chop. Bass: roots, root + fifth, line, strum, pick. So you can strum the guitar over a picked bass, pick both, or strum the bass under a picked guitar.</p>
   <h2>Tunings</h2>
@@ -535,9 +544,9 @@ class StringBank {
     }
     st.energy = Math.max(st.energy, v);
   }
-  process(L, R, n) {
+  process(L, R, n, L2, R2) {
     const p = this.p;
-    for (let i = 0; i < n; i++) { L[i] = 0; R[i] = 0; }
+    for (let i = 0; i < n; i++) { L[i] = 0; R[i] = 0; if (L2) { L2[i] = 0; R2[i] = 0; } }
     this.queue.sort((a, b) => a.at - b.at);
     while (this.queue.length && this.queue[0].at <= this.t + n) { const k = this.queue.shift(); this.pluck(k.s, k.f, k.v); }
     for (let s = 0; s < this.n; s++) {
@@ -545,6 +554,7 @@ class StringBank {
       st.bn += (Math.pow(2, (p.bend + (p.sb ? p.sb[s] || 0 : 0)) / 12) - st.bn) * 0.25;
       if (st.energy < 0.0005) continue;
       const pan = s >= 12 ? 0 : ((s % 6) / 5 - 0.5) * 0.8, gl = Math.cos((pan + 1) * Math.PI / 4), gr = Math.sin((pan + 1) * Math.PI / 4);
+      const OL = L2 && s >= 6 && s <= 9 ? L2 : L, OR = L2 && s >= 6 && s <= 9 ? R2 : R;
       const mu = Math.min(1, p.mute || 0), t60o = p.t60 * (s >= 12 ? 1.5 : 1) * (1 - 0.4 * (st.f / 2000)), t60 = t60o + (0.3 - t60o) * mu;
       const g = Math.pow(0.001, 1 / (Math.max(0.05, t60) * st.f));
       const dmo = 0.25 + 0.7 * p.damp, damp = dmo + (0.15 - dmo) * mu;
@@ -560,7 +570,7 @@ class StringBank {
         if (p.buzz > 0 && s < 12) { const th = 0.12; if (y > th) y = th + (y - th) * 0.35; else if (y < -th) y = -th + (y + th) * 0.35; }
         st.buf[st.w] = y; st.w = (st.w + 1) & 4095;
         const o = y * (p.buzz > 0 ? 1.3 : 1) * st.gn;
-        L[i] += o * gl; R[i] += o * gr;
+        OL[i] += o * gl; OR[i] += o * gr;
         const a = Math.abs(y); if (a > e) e = a;
       }
       st.energy = Math.max(e, st.energy * 0.5) * 0.999;
@@ -984,6 +994,12 @@ class StringBank {
     });
     return { ev, count };
   }
+  // ready-made chord loops, one chord per bar: [scale degree, 'maj' to force a major chord]
+  const PROGS = [
+    { name: 'Balkan i–VII–VI–V', seq: [[0], [6], [5], [4, 'maj']] }, { name: 'Čoček i–iv–i–V', seq: [[0], [3], [0], [4, 'maj']] },
+    { name: 'Pop I–V–vi–IV', seq: [[0], [4], [5], [3]] }, { name: 'Folk I–IV–V–IV', seq: [[0], [3], [4], [3]] },
+    { name: 'Jazz ii–V–I–I', seq: [[1], [4], [0], [0]] }, { name: 'Minor i–iv–v–i', seq: [[0], [3], [4], [0]] },
+  ];
   const THEMES = ['Ivory', 'Sunburst', 'Midnight', 'Seafoam', 'Neon', 'Blueprint'];
   const SET = [
     { k: 'rhythm', name: 'Rhythm', opts: RHYTHMS.map(r => r.name) },
@@ -1001,6 +1017,8 @@ class StringBank {
     { k: 'verb', name: 'Reverb', min: 0, max: 1, step: 0.1, fmt: pct },
     { k: 'stickL', name: 'Left stick', opts: null },
     { k: 'stickR', name: 'Right stick', opts: null },
+    { k: 'loop', name: 'Chord loop', opts: null },
+    { k: 'amp', name: 'Guitar amp', opts: ['clean', 'crunch', 'fuzz'] },
     { k: 'dkit', name: 'Drum kit', opts: null },
     { k: 'dstyle', name: 'Drums', opts: null },
     { k: 'drummer', name: 'Drummer', opts: ['steady', 'varies + fills'] },
@@ -1012,15 +1030,17 @@ class StringBank {
     { k: 'human', name: 'Humanize', min: 0, max: 1, step: 0.1, fmt: pct },
     { k: 'countin', name: 'Count-in', opts: ['off', 'one bar'] },
   ];
-  const S = { rhythm: 0, gstyle: 0, bstyle: 1, bpm: 100, quant: 1, gtune: 0, btune: 0, chord: 0, scale: 0, root: 0, ring: 1, bright: 0.5, verb: 0.3, theme: 0, stickL: 0, stickR: 0, dkit: 0, dstyle: 0, drummer: 1, dtone: 1, droom: 0.25, swing: 0, human: 0.3, countin: 0, dinten: 2, dlevel: 0.7, dtune: 0, octave: 0, speed: 1 };
+  const S = { rhythm: 0, gstyle: 0, bstyle: 1, bpm: 100, quant: 1, gtune: 0, btune: 0, chord: 0, scale: 0, root: 0, ring: 1, bright: 0.5, verb: 0.3, theme: 0, stickL: 0, stickR: 0, loop: 0, amp: 0, dkit: 0, dstyle: 0, drummer: 1, dtone: 1, droom: 0.25, swing: 0, human: 0.3, countin: 0, dinten: 2, dlevel: 0.7, dtune: 0, octave: 0, speed: 1 };
   try { Object.assign(S, JSON.parse(localStorage.getItem('doubleneck-settings') || '{}')); } catch (_) {}
   if (S.sticks !== undefined) { S.stickL = S.stickR = S.sticks === 2 ? 2 : S.sticks; delete S.sticks; }
+  let myLoop = null; try { myLoop = JSON.parse(localStorage.getItem('doubleneck-loop') || 'null'); } catch (_) {}
   const saveS = () => { try { localStorage.setItem('doubleneck-settings', JSON.stringify(S)); } catch (_) {} };
-  const state = { started: false, toast: '', toastUntil: 0, page: false, cursor: 0, startHeld: false, startAt: 0, used: false, chord: 0, playing: false, view: 'neck',
+  const state = { started: false, toast: '', toastUntil: 0, page: false, cursor: 0, startHeld: false, startAt: 0, used: false, chord: 0, playing: false, view: 'neck', barN: -1, curI: 0, lead: false, leadAt: 0, leadK: -1, leadF: 0, leadSlot: 10, leadM: 60, taps: [], loopRec: null, lastLoop: 2,
     flavor: { flip: false, sev: false }, pending: null, l2mod: false, r2mod: false, stepNow: -1, gOn: true, bOn: true };
   function flash(m) { state.toast = m; state.toastUntil = performance.now() + 1200; }
   const CHORDS = ['triads', 'sevenths', 'sus4', 'power', 'add9', 'sus2', 'sixths'];
   SET.find(s => s.k === 'stickL').opts = STICK_MODES; SET.find(s => s.k === 'stickR').opts = STICK_MODES;
+  SET.find(s => s.k === 'loop').opts = ['off', 'my recording', ...PROGS.map(p => p.name)];
   SET.find(s => s.k === 'dstyle').opts = DRUM_STYLES; SET.find(s => s.k === 'dkit').opts = DRUM_KITS;
   SET.find(s => s.k === 'chord').opts = CHORDS; SET.find(s => s.k === 'scale').opts = SCALES.map(s => s.name);
   SET.forEach(s => { if (s.opts && !(S[s.k] >= 0 && S[s.k] < s.opts.length)) S[s.k] = 0; });
@@ -1035,6 +1055,7 @@ class StringBank {
     if (pick === 'add9') extra.push(2);
     if (pick === 'sixths') extra.push(9);
     const sus = pick === 'sus4' ? 5 : pick === 'sus2' ? 2 : 0;
+    if (fl.maj && (near(third, 3) || near(third, 4))) { third = 4; fifth = 7; }
     const maj = near(third, 4), min = near(third, 3);
     if (fl.flip && fl.sev) { third = 5; fifth = 7; }                                   // both shoulders: sus4
     else if (fl.flip && sus) { /* L2 resolves a sus chord to the scale's own triad */ }
@@ -1108,7 +1129,7 @@ class StringBank {
     return best;
   }
   // ---------------------------------------------------------------- audio
-  let fxIn = null;
+  let fxIn = null, ampIn = null, amp = null;
   let ctx = null, send = () => {}, vis = new Array(14).fill(0), bodyIn, bodyFilters = [], verbGain, master;
   async function ensureAudio() {
     if (ctx) { if (ctx.state === 'suspended') ctx.resume().catch(() => {}); return; }
@@ -1123,28 +1144,47 @@ class StringBank {
     master.connect(comp); master.connect(conv); conv.connect(verbGain); verbGain.connect(comp); comp.connect(ctx.destination);
     fxIn = SM.makeFx(ctx, master);
     setBody();
+    ampIn = makeAmp();
     try {
       if (!ctx.audioWorklet) throw new Error('no worklet');
       const code = ENGINE_SRC + `
 class StrumProc extends AudioWorkletProcessor {
   constructor() { super(); this.b = new StringBank(sampleRate); this.k = 0; this.port.onmessage = e => this.b.set(e.data); }
-  process(ins, outs) { const o = outs[0]; this.b.f0 = currentFrame - this.b.t; this.b.process(o[0], o[1] || o[0], o[0].length); if (++this.k % 8 === 0) this.port.postMessage(this.b.vis()); return true; }
+  process(ins, outs) { const o = outs[0], q = outs[1]; this.b.f0 = currentFrame - this.b.t; this.b.process(o[0], o[1] || o[0], o[0].length, q && q[0], q && (q[1] || q[0])); if (++this.k % 8 === 0) this.port.postMessage(this.b.vis()); return true; }
 }
 registerProcessor('strum-proc', StrumProc);`;
       await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([code], { type: 'application/javascript' })));
-      const node = new AudioWorkletNode(ctx, 'strum-proc', { numberOfInputs: 0, outputChannelCount: [2] });
+      const node = new AudioWorkletNode(ctx, 'strum-proc', { numberOfInputs: 0, numberOfOutputs: 2, outputChannelCount: [2, 2] });
       node.port.onmessage = e => { vis = e.data; };
       send = q => node.port.postMessage(q);
-      node.connect(bodyIn);
+      node.connect(ampIn, 0); node.connect(bodyIn, 1);
     } catch (e) {
       const Bank = new Function(ENGINE_SRC + '\nreturn StringBank;')(), bank = new Bank(ctx.sampleRate);
-      const node = ctx.createScriptProcessor(1024, 0, 2); let k = 0;
-      node.onaudioprocess = ev => { bank.f0 = Math.round(ev.playbackTime * ctx.sampleRate) - bank.t; const L = ev.outputBuffer.getChannelData(0), R = ev.outputBuffer.getChannelData(1); for (let o = 0; o < L.length; o += 128) bank.process(L.subarray(o, o + 128), R.subarray(o, o + 128), 128); if (++k % 2 === 0) vis = bank.vis(); };
-      send = q => bank.set(q); node.connect(bodyIn);
+      const node = ctx.createScriptProcessor(1024, 0, 4); let k = 0;
+      node.onaudioprocess = ev => { bank.f0 = Math.round(ev.playbackTime * ctx.sampleRate) - bank.t; const ch = c => ev.outputBuffer.getChannelData(c), L = ch(0), R = ch(1), L2 = ch(2), R2 = ch(3); for (let o = 0; o < L.length; o += 128) bank.process(L.subarray(o, o + 128), R.subarray(o, o + 128), 128, L2.subarray(o, o + 128), R2.subarray(o, o + 128)); if (++k % 2 === 0) vis = bank.vis(); };
+      const split = ctx.createChannelSplitter(4), mA = ctx.createChannelMerger(2), mB = ctx.createChannelMerger(2);
+      node.connect(split); split.connect(mA, 0, 0); split.connect(mA, 1, 1); split.connect(mB, 2, 0); split.connect(mB, 3, 1); mA.connect(ampIn); mB.connect(bodyIn);
+      send = q => bank.set(q);
     }
     params();
     setInterval(tick, 10);
     makeDrums().catch(e => console.error(e));
+  }
+  // the guitar amp: clean, crunch or fuzz, then a speaker cabinet
+  const AMPS = ['clean', 'crunch', 'fuzz'];
+  function makeAmp() {
+    const pre = ctx.createGain(), sh = ctx.createWaveShaper(), mid = ctx.createBiquadFilter(), lp = ctx.createBiquadFilter(), hp = ctx.createBiquadFilter(), post = ctx.createGain();
+    mid.type = 'peaking'; mid.frequency.value = 1400; mid.Q.value = 0.9; lp.type = 'lowpass'; lp.Q.value = 0.7; hp.type = 'highpass'; hp.frequency.value = 85;
+    pre.connect(sh); sh.connect(mid); mid.connect(hp); hp.connect(lp); lp.connect(post); post.connect(bodyIn);
+    sh.oversample = '2x';
+    amp = { pre, sh, mid, lp, post }; setAmp(); return pre;
+  }
+  function setAmp() {
+    if (!amp) return;
+    const m = AMPS[S.amp] || 'clean', curve = (k, hard) => { const c = new Float32Array(1024); for (let i = 0; i < 1024; i++) { const x = i / 511.5 - 1; c[i] = hard ? Math.max(-0.9, Math.min(0.9, x * k)) * (1 - 0.1 * x * x) : Math.tanh(x * k) / Math.tanh(k); } return c; };
+    if (m === 'clean') { amp.sh.curve = null; amp.pre.gain.value = 1; amp.post.gain.value = 1; amp.lp.frequency.value = 12000; amp.mid.gain.value = 0; }
+    if (m === 'crunch') { amp.sh.curve = curve(3, false); amp.pre.gain.value = 3.2; amp.post.gain.value = 0.42; amp.lp.frequency.value = 5200; amp.mid.gain.value = 3; }
+    if (m === 'fuzz') { amp.sh.curve = curve(14, true); amp.pre.gain.value = 9; amp.post.gain.value = 0.26; amp.lp.frequency.value = 3600; amp.mid.gain.value = 6; }
   }
   function setBody() {
     if (!ctx) return;
@@ -1156,7 +1196,7 @@ registerProcessor('strum-proc', StrumProc);`;
   }
   function params() {
     const I = INST();
-    send({ params: { t60: I.t60 * S.ring * 1.6, damp: clamp(I.damp * (0.6 + 0.8 * S.bright) * (SM ? SM.out.bright : 1), 0.05, 0.98), pos: SM && SM.out.pos !== null ? SM.out.pos : I.pos, buzz: I.buzz, mute: Math.max(H.isDown('l2') && !state.l2mod ? 1 : 0, SM ? SM.out.mute : 0), bend: H.isDown('r2') && !state.r2mod ? 2 : 0 } });
+    send({ params: { t60: I.t60 * S.ring * 1.6, damp: clamp(I.damp * (0.6 + 0.8 * S.bright) * (SM ? SM.out.bright : 1), 0.05, 0.98), pos: SM && SM.out.pos !== null ? SM.out.pos : I.pos, buzz: I.buzz, mute: Math.max(H.isDown('l2') && !state.l2mod && !state.lead ? 1 : 0, SM ? SM.out.mute : 0), bend: H.isDown('r2') && !state.r2mod && !state.lead ? 2 : 0 } });
   }
 
   // ---------------------------------------------------------------- the two necks: pitch and fret of every string
@@ -1199,6 +1239,8 @@ registerProcessor('strum-proc', StrumProc);`;
   }
   function setChord(deg, quiet, fl) {
     if (fl) state.flavor = fl;
+    const LR = state.loopRec;
+    if (LR && LR.active && state.playing) { const bar = state.barN - LR.start, i = state.curI; LR.ev = LR.ev.filter(e => !(e.bar === bar && e.i === i)); LR.ev.push({ bar, i, deg, fl: fl || state.flavor }); }
     state.chord = deg; layout(deg);
   }
 
@@ -1223,7 +1265,24 @@ registerProcessor('strum-proc', StrumProc);`;
     }
   }
   function groupSize(i) { const c = parts.g.count; let a = i; while (a > 0 && c[a] !== '1') a--; let b = i + 1; while (b < c.length && c[b] !== '1') b++; return (b - a) / 2; }
+  function loopEventAt(bar, i) {
+    if (S.loop === 1 && myLoop && myLoop.len) { const b = mod(bar, myLoop.len); return myLoop.ev.find(e => e.bar === b && e.i === i); }
+    if (S.loop >= 2 && i === 0) { const P = PROGS[S.loop - 2], e = P.seq[mod(bar, P.seq.length)]; return { deg: e[0], fl: { flip: false, sev: false, maj: e[1] === 'maj' } }; }
+    return null;
+  }
   function playStep(i, T, stepS) {
+    state.curI = i;
+    if (i === 0) {
+      state.barN++;
+      const R0 = state.loopRec;
+      if (R0 && R0.armed) { state.loopRec = { active: true, start: state.barN, ev: [{ bar: 0, i: 0, deg: state.chord, fl: state.flavor }] }; flash('Recording the chord loop'); }
+      else if (R0 && R0.stopping) {
+        myLoop = { len: Math.max(1, state.barN - R0.start), ev: R0.ev }; state.loopRec = null; S.loop = 1; saveS();
+        try { localStorage.setItem('doubleneck-loop', JSON.stringify(myLoop)); } catch (_) {}
+        flash('Chord loop: ' + myLoop.len + (myLoop.len > 1 ? ' bars' : ' bar'));
+      }
+    }
+    if (S.loop && !(state.loopRec && state.loopRec.active)) { const e = loopEventAt(state.barN, i); if (e) { state.pending = null; setChord(e.deg, true, e.fl); } }
     const lead = Math.max(0, (T - ctx.currentTime) * 1000), step = stepS * 1000;
     if (state.pending && parts.g.count[i] === '1') { const q = state.pending; state.pending = null; setChord(q.deg, true, q.fl); }
     setTimeout(() => { state.stepNow = i; }, lead);
@@ -1256,9 +1315,10 @@ registerProcessor('strum-proc', StrumProc);`;
   function onDown(b) {
     first();
     if (state.page) { pageKey(b); return; }
-    if (state.startHeld && b !== 'start') state.used = true;
+    if (state.startHeld && b !== 'start') { state.used = true; shift(b); return; }
     if (b === 'select') { state.view = state.view === 'drums' ? 'neck' : 'drums'; flash(state.view === 'drums' ? 'Drums' : 'Double Neck'); return; }
     if (state.view === 'drums' && b !== 'start') { drumDown(b); return; }
+    if (NOTE_BTNS.includes(b) && state.lead) { playLead(NOTE_BTNS.indexOf(b)); return; }
     if (NOTE_BTNS.includes(b)) {
       const deg = NOTE_BTNS.indexOf(b), fl = { flip: H.isDown('l2'), sev: H.isDown('r2') };
       if (fl.flip) state.l2mod = true;
@@ -1278,11 +1338,44 @@ registerProcessor('strum-proc', StrumProc);`;
     if (b === 'r2') state.r2mod = false;
     if (b === 'l2' || b === 'r2') params();
   }
+  // START held + a button: quick functions without opening settings
+  function shift(b) {
+    if (b === 'l1') {
+      if (!state.playing) { flash('Start the band, then record'); return; }
+      const R0 = state.loopRec;
+      if (!R0) { state.loopRec = { armed: true }; flash('Chord loop records from the next bar'); }
+      else if (R0.armed) { state.loopRec = null; flash('Cancelled'); }
+      else if (R0.active) { R0.stopping = true; flash('Loop closes at the end of this bar'); }
+    }
+    if (b === 'r1') { if (S.loop) { state.lastLoop = S.loop; S.loop = 0; flash('Chord loop off'); } else { S.loop = state.lastLoop || 2; if (S.loop === 1 && !myLoop) S.loop = 2; flash('Chord loop: ' + SET.find(x => x.k === 'loop').opts[S.loop]); } saveS(); }
+    if (b === 'y') { state.lead = !state.lead; flash(state.lead ? 'Lead: buttons play notes' : 'Chords'); SM.update(); }
+    if (b === 'a') { S.amp = (S.amp + 1) % AMPS.length; saveS(); setAmp(); flash('Amp: ' + AMPS[S.amp]); }
+    if (b === 'x') {                                          // tap tempo
+      const t = performance.now(); state.taps = state.taps.filter(x => t - x < 2000); state.taps.push(t);
+      if (state.taps.length >= 2) { const d = state.taps.slice(-4), avg = (d[d.length - 1] - d[0]) / (d.length - 1); S.bpm = clamp(Math.round(60000 / avg), 50, 240); saveS(); flash(S.bpm + ' bpm'); } else flash('Tap again');
+    }
+    if (b === 'select') { state.view = state.view === 'drums' ? 'neck' : 'drums'; }
+  }
+  // lead: the buttons play the scale on the guitar neck, L2 / R2 held for an octave down / up
+  const leadPitch = new Array(14).fill(null);
+  function leadNote(deg) {
+    const oct = H.isDown('r2') ? 1 : H.isDown('l2') ? -1 : 0;
+    return 52 + mod(S.root - 4, 12) + semAt(deg) + 12 * oct;
+  }
+  function playLead(deg) {
+    const m = leadNote(deg), open = gOpen();
+    let k = -1, f = 0;
+    for (let q = 5; q >= 0; q--) { const ff = m - open[q]; if (ff >= -0.01 && ff <= 7.01) { k = q; f = ff; break; } }
+    if (k < 0) { k = m > open[5] ? 5 : 0; f = Math.max(0, m - open[k]); }
+    const slot = 10 + (state.leadSlot = (state.leadSlot + 1) % 4);
+    leadPitch[slot] = m; Object.assign(state, { leadAt: performance.now(), leadK: k, leadF: f, leadSlotNow: slot, leadM: m });
+    pluck(slot, 0.9, 0, m); SM.update();
+  }
   function onUp(b) {
     if (b === 'start') {
       const was = state.startHeld; state.startHeld = false;
       if (was && !state.used && !state.page) {
-        state.playing = !state.playing; pat.i = 0; pat.next = ctx ? ctx.currentTime + 0.03 : 0; state.pending = null; state.stepNow = -1; drum.barN = -1;
+        state.playing = !state.playing; pat.i = 0; pat.next = ctx ? ctx.currentTime + 0.03 : 0; state.pending = null; state.stepNow = -1; drum.barN = -1; state.barN = -1; if (!state.playing) state.loopRec = null;
         pat.count = state.playing && S.countin ? parts.g.ev.length : 0;
         flash(state.playing ? RHYTHMS[S.rhythm].name : 'Stopped');
       }
@@ -1306,10 +1399,10 @@ registerProcessor('strum-proc', StrumProc);`;
   const scaleNotes = () => { const out = []; for (let o = 1; o < 9; o++) steps().forEach(st => out.push(S.root + st + 12 * o)); return out.sort((a, b) => a - b); };
   var SM = createStickModes({
     H: { get sticks() { return H.sticks; } }, send: q => send(q), mode: side => side === 'L' ? S.stickL : S.stickR,
-    groupStrings: side => side === 'L' ? G_STRINGS : B_STRINGS,
+    groupStrings: side => side === 'L' ? (state.lead ? [10, 11, 12, 13] : G_STRINGS) : B_STRINGS,
     voices: side => voicesOf(side === 'L' ? 'g' : 'b').map(s => [s]),
     pluckVoice: (vc, v) => vc.forEach(s => pluck(s, v)), pluck: (s, v, d = 0, m) => pluck(s, v, d, m),
-    pitch: s => strings[s], ringing: s => (vis[s] || 0) > 0.002,
+    pitch: s => strings[s] ?? leadPitch[s], ringing: s => (vis[s] || 0) > 0.002,
     tremolo: (side, v) => { const V = voicesOf(side === 'L' ? 'g' : 'b'); if (V.length) pluck(V[V.length - 1], v); },
     strum: (side, dir, v) => strum(side === 'L' ? 'g' : 'b', dir, v), sweep: side => sweep(side), bendUp: () => 2, scaleNotes,
     onTone: () => { params(); SM.applyFx(S.bpm); },
@@ -1326,7 +1419,7 @@ registerProcessor('strum-proc', StrumProc);`;
     const s = SET[row];
     if (s.opts) S[s.k] = mod(S[s.k] + dir, s.opts.length);
     else { const v = Math.round((S[s.k] + dir * s.step) * 100) / 100; S[s.k] = s.wrap ? (v > s.max ? s.min : v < s.min ? s.max : v) : clamp(v, s.min, s.max); }
-    saveS(); rebuildParts(); setChord(state.chord, true); setBody(); params();
+    saveS(); rebuildParts(); setChord(state.chord, true); setBody(); setAmp(); params();
   }
   function first() { ensureAudio(); state.started = true; }
   const H = createHandheld({ onDown, onUp, onFirst: first, onStick });
@@ -1406,6 +1499,12 @@ registerProcessor('strum-proc', StrumProc);`;
     });
     g.globalAlpha = 1;
     // label with on/off
+    if (nk.neck === 'g' && state.lead && state.leadK >= 0) {      // the lead note on the guitar neck
+      const age = (now - state.leadAt) / 1000, a = clamp(1.4 - age * 0.5, 0.3, 1), y = strY(nk, state.leadK) - (SM.out.sb[state.leadSlotNow] || 0) * 2.2;
+      const xa = fretX(state.leadF || 0.001), xb = fretX(Math.max(0, (state.leadF || 0) - 1)), x = state.leadF > 0.01 ? xa - Math.min(9, (xa - xb) * 0.45) : NUT + 8;
+      g.globalAlpha = a; g.fillStyle = T.accent; g.beginPath(); g.arc(x, y, 9, 0, 6.2832); g.fill(); g.globalAlpha = 1;
+      txt(noteName(state.leadM), x, y + 3, 7.5, '#000', 'center', 700);
+    }
     txt(nk.label + ' · ' + nk.key + (nk.on ? ' ON' : ' OFF') + ' · ' + (nk.neck === 'g' ? G_STYLES[S.gstyle] : B_STYLES[S.bstyle]), NUT + 4, top - 5, 8.5, nk.on ? T.accent : T.dim, 'left', 700);
     // the pick, where the stick is
     if (![1, 2, 8].includes(nk.stick === 'L' ? S.stickL : S.stickR)) return;
@@ -1572,11 +1671,15 @@ registerProcessor('strum-proc', StrumProc);`;
     } else {
     NECKS().forEach(nk => drawNeck(nk, now, T));
     // header: chord, tunings, key
-    txt(chordName(state.chord, state.flavor), 18, 44, 34, T.text, 'left', 700, F.display);
+    txt(state.lead ? noteName(state.leadM) + '  over ' + chordName(state.chord, state.flavor) : chordName(state.chord, state.flavor), 18, 44, state.lead ? 28 : 34, T.text, 'left', 700, F.display);
     }
     if (!drumsView) txt(`${NAMES[S.root]} ${SCALES[S.scale].name.replace(/^(Maqam|Makam) /, '').toLowerCase()} · ${ROMAN[state.chord]} · ${G_TUNINGS[S.gtune].name} / bass ${S.btune === 0 ? B_TUNINGS[G_TUNINGS[S.gtune].bass].name : B_TUNINGS[S.btune - 1].name}`, 18, 62, 10, T.accent, 'left', 700);
     const chips = [];
     if (state.playing) chips.push('▶ ' + RHYTHMS[S.rhythm].name + ' ' + S.bpm);
+    if (state.loopRec) chips.push(state.loopRec.armed ? 'LOOP: NEXT BAR' : state.loopRec.stopping ? 'LOOP: CLOSING' : '● REC LOOP ' + (state.barN - state.loopRec.start + 1));
+    else if (S.loop && state.playing) chips.push('LOOP ' + (S.loop === 1 ? (myLoop ? mod(state.barN, myLoop.len) + 1 + '/' + myLoop.len : '') : mod(state.barN, 4) + 1 + '/4'));
+    if (S.amp) chips.push(AMPS[S.amp].toUpperCase());
+    if (state.lead) chips.push('LEAD');
     if (state.pending) chips.push('NEXT ' + chordName(state.pending.deg, state.pending.fl));
     if (H.isDown('l2')) chips.push(state.l2mod || H.isDown('r2') ? 'MAJ⇄MIN' : 'MUTE');
     if (H.isDown('r2')) chips.push(H.isDown('l2') ? 'SUS4' : state.r2mod ? '+7' : 'BEND');
@@ -1594,12 +1697,20 @@ registerProcessor('strum-proc', StrumProc);`;
     // the eight chord buttons
     const ty = 312, tw = (W - 32 - 7 * 5) / 8;
     if (!drumsView) NOTE_BTNS.forEach((b, i) => {
+      if (state.lead) { const x0 = 16 + i * (tw + 5), m = leadNote(i), on = Math.abs(m - state.leadM) < 0.01 && now - state.leadAt < 400; rr(x0, ty, tw, 38, 5); g.fillStyle = on ? T.accent : 'rgba(0,0,0,0.45)'; g.fill(); g.strokeStyle = T.dim; g.lineWidth = 1; g.stroke(); txt(GLYPH[b] + ' ' + (i + 1), x0 + tw / 2, ty + 13, 8, on ? '#000' : T.dim, 'center', 700); txt(noteName(m), x0 + tw / 2, ty + 31, 16, on ? '#000' : T.text, 'center', 700, F.display); return; }
       const x0 = 16 + i * (tw + 5), on = state.chord === i;
       rr(x0, ty, tw, 38, 5); g.fillStyle = on ? T.accent : 'rgba(0,0,0,0.45)'; g.fill(); g.strokeStyle = T.dim; g.lineWidth = 1; g.stroke();
       txt(GLYPH[b] + ' ' + ROMAN[i], x0 + tw / 2, ty + 13, 8, on ? '#1b1208' : T.dim, 'center', 700);
       const live = (H.isDown('l2') || H.isDown('r2')) ? { flip: H.isDown('l2'), sev: H.isDown('r2') } : on ? state.flavor : NO_FLAVOR, nm = chordName(i, live);
       txt(nm, x0 + tw / 2, ty + 31, nm.length > 6 ? 10 : nm.length > 4 ? 12 : 16, on ? '#1b1208' : T.text, 'center', 700, F.display);
     });
+    if (state.startHeld && !state.page && now - state.startAt > 140) {
+      rr(70, 70, 340, 178, 8); g.fillStyle = 'rgba(8,10,14,0.95)'; g.fill(); g.strokeStyle = T.accent; g.lineWidth = 1; g.stroke();
+      txt('START +', 90, 98, 18, T.text, 'left', 700, F.display); txt('keep holding for settings', 390, 96, 9, T.dim, 'right', 600);
+      const recTxt = !state.loopRec ? 'record a chord loop' : state.loopRec.armed ? 'cancel' : 'close the loop';
+      [['L1', recTxt], ['R1', 'chord loop ' + (S.loop ? 'off' : 'on')], ['Y', state.lead ? 'back to chords' : 'lead: play notes'], ['A', 'amp: ' + AMPS[(S.amp + 1) % AMPS.length]], ['X', 'tap tempo (' + S.bpm + ')']]
+        .forEach(([k, v], j) => { txt(k, 100, 124 + j * 23, 12, T.accent, 'left', 700); txt(v, 140, 124 + j * 23, 12, T.text, 'left', 600); });
+    }
     if (state.page) {
       rr(40, 14, 400, 332, 8); g.fillStyle = 'rgba(14,10,8,0.96)'; g.fill(); g.strokeStyle = T.accent; g.lineWidth = 1; g.stroke();
       txt('Settings', 62, 46, 26, T.text, 'left', 700, F.display); txt('▲▼ choose · ◀▶ change · B close', 420, 44, 10, T.dim, 'right', 600);
