@@ -316,8 +316,8 @@ header p { margin: 0; color: var(--page-dim); font-size: 15px; line-height: 1.45
         <button class="a" data-btn="a">A</button>
         <button class="b" data-btn="b">B</button>
       </div>
-      <div class="stick-wrap"><div class="stick" id="stickL"><div class="knob"></div></div><div class="stick-label">STRUM: push up / down across the strings</div></div>
-      <div class="stick-wrap"><div class="stick" id="stickR"><div class="knob"></div></div><div class="stick-label">BASS NECK · HIGH STRINGS · TREMOLO</div></div>
+      <div class="stick-wrap"><div class="stick" id="stickL"><div class="knob"></div></div><div class="stick-label">WIGGLE (vibrato · bend) · or strum</div></div>
+      <div class="stick-wrap"><div class="stick" id="stickR"><div class="knob"></div></div><div class="stick-label">WIGGLE BASS / HIGH · WIDE BEND (saz, sitar, oud)</div></div>
       <div class="menu">
         <div class="pill-wrap"><button class="pill" data-btn="select" aria-label="Select: next instrument (harp, guitar + bass, koto, sitar, saz ×2, oud)"></button><span class="pill-label">INSTRUMENT</span></div>
         <div class="pill-wrap"><button class="pill" data-btn="start" aria-label="Start: tap to start or stop the pattern, hold for settings"></button><span class="pill-label">PATTERN · SET</span></div>
@@ -341,8 +341,9 @@ header p { margin: 0; color: var(--page-dim); font-size: 15px; line-height: 1.45
   <h2>Controls</h2>
   <dl class="map">
     <dt>◀ ▼ ▶ ▲ Y B A X</dt><dd>The 8 chords of the key (I to VII and I an octave up), or the 8 notes of the scale on the saz, sitar and oud.</dd>
-    <dt>Left stick</dt><dd>Push it up and down across the strings of the main neck to strum. Faster is louder.</dd>
-    <dt>Right stick</dt><dd>Up and down: the bass neck (guitar), the high strings (harp, koto), or a tremolo on the melody note (saz, sitar, oud).</dd>
+    <dt>Left stick</dt><dd>Wiggle the ringing notes: side to side for vibrato, up to bend up (about a whole tone), down to dip. It moves the main strings: the guitar neck, the low strings of the harp and koto, the melody note on the saz, sitar and oud.</dd>
+    <dt>Right stick</dt><dd>The same for the bass neck (guitar) or the high strings (harp, koto). On the saz, sitar and oud it's a wide bend of the melody note, up to 4 semitones, like a sitar meend.</dd>
+    <dt>Sticks setting</dt><dd>wiggle (above), strum (push the sticks up and down across the strings; on the saz, sitar and oud the right stick is a tremolo), or strum + wiggle (up and down strums, side to side wiggles).</dd>
     <dt>L1 / R1</dt><dd>Strum down / up in one go.</dd>
     <dt>L2 (hold)</dt><dd>Palm mute. On chord instruments, hold it while pressing a chord button to flip that chord major ⇄ minor.</dd>
     <dt>R2 (hold)</dt><dd>Bend the strings up. On chord instruments, hold it while pressing a chord button to add the 7th; L2 + R2 + a chord button makes it sus4.</dd>
@@ -482,7 +483,7 @@ header p { margin: 0; color: var(--page-dim); font-size: 15px; line-height: 1.45
 class StringBank {
   constructor(sr) {
     this.sr = sr; this.n = 14; this.S = [];
-    for (let i = 0; i < this.n; i++) this.S.push({ buf: new Float32Array(4096), w: 0, D: 100, lp: 0, g: 0.996, energy: 0, f: 110 });
+    for (let i = 0; i < this.n; i++) this.S.push({ buf: new Float32Array(4096), w: 0, D: 100, lp: 0, g: 0.996, energy: 0, f: 110, bn: 1 });
     this.p = { t60: 4, damp: 0.5, mute: 0, bend: 0, buzz: 0, pos: 0.15 };
     this.bendNow = 1; this.queue = []; this.t = 0;
   }
@@ -507,13 +508,12 @@ class StringBank {
   }
   process(L, R, n) {
     const p = this.p;
-    const target = Math.pow(2, p.bend / 12);
     for (let i = 0; i < n; i++) { L[i] = 0; R[i] = 0; }
     this.queue.sort((a, b) => a.at - b.at);
     while (this.queue.length && this.queue[0].at <= this.t + n) { const k = this.queue.shift(); this.pluck(k.s, k.f, k.v); }
-    this.bendNow += (target - this.bendNow) * 0.04;
     for (let s = 0; s < this.n; s++) {
       const st = this.S[s];
+      st.bn += (Math.pow(2, (p.bend + (p.sb ? p.sb[s] || 0 : 0)) / 12) - st.bn) * 0.25;
       if (st.energy < 0.0005) continue;
       const pan = s >= 12 ? 0 : ((s % 6) / 5 - 0.5) * 0.8, gl = Math.cos((pan + 1) * Math.PI / 4), gr = Math.sin((pan + 1) * Math.PI / 4);
       const t60 = p.mute ? 0.3 : p.t60 * (s >= 12 ? 1.5 : 1) * (1 - 0.4 * (st.f / 2000));
@@ -521,7 +521,7 @@ class StringBank {
       const damp = p.mute ? 0.15 : 0.25 + 0.7 * p.damp;
       let e = 0;
       for (let i = 0; i < n; i++) {
-        const D = Math.max(2, this.sr / (st.f * this.bendNow) - 0.5);
+        const D = Math.max(2, this.sr / (st.f * st.bn) - 0.5);
         let rp = st.w - D; while (rp < 0) rp += 4096;
         const i0 = Math.floor(rp), fr = rp - i0;
         const x = st.buf[i0 & 4095] * (1 - fr) + st.buf[(i0 + 1) & 4095] * fr;
@@ -637,8 +637,9 @@ class StringBank {
     { k: 'ring', name: 'Ring time', min: 0.3, max: 2, step: 0.1, fmt: v => '×' + v.toFixed(1) },
     { k: 'bright', name: 'Brightness', min: 0, max: 1, step: 0.1, fmt: pct },
     { k: 'verb', name: 'Reverb', min: 0, max: 1, step: 0.1, fmt: pct },
+    { k: 'sticks', name: 'Sticks', opts: ['wiggle', 'strum', 'strum + wiggle'] },
   ];
-  const S = { inst: 1, pattern: 1, bpm: 96, quant: 1, speed: 1, chord: 0, scale: 0, root: 0, octave: 0, ring: 1, bright: 0.5, verb: 0.35 };
+  const S = { inst: 1, pattern: 1, bpm: 96, quant: 1, speed: 1, chord: 0, scale: 0, root: 0, octave: 0, ring: 1, bright: 0.5, verb: 0.35, sticks: 0 };
   try { Object.assign(S, JSON.parse(localStorage.getItem('strum-settings') || '{}')); } catch (_) {}
   if (!(S.pattern < PATTERNS.length)) S.pattern = 1; if (!(S.chord < CHORDS.length)) S.chord = 0; if (!(S.inst < INSTRUMENTS.length)) S.inst = 1; if (!(S.scale < SCALES.length)) S.scale = 0;
   const saveS = () => { try { localStorage.setItem('strum-settings', JSON.stringify(S)); } catch (_) {} };
@@ -858,6 +859,7 @@ registerProcessor('strum-proc', StrumProc);`;
   function setChord(deg, quiet, fl) {
     if (fl) state.flavor = fl;
     state.chord = deg; layout(deg);
+    if (ctx) wiggle();             // a new note on saz / sitar / oud picks up the stick's bend
     if (INST().sym) { const t = tonicMidi(); send({ plucks: [{ s: 12, f: mtof(t), v: 0.25 }, { s: 13, f: mtof(t + 7), v: 0.2 }] }); }
 
   }
@@ -962,7 +964,22 @@ registerProcessor('strum-proc', StrumProc);`;
     if (y > prev) order.reverse();
     order.forEach((vc, i) => pluckVoice(vc, 0.35 + speed * 0.9, i * 0.004));
   }
-  function onStick() { sweep('L'); sweep('R'); }
+  let sbNow = new Array(14).fill(0), sbSent = '';
+  const dz = v => Math.sign(v) * Math.max(0, Math.abs(v) - 0.12) / 0.88;
+  function wiggle() {
+    const I = INST(), mode = S.sticks, sb = new Array(14).fill(0);
+    const amt = (st, up) => mode === 0 ? dz(st.x) * 0.6 + (dz(st.y) > 0 ? dz(st.y) * up : dz(st.y) * 1.5) : mode === 2 ? dz(st.x) * 0.6 : 0;
+    let L, Rg, upR = 2;
+    if (I.kind === 'retune') { L = [0, 1, 2, 3, 4, 5]; Rg = [6, 7, 8, 9, 10, 11]; }
+    else if (I.kind === 'fretted') { L = I.necks[1].strings; Rg = I.necks[0].strings; }
+    else { L = melodyCourse >= 0 ? I.courses[melodyCourse].s : []; Rg = L; upR = 4; }
+    const a = amt(H.sticks.L.v, 2), b = amt(H.sticks.R.v, upR);
+    L.forEach(s => { sb[s] += a; }); Rg.forEach(s => { sb[s] += b; });
+    sbNow = sb;
+    const key = sb.map(v => v.toFixed(3)).join();
+    if (key !== sbSent) { sbSent = key; send({ params: { sb } }); }
+  }
+  function onStick() { if (S.sticks !== 0) { sweep('L'); sweep('R'); } wiggle(); }
   function pageKey(b) {
     if (b === 'up') state.cursor = mod(state.cursor - 1, SET.length);
     if (b === 'down') state.cursor = mod(state.cursor + 1, SET.length);
@@ -1062,7 +1079,7 @@ registerProcessor('strum-proc', StrumProc);`;
     nk.strings.forEach((vc, k) => {
       const yc = voiceY(nk, k);
       vc.forEach((s, j) => {
-        const y = yc + (vc.length > 1 ? (j - (vc.length - 1) / 2) * 3.4 : 0), e = clamp((vis[s] || 0) * 4, 0, 1);
+        const y = yc + (vc.length > 1 ? (j - (vc.length - 1) / 2) * 3.4 : 0) - (sbNow[s] || 0) * 2.2, e = clamp((vis[s] || 0) * 4, 0, 1);
         const xf = frets[s] ? fretX(nk, frets[s]) : nk.nut, thick = nk.L ? clamp(2.6 - (opens[s] - 28) / 20, 0.7, 2.6) : clamp(2.4 - (strings[s] ?? 60) / 40, 0.6, 2.2);
         const silent = strings[s] === null;
         g.strokeStyle = silent ? 'rgba(160,160,160,0.35)' : (I.look === 'harp' && strings[s] !== null && mod(Math.round(strings[s]), 12) === 0 ? '#e0715e' : I.look === 'harp' && mod(Math.round(strings[s] ?? 0), 12) === 5 ? '#6f8fd8' : I.string);
@@ -1090,6 +1107,7 @@ registerProcessor('strum-proc', StrumProc);`;
     });
     if (nk.label) txt(nk.label, nk.nut + 4, top - 4, 8, 'rgba(241,228,207,0.55)', 'left', 700);
     // the pick(s): where the stick is, over the strings near the bridge
+    if (S.sticks === 0) return;
     const sides = nk.stickSplit ? [['L', nk.y0, (nk.y0 + nk.y1) / 2 - 4], ['R', (nk.y0 + nk.y1) / 2 + 4, nk.y1]] : [[nk.stick, nk.y0, nk.y1]];
     sides.forEach(([side, a, b]) => {
       const v = H.sticks[side].v.y, y = a + (0.85 - clamp(v, -1.05, 1.05)) / 1.7 * (b - a), x = nk.bridge - 34;
