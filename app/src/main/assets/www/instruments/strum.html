@@ -848,6 +848,7 @@ registerProcessor('strum-proc', StrumProc);`;
     return I.courses.map(c => c.s).sort((a, b) => strings[a[a.length - 1]] - strings[b[b.length - 1]]);
   }
   function pluckVoice(vc, v, d = 0) { vc.forEach((s, i) => pluck(s, v * (i ? 0.8 : 1), d + i * 0.004)); }
+  const strumAll = (...a) => strum(...a);
   function strum(dir, v = 0.8, from = 0, to = 6, gap = 0.018) {
     gap /= S.speed || 1;
     const V = voices(), a = Math.floor(from / 6 * V.length), b = Math.max(a + 1, Math.ceil(to / 6 * V.length));
@@ -870,7 +871,7 @@ registerProcessor('strum-proc', StrumProc);`;
     if (!state.playing || !PATTERNS[S.pattern].ev || !ctx) return;
     const P = PATTERNS[S.pattern], step = 60 / S.bpm / 4;
     if (pat.next < ctx.currentTime) pat.next = ctx.currentTime + 0.02;
-    while (pat.next < ctx.currentTime + 0.1) { playStep(P, pat.i % P.ev.length, pat.next, step); pat.i++; pat.next += step; }
+    while (pat.next < ctx.currentTime + 0.2) { playStep(P, pat.i % P.ev.length, pat.next, step); pat.i++; pat.next += step; }
   }
   function playStep(P, i, T, stepS) {
     const ev = P.ev[i], step = stepS * 1000, lead = Math.max(0, (T - ctx.currentTime) * 1000);
@@ -879,6 +880,7 @@ registerProcessor('strum-proc', StrumProc);`;
     const later = (fn, ms) => setTimeout(fn, lead + ms);
     schedT = T;
     const V = voices(), pv = n => V[clamp(n, 0, V.length - 1)];
+    const strum = (dir, v, from, to, gap = 0.018) => strumAll(dir, v, from, to, gap * 0.5);
     const chop = ms => later(() => { send({ params: { mute: 1 } }); setTimeout(params, 60); }, ms);
     ev.split(' ').filter(Boolean).forEach(tok => {
       const acc = tok[0] === '>', e = acc ? tok.slice(1) : tok, a = acc ? 1.15 : 1;
