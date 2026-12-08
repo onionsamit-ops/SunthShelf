@@ -316,8 +316,8 @@ header p { margin: 0; color: var(--page-dim); font-size: 15px; line-height: 1.45
         <button class="a" data-btn="a">A</button>
         <button class="b" data-btn="b">B</button>
       </div>
-      <div class="stick-wrap"><div class="stick" id="stickL"><div class="knob"></div></div><div class="stick-label">WIGGLE (vibrato · bend) · or strum</div></div>
-      <div class="stick-wrap"><div class="stick" id="stickR"><div class="knob"></div></div><div class="stick-label">WIGGLE BASS / HIGH · WIDE BEND (saz, sitar, oud)</div></div>
+      <div class="stick-wrap"><div class="stick" id="stickL"><div class="knob"></div></div><div class="stick-label">LEFT STICK: wiggle, slide, hammer-on, tremolo, wah… (click: harmonics)</div></div>
+      <div class="stick-wrap"><div class="stick" id="stickR"><div class="knob"></div></div><div class="stick-label">RIGHT STICK: its own mode (click: harmonics)</div></div>
       <div class="menu">
         <div class="pill-wrap"><button class="pill" data-btn="select" aria-label="Select: next instrument (harp, guitar + bass, koto, sitar, saz ×2, oud)"></button><span class="pill-label">INSTRUMENT</span></div>
         <div class="pill-wrap"><button class="pill" data-btn="start" aria-label="Start: tap to start or stop the pattern, hold for settings"></button><span class="pill-label">PATTERN · SET</span></div>
@@ -341,15 +341,33 @@ header p { margin: 0; color: var(--page-dim); font-size: 15px; line-height: 1.45
   <h2>Controls</h2>
   <dl class="map">
     <dt>◀ ▼ ▶ ▲ Y B A X</dt><dd>The 8 chords of the key (I to VII and I an octave up), or the 8 notes of the scale on the saz, sitar and oud.</dd>
-    <dt>Left stick</dt><dd>Wiggle the ringing notes: side to side for vibrato, up to bend up (about a whole tone), down to dip. It moves the main strings: the guitar neck, the low strings of the harp and koto, the melody note on the saz, sitar and oud.</dd>
-    <dt>Right stick</dt><dd>The same for the bass neck (guitar) or the high strings (harp, koto). On the saz, sitar and oud it's a wide bend of the melody note, up to 4 semitones, like a sitar meend.</dd>
-    <dt>Sticks setting</dt><dd>wiggle (above), strum (push the sticks up and down across the strings; on the saz, sitar and oud the right stick is a tremolo), or strum + wiggle (up and down strums, side to side wiggles).</dd>
+    <dt>Sticks</dt><dd>Wiggle the ringing notes by default; each stick can do many other things (below).</dd>
     <dt>L1 / R1</dt><dd>Strum down / up in one go.</dd>
     <dt>L2 (hold)</dt><dd>Palm mute. On chord instruments, hold it while pressing a chord button to flip that chord major ⇄ minor.</dd>
     <dt>R2 (hold)</dt><dd>Bend the strings up. On chord instruments, hold it while pressing a chord button to add the 7th; L2 + R2 + a chord button makes it sus4.</dd>
     <dt>PATTERN (tap)</dt><dd>Start or stop the pattern. The count shows at the top right (1 2 · 1 2 · 1 2 3 for the odd meters), and new chords land on the next beat or group.</dd>
     <dt>PATTERN (hold)</dt><dd>Settings: instrument, pattern (folk strum, arpeggio, Travis, waltz, reggae, pop 16ths, bossa nova, flamenco rumba, ballad picking, boom-chick, tremolo, glissando, and picked or strummed 2+2+3, 3+2+2, 2+2+2+3 and 3+3+2), tempo, chord changes, strum speed, chord type, scale (Western, Arabic maqamat in quarter tones, Turkish makamlar in commas), key, octave, ring time, brightness and reverb.</dd>
     <dt>Touch</dt><dd>Drag up or down across the strings; tap the tiles.</dd>
+  </dl>
+  <h2>Stick modes</h2>
+  <p class="note">Hold START and set <b>Left stick</b> and <b>Right stick</b> to any of these. Each stick works on its own strings (guitar / bass, low / high strings, or the melody note on saz, sitar and oud). Clicking a stick (L3 / R3) always plays harmonics: straight for the 12th fret, pushed up for the 7th, left for the 5th, down for the 4th.</p>
+  <dl class="map">
+    <dt>wiggle</dt><dd>Side to side: vibrato. Up: bend up. Down: dip.</dd>
+    <dt>strum</dt><dd>Push up and down across the strings.</dd>
+    <dt>strum + wiggle</dt><dd>Up and down strums, side to side wiggles.</dd>
+    <dt>slide</dt><dd>A bottleneck: side to side slides the notes up to 7 semitones either way.</dd>
+    <dt>hammer-on</dt><dd>Push right for the next scale note, up for two notes up, left or down to go below; back to the middle pulls off. No re-picking.</dd>
+    <dt>pick position</dt><dd>Up: pick near the bridge (twangy). Down: near the neck (warm).</dd>
+    <dt>palm mute</dt><dd>How far you push is how muted it is.</dd>
+    <dt>circle tremolo</dt><dd>Stir in circles: fast repeated picking, faster as you stir faster.</dd>
+    <dt>flick strum</dt><dd>Flick down for a down strum, up for an up strum; harder flicks are louder.</dd>
+    <dt>point to pick</dt><dd>Point in a direction to pick one string: down is the lowest, round clockwise to the highest.</dd>
+    <dt>swell</dt><dd>Notes are quiet until you push: fade them in like a violin.</dd>
+    <dt>wah</dt><dd>A wah pedal: push to open it, up and down sweeps it.</dd>
+    <dt>echo throw</dt><dd>Push to send the sound into a repeating echo.</dd>
+    <dt>pattern density</dt><dd>While a pattern plays: down keeps only the first beat of each group, up adds 16ths.</dd>
+    <dt>aksak stretch</dt><dd>While an odd-meter pattern plays: right makes the 3-groups longer, left shorter.</dd>
+    <dt>off</dt><dd>The stick does nothing.</dd>
   </dl>
   <h2>Reading the neck</h2>
   <p class="note">At the nut: × means the string isn't played, ○ means it rings open. Dots show where fingers press, named by note; ↓ and ↑ mean a microtone below or above (E↓ is E half-flat). The yellow dot is the melody note.</p>
@@ -424,7 +442,7 @@ header p { margin: 0; color: var(--page-dim); font-size: 15px; line-height: 1.45
 
     // keyboard
     const KEYMAP = { ArrowLeft: 'left', ArrowDown: 'down', ArrowRight: 'right', ArrowUp: 'up', j: 'y', k: 'b', l: 'a', i: 'x',
-      q: 'l1', e: 'r1', z: 'l2', c: 'r2', n: 'select', m: 'start' };
+      q: 'l1', e: 'r1', z: 'l2', c: 'r2', n: 'select', m: 'start', x: 'l3', v: 'r3' };
     const STICKKEYS = { w: ['L', 0, 1], s: ['L', 0, -1], a: ['L', -1, 0], d: ['L', 1, 0], t: ['R', 0, 1], g: ['R', 0, -1], f: ['R', -1, 0], h: ['R', 1, 0] };
     const keysDown = new Set();
     function keyStick() {
@@ -456,7 +474,7 @@ header p { margin: 0; color: var(--page-dim); font-size: 15px; line-height: 1.45
     });
 
     // game controllers (standard mapping, Nintendo-style labels)
-    const PADMAP = { 0: 'b', 1: 'a', 2: 'y', 3: 'x', 4: 'l1', 5: 'r1', 6: 'l2', 7: 'r2', 8: 'select', 9: 'start', 12: 'up', 13: 'down', 14: 'left', 15: 'right' };
+    const PADMAP = { 0: 'b', 1: 'a', 2: 'y', 3: 'x', 4: 'l1', 5: 'r1', 6: 'l2', 7: 'r2', 8: 'select', 9: 'start', 10: 'l3', 11: 'r3', 12: 'up', 13: 'down', 14: 'left', 15: 'right' };
     const padPrev = {};
     function poll() {
       let pads = []; try { if (navigator.getGamepads) pads = navigator.getGamepads() || []; } catch (_) { /* this page isn't allowed to read controllers (for example inside an embedded viewer) */ }
@@ -483,7 +501,7 @@ header p { margin: 0; color: var(--page-dim); font-size: 15px; line-height: 1.45
 class StringBank {
   constructor(sr) {
     this.sr = sr; this.n = 14; this.S = [];
-    for (let i = 0; i < this.n; i++) this.S.push({ buf: new Float32Array(4096), w: 0, D: 100, lp: 0, g: 0.996, energy: 0, f: 110, bn: 1 });
+    for (let i = 0; i < this.n; i++) this.S.push({ buf: new Float32Array(4096), w: 0, D: 100, lp: 0, g: 0.996, energy: 0, f: 110, bn: 1, gn: 1 });
     this.p = { t60: 4, damp: 0.5, mute: 0, bend: 0, buzz: 0, pos: 0.15 };
     this.bendNow = 1; this.queue = []; this.t = 0;
   }
@@ -516,9 +534,10 @@ class StringBank {
       st.bn += (Math.pow(2, (p.bend + (p.sb ? p.sb[s] || 0 : 0)) / 12) - st.bn) * 0.25;
       if (st.energy < 0.0005) continue;
       const pan = s >= 12 ? 0 : ((s % 6) / 5 - 0.5) * 0.8, gl = Math.cos((pan + 1) * Math.PI / 4), gr = Math.sin((pan + 1) * Math.PI / 4);
-      const t60 = p.mute ? 0.3 : p.t60 * (s >= 12 ? 1.5 : 1) * (1 - 0.4 * (st.f / 2000));
+      const mu = Math.min(1, p.mute || 0), t60o = p.t60 * (s >= 12 ? 1.5 : 1) * (1 - 0.4 * (st.f / 2000)), t60 = t60o + (0.3 - t60o) * mu;
       const g = Math.pow(0.001, 1 / (Math.max(0.05, t60) * st.f));
-      const damp = p.mute ? 0.15 : 0.25 + 0.7 * p.damp;
+      const dmo = 0.25 + 0.7 * p.damp, damp = dmo + (0.15 - dmo) * mu;
+      st.gn += ((p.sg ? (p.sg[s] ?? 1) : 1) - st.gn) * 0.08;
       let e = 0;
       for (let i = 0; i < n; i++) {
         const D = Math.max(2, this.sr / (st.f * st.bn) - 0.5);
@@ -529,7 +548,7 @@ class StringBank {
         let y = st.lp * g;
         if (p.buzz > 0 && s < 12) { const th = 0.12; if (y > th) y = th + (y - th) * 0.35; else if (y < -th) y = -th + (y + th) * 0.35; }
         st.buf[st.w] = y; st.w = (st.w + 1) & 4095;
-        const o = y * (p.buzz > 0 ? 1.3 : 1);
+        const o = y * (p.buzz > 0 ? 1.3 : 1) * st.gn;
         L[i] += o * gl; R[i] += o * gr;
         const a = Math.abs(y); if (a > e) e = a;
       }
@@ -540,6 +559,106 @@ class StringBank {
   }
   vis() { return this.S.map(s => s.energy); }
 }`;
+
+  // >>> stickmodes
+  // ---------------------------------------------------------------- stick modes (shared by Strum and Double Neck)
+  // Each stick has its own mode. The instrument tells this module which strings a stick reaches and how to play them;
+  // the module turns stick movement into bends, plucks, strums, tone and effect amounts.
+  const STICK_MODES = ['wiggle', 'strum', 'strum + wiggle', 'slide', 'hammer-on', 'pick position', 'palm mute', 'circle tremolo', 'flick strum', 'point to pick', 'swell', 'wah', 'echo throw', 'pattern density', 'aksak stretch', 'off'];
+  function createStickModes(A) {
+    const dz = v => Math.sign(v) * Math.max(0, Math.abs(v) - 0.12) / 0.88;
+    const out = { sb: new Array(14).fill(0), sg: new Array(14).fill(1), mute: 0, pos: null, bright: 1, wah: 0, wahPos: 0.5, echo: 0, dens: 0, stretch: 0 };
+    const mem = { L: { ang: null, acc: 0, mag: 0, t: 0, low: 0, sector: -1, zone: 0, hammer: null }, R: { ang: null, acc: 0, mag: 0, t: 0, low: 0, sector: -1, zone: 0, hammer: null } };
+    let sent = '';
+    const modeOf = side => A.mode(side);
+    // the nearest scale note n steps above / below a pitch
+    function scaleStep(m, n) {
+      const notes = A.scaleNotes(); if (!notes.length) return m;
+      let i = 0, best = 1e9; notes.forEach((x, k) => { const d = Math.abs(x - m); if (d < best) { best = d; i = k; } });
+      return notes[Math.max(0, Math.min(notes.length - 1, i + n))] + (m - notes[i]);
+    }
+    function update() {
+      const now = performance.now();
+      const sb = new Array(14).fill(0), sg = new Array(14).fill(1);
+      let mute = 0, pos = null, bright = 1, wah = 0, wahPos = 0.5, echo = 0, dens = 0, stretch = 0;
+      ['L', 'R'].forEach(side => {
+        const md = STICK_MODES[modeOf(side)], v = A.H.sticks[side].v, x = dz(v.x), y = dz(v.y), mag = Math.min(1, Math.hypot(x, y)), M = mem[side];
+        const G = A.groupStrings(side), add = (arr, val) => G.forEach(s => { arr[s] += val; });
+        const ang = Math.atan2(y, x);
+        if (md === 'wiggle') add(sb, x * 0.6 + (y > 0 ? y * A.bendUp(side) : y * 1.5));
+        if (md === 'strum') A.sweep(side);
+        if (md === 'strum + wiggle') { A.sweep(side); add(sb, x * 0.6); }
+        if (md === 'slide') add(sb, x * 7 + y * 0.5);
+        if (md === 'hammer-on') {
+          // push right: next scale note, up: two notes up, left: one down, down: two down. Back to the middle pulls off.
+          const zone = mag < 0.55 ? 0 : Math.abs(x) >= Math.abs(y) ? (x > 0 ? 1 : -1) : (y > 0 ? 2 : -2);
+          if (zone !== M.zone) {
+            M.zone = zone;
+            M.hammer = {}; if (zone) G.forEach(s => { const m = A.pitch(s); if (m !== null) M.hammer[s] = scaleStep(m, zone) - m; });
+            G.forEach(s => { if (A.pitch(s) !== null && A.ringing(s)) A.pluck(s, 0.22); });          // the light tap of the finger
+          }
+          if (M.hammer) G.forEach(s => { sb[s] += M.hammer[s] || 0; });
+        }
+        if (md === 'pick position') { if (mag > 0.05) { const k = (y + 1) / 2; pos = 0.5 - 0.46 * k; bright = 0.7 + 0.6 * k; } }
+        if (md === 'palm mute') mute = Math.max(mute, mag);
+        if (md === 'circle tremolo') {
+          if (mag > 0.5) {
+            if (M.ang !== null) { let d = ang - M.ang; if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI; M.acc += Math.abs(d); }
+            M.ang = ang;
+            while (M.acc > 0.9) { M.acc -= 0.9; A.tremolo(side, 0.3 + 0.55 * mag); }
+          } else { M.ang = null; M.acc = 0; }
+        }
+        if (md === 'flick strum') {
+          if (mag < 0.3) { M.low = now; M.fired = false; }
+          if (mag > 0.75 && !M.fired && now - M.low < 160) {
+            M.fired = true; const speed = 1 - (now - M.low) / 160;
+            const dir = Math.abs(y) >= Math.abs(x) ? (y < 0 ? 1 : -1) : (x > 0 ? 1 : -1);
+            A.strum(side, dir, 0.5 + 0.5 * speed);
+          }
+        }
+        if (md === 'point to pick') {
+          const V = A.voices(side);
+          if (mag > 0.6 && V.length) {
+            const k = Math.floor((((ang * 180 / Math.PI) + 90 + 360 + 22.5) % 360) / 360 * V.length);   // straight down is the lowest string, round clockwise to the highest
+            if (k !== M.sector) { M.sector = k; A.pluckVoice(V[k], 0.5 + 0.4 * mag); }
+          } else M.sector = -1;
+        }
+        if (md === 'swell') G.forEach(s => { sg[s] = 0.1 + 0.9 * mag; });
+        if (md === 'wah') { wah = Math.max(wah, mag); wahPos = (y + 1) / 2; }
+        if (md === 'echo throw') echo = Math.max(echo, mag);
+        if (md === 'pattern density') dens = y !== 0 ? y : x;
+        if (md === 'aksak stretch') stretch = x * 0.3;
+        M.mag = mag;
+      });
+      Object.assign(out, { sb, sg, mute, pos, bright, wah, wahPos, echo, dens, stretch });
+      const key = sb.map(v => v.toFixed(3)).join() + '|' + sg.map(v => v.toFixed(2)).join();
+      if (key !== sent) { sent = key; A.send({ params: { sb, sg } }); }
+      A.onTone();
+    }
+    // stick click: harmonics on that stick's strings. Pushed up: 7th-fret harmonic, left: 5th, down: 4th, else 12th.
+    function click(side) {
+      const v = A.H.sticks[side].v, x = dz(v.x), y = dz(v.y), mag = Math.hypot(x, y);
+      const h = mag < 0.4 ? 12 : Math.abs(y) >= Math.abs(x) ? (y > 0 ? 19 : 28) : (x < 0 ? 24 : 12);
+      A.groupStrings(side).forEach((s, i) => { const m = A.pitch(s); if (m !== null) A.pluck(s, 0.42, i * 0.006, m + h); });
+    }
+    // the effects chain: wah (a swept peak) and an echo you can throw notes into
+    let fx = null;
+    function makeFx(ctx, into) {
+      const inp = ctx.createGain(), wah = ctx.createBiquadFilter(); wah.type = 'peaking'; wah.frequency.value = 800; wah.Q.value = 5; wah.gain.value = 0;
+      const send = ctx.createGain(); send.gain.value = 0;
+      const dl = ctx.createDelay(2), fb = ctx.createGain(), damp = ctx.createBiquadFilter(); fb.gain.value = 0.42; damp.type = 'lowpass'; damp.frequency.value = 3200;
+      inp.connect(wah); wah.connect(into); wah.connect(send); send.connect(dl); dl.connect(damp); damp.connect(fb); fb.connect(dl); damp.connect(into);
+      fx = { ctx, inp, wah, send, dl };
+      return inp;
+    }
+    function applyFx(bpm) {
+      if (!fx) return; const t = fx.ctx.currentTime;
+      fx.wah.gain.setTargetAtTime(out.wah * 16, t, 0.03); fx.wah.frequency.setTargetAtTime(350 * Math.pow(8, out.wahPos), t, 0.03);
+      fx.send.gain.setTargetAtTime(out.echo * 0.85, t, 0.04); fx.dl.delayTime.setTargetAtTime(60 / bpm * 0.75, t, 0.1);
+    }
+    return { out, update, click, makeFx, applyFx, label: side => STICK_MODES[modeOf(side)] };
+  }
+  // <<< stickmodes
 
   // ======================================================== music: names, scales (with microtones), chords
   const NAMES = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
@@ -637,10 +756,13 @@ class StringBank {
     { k: 'ring', name: 'Ring time', min: 0.3, max: 2, step: 0.1, fmt: v => '×' + v.toFixed(1) },
     { k: 'bright', name: 'Brightness', min: 0, max: 1, step: 0.1, fmt: pct },
     { k: 'verb', name: 'Reverb', min: 0, max: 1, step: 0.1, fmt: pct },
-    { k: 'sticks', name: 'Sticks', opts: ['wiggle', 'strum', 'strum + wiggle'] },
+    { k: 'stickL', name: 'Left stick', opts: STICK_MODES },
+    { k: 'stickR', name: 'Right stick', opts: STICK_MODES },
   ];
-  const S = { inst: 1, pattern: 1, bpm: 96, quant: 1, speed: 1, chord: 0, scale: 0, root: 0, octave: 0, ring: 1, bright: 0.5, verb: 0.35, sticks: 0 };
+  const S = { inst: 1, pattern: 1, bpm: 96, quant: 1, speed: 1, chord: 0, scale: 0, root: 0, octave: 0, ring: 1, bright: 0.5, verb: 0.35, stickL: 0, stickR: 0 };
   try { Object.assign(S, JSON.parse(localStorage.getItem('strum-settings') || '{}')); } catch (_) {}
+  if (S.sticks !== undefined) { S.stickL = S.stickR = S.sticks; delete S.sticks; }
+  if (!(S.stickL < STICK_MODES.length)) S.stickL = 0; if (!(S.stickR < STICK_MODES.length)) S.stickR = 0;
   if (!(S.pattern < PATTERNS.length)) S.pattern = 1; if (!(S.chord < CHORDS.length)) S.chord = 0; if (!(S.inst < INSTRUMENTS.length)) S.inst = 1; if (!(S.scale < SCALES.length)) S.scale = 0;
   const saveS = () => { try { localStorage.setItem('strum-settings', JSON.stringify(S)); } catch (_) {} };
   const state = { started: false, toast: '', toastUntil: 0, page: false, cursor: 0, startHeld: false, startAt: 0, used: false, chord: 0, playing: false,
@@ -784,6 +906,7 @@ class StringBank {
   }
 
   // ---------------------------------------------------------------- audio
+  let fxIn = null;
   let ctx = null, send = () => {}, vis = new Array(14).fill(0), bodyIn, bodyFilters = [], verbGain, master;
   async function ensureAudio() {
     if (ctx) { if (ctx.state === 'suspended') ctx.resume().catch(() => {}); return; }
@@ -796,6 +919,7 @@ class StringBank {
     for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3); }
     conv.buffer = ir; verbGain = ctx.createGain();
     master.connect(comp); master.connect(conv); conv.connect(verbGain); verbGain.connect(comp); comp.connect(ctx.destination);
+    fxIn = SM.makeFx(ctx, master);
     setBody();
     try {
       if (!ctx.audioWorklet) throw new Error('no worklet');
@@ -824,21 +948,22 @@ registerProcessor('strum-proc', StrumProc);`;
     bodyIn.disconnect(); bodyFilters.forEach(f => f.disconnect()); bodyFilters = [];
     let node = bodyIn;
     INST().body.forEach(([f, q, gain]) => { const b = ctx.createBiquadFilter(); b.type = 'peaking'; b.frequency.value = f; b.Q.value = q; b.gain.value = gain; node.connect(b); node = b; bodyFilters.push(b); });
-    node.connect(master);
+    node.connect(fxIn || master);
     verbGain.gain.setTargetAtTime(S.verb * 0.6, ctx.currentTime, 0.1);
   }
   function params() {
     const I = INST();
-    send({ params: { t60: I.t60 * S.ring * 1.6, damp: clamp(I.damp * (0.6 + 0.8 * S.bright), 0.05, 0.98), pos: I.pos, buzz: I.buzz, mute: H.isDown('l2') && !state.l2mod ? 1 : 0, bend: H.isDown('r2') && !state.r2mod ? 2 : 0 } });
+    send({ params: { t60: I.t60 * S.ring * 1.6, damp: clamp(I.damp * (0.6 + 0.8 * S.bright) * (SM ? SM.out.bright : 1), 0.05, 0.98), pos: SM && SM.out.pos !== null ? SM.out.pos : I.pos, buzz: I.buzz, mute: Math.max(H.isDown('l2') && !state.l2mod ? 1 : 0, SM ? SM.out.mute : 0), bend: H.isDown('r2') && !state.r2mod ? 2 : 0 } });
   }
   const lastPluck = new Array(14).fill(0);
   let schedT = null;              // set while the pattern player schedules a step ahead of time
-  function pluck(s, v, d = 0) {
-    if (strings[s] === null || strings[s] === undefined) return;
+  function pluck(s, v, d = 0, pitch) {
+    const m0 = pitch !== undefined ? pitch : strings[s];
+    if (m0 === null || m0 === undefined) return;
     v = clamp(v, 0.05, 1);
     // doubled strings of a course are a hair apart, like real courses
     const detune = INST().kind === 'melody' && s > 0 ? (s % 2 ? 0.04 : -0.03) : 0;
-    send({ plucks: [schedT !== null ? { s, f: mtof(strings[s] + detune), v, w: schedT + d } : { s, f: mtof(strings[s] + detune), v, d }] });
+    send({ plucks: [schedT !== null ? { s, f: mtof(m0 + detune), v, w: schedT + d } : { s, f: mtof(m0 + detune), v, d }] });
     lastPluck[s] = performance.now() + d * 1000;
   }
   // voices: what the patterns play, lowest first. Each is a course (one or more strings).
@@ -859,7 +984,7 @@ registerProcessor('strum-proc', StrumProc);`;
   function setChord(deg, quiet, fl) {
     if (fl) state.flavor = fl;
     state.chord = deg; layout(deg);
-    if (ctx) wiggle();             // a new note on saz / sitar / oud picks up the stick's bend
+    if (ctx && SM) SM.update();    // a new note on saz / sitar / oud picks up the stick's bend
     if (INST().sym) { const t = tonicMidi(); send({ plucks: [{ s: 12, f: mtof(t), v: 0.25 }, { s: 13, f: mtof(t + 7), v: 0.2 }] }); }
 
   }
@@ -873,10 +998,17 @@ registerProcessor('strum-proc', StrumProc);`;
     if (!state.playing || !PATTERNS[S.pattern].ev || !ctx) return;
     const P = PATTERNS[S.pattern], step = 60 / S.bpm / 4;
     if (pat.next < ctx.currentTime) pat.next = ctx.currentTime + 0.02;
-    while (pat.next < ctx.currentTime + 0.2) { playStep(P, pat.i % P.ev.length, pat.next, step); pat.i++; pat.next += step; }
+    while (pat.next < ctx.currentTime + 0.2) {
+      const i = pat.i % P.ev.length; playStep(P, i, pat.next, step); pat.i++;
+      pat.next += step * (P.count && groupSize(P, i) === 3 ? 1 + SM.out.stretch : 1);     // aksak stretch on the 3-groups
+    }
   }
+  function groupSize(P, i) { const c = P.count; let a = i; while (a > 0 && c[a] !== '1') a--; let b = i + 1; while (b < c.length && c[b] !== '1') b++; return (b - a) / 2; }
   function playStep(P, i, T, stepS) {
-    const ev = P.ev[i], step = stepS * 1000, lead = Math.max(0, (T - ctx.currentTime) * 1000);
+    const head = P.count ? P.count[i] === '1' : i % 4 === 0, dens = SM.out.dens;
+    let ev = dens < -0.33 && !head ? '' : P.ev[i];
+    if (dens > 0.33 && !ev && i % 2 === 1) ev = INST().kind === 'melody' ? 'p5' : 'U';
+    const _ev = P.ev[i], step = stepS * 1000, lead = Math.max(0, (T - ctx.currentTime) * 1000);
     if (state.pending && (P.count ? P.count[i] === '1' : i % 4 === 0)) { const q = state.pending; state.pending = null; setChord(q.deg, true, q.fl); }
     setTimeout(() => { state.stepNow = i; }, lead);
     const later = (fn, ms) => setTimeout(fn, lead + ms);
@@ -920,6 +1052,8 @@ registerProcessor('strum-proc', StrumProc);`;
       if (melody) playMelody(); else if (!state.playing) strum(1, 0.55);
       return;
     }
+    if (b === 'l3') SM.click('L');
+    if (b === 'r3') SM.click('R');
     if (b === 'l1') strum(1, 0.9);
     if (b === 'r1') strum(-1, 0.8);
     if (b === 'select') { S.inst = (S.inst + 1) % INSTRUMENTS.length; saveS(); setBody(); params(); setChord(state.chord, true); flash(INST().name); }
@@ -964,22 +1098,30 @@ registerProcessor('strum-proc', StrumProc);`;
     if (y > prev) order.reverse();
     order.forEach((vc, i) => pluckVoice(vc, 0.35 + speed * 0.9, i * 0.004));
   }
-  let sbNow = new Array(14).fill(0), sbSent = '';
-  const dz = v => Math.sign(v) * Math.max(0, Math.abs(v) - 0.12) / 0.88;
-  function wiggle() {
-    const I = INST(), mode = S.sticks, sb = new Array(14).fill(0);
-    const amt = (st, up) => mode === 0 ? dz(st.x) * 0.6 + (dz(st.y) > 0 ? dz(st.y) * up : dz(st.y) * 1.5) : mode === 2 ? dz(st.x) * 0.6 : 0;
-    let L, Rg, upR = 2;
-    if (I.kind === 'retune') { L = [0, 1, 2, 3, 4, 5]; Rg = [6, 7, 8, 9, 10, 11]; }
-    else if (I.kind === 'fretted') { L = I.necks[1].strings; Rg = I.necks[0].strings; }
-    else { L = melodyCourse >= 0 ? I.courses[melodyCourse].s : []; Rg = L; upR = 4; }
-    const a = amt(H.sticks.L.v, 2), b = amt(H.sticks.R.v, upR);
-    L.forEach(s => { sb[s] += a; }); Rg.forEach(s => { sb[s] += b; });
-    sbNow = sb;
-    const key = sb.map(v => v.toFixed(3)).join();
-    if (key !== sbSent) { sbSent = key; send({ params: { sb } }); }
+  const scaleNotes = () => { const out = []; for (let o = 1; o < 9; o++) steps().forEach(st => out.push(S.root + st + 12 * o)); return out.sort((a, b) => a - b); };
+  // which strings each stick reaches: guitar / bass necks, low / high strings, or the melody course on saz, sitar, oud
+  function stickStrings(side) {
+    const I = INST();
+    if (I.kind === 'retune') return side === 'L' ? [0, 1, 2, 3, 4, 5] : [6, 7, 8, 9, 10, 11];
+    if (I.kind === 'fretted') return side === 'L' ? I.necks[1].strings : I.necks[0].strings;
+    return melodyCourse >= 0 ? I.courses[melodyCourse].s : [];
   }
-  function onStick() { if (S.sticks !== 0) { sweep('L'); sweep('R'); } wiggle(); }
+  function stickVoices(side) {
+    const I = INST();
+    if (I.kind === 'melody') return voices();
+    return stickStrings(side).filter(s => strings[s] !== null).sort((a, b) => strings[a] - strings[b]).map(s => [s]);
+  }
+  var SM = createStickModes({
+    H: { get sticks() { return H.sticks; } }, send: q => send(q), mode: side => side === 'L' ? S.stickL : S.stickR,
+    groupStrings: stickStrings, voices: stickVoices,
+    pluckVoice: (vc, v) => pluckVoice(vc, v), pluck: (s, v, d = 0, m) => pluck(s, v, d, m),
+    pitch: s => strings[s], ringing: s => (vis[s] || 0) > 0.002,
+    tremolo: (side, v) => { if (INST().kind === 'melody') playMelody(v); else { const V = stickVoices(side); if (V.length) pluckVoice(V[V.length - 1], v); } },
+    strum: (side, dir, v) => { const V = stickVoices(side); (dir > 0 ? V : V.slice().reverse()).forEach((vc, i) => pluckVoice(vc, v * (0.85 + Math.random() * 0.15), i * 0.012)); },
+    sweep: side => sweep(side), bendUp: side => INST().kind === 'melody' && side === 'R' ? 4 : 2, scaleNotes,
+    onTone: () => { params(); SM.applyFx(S.bpm); },
+  });
+  function onStick() { SM.update(); }
   function pageKey(b) {
     if (b === 'up') state.cursor = mod(state.cursor - 1, SET.length);
     if (b === 'down') state.cursor = mod(state.cursor + 1, SET.length);
@@ -1000,7 +1142,7 @@ registerProcessor('strum-proc', StrumProc);`;
 
   // ======================================================== the screen: the instrument seen from the front, lying sideways
   const cv = document.getElementById('screen'), g = cv.getContext('2d');
-  const W = 480, HH = 360, RH = 20;
+  const W = 480, HH = 360, RH = 18.5;
   const F = { display: '"Cormorant Garamond", Georgia, serif', body: '"Karla", system-ui, sans-serif' };
   function fit() { const dpr = Math.min(window.devicePixelRatio || 1, 3); cv.width = Math.round(cv.clientWidth * dpr); cv.height = Math.round(cv.clientWidth * 0.75 * dpr); g.setTransform(cv.width / W, 0, 0, cv.height / HH, 0, 0); }
   window.addEventListener('resize', fit);
@@ -1079,7 +1221,7 @@ registerProcessor('strum-proc', StrumProc);`;
     nk.strings.forEach((vc, k) => {
       const yc = voiceY(nk, k);
       vc.forEach((s, j) => {
-        const y = yc + (vc.length > 1 ? (j - (vc.length - 1) / 2) * 3.4 : 0) - (sbNow[s] || 0) * 2.2, e = clamp((vis[s] || 0) * 4, 0, 1);
+        const y = yc + (vc.length > 1 ? (j - (vc.length - 1) / 2) * 3.4 : 0) - (SM.out.sb[s] || 0) * 2.2, e = clamp((vis[s] || 0) * 4, 0, 1);
         const xf = frets[s] ? fretX(nk, frets[s]) : nk.nut, thick = nk.L ? clamp(2.6 - (opens[s] - 28) / 20, 0.7, 2.6) : clamp(2.4 - (strings[s] ?? 60) / 40, 0.6, 2.2);
         const silent = strings[s] === null;
         g.strokeStyle = silent ? 'rgba(160,160,160,0.35)' : (I.look === 'harp' && strings[s] !== null && mod(Math.round(strings[s]), 12) === 0 ? '#e0715e' : I.look === 'harp' && mod(Math.round(strings[s] ?? 0), 12) === 5 ? '#6f8fd8' : I.string);
@@ -1107,7 +1249,7 @@ registerProcessor('strum-proc', StrumProc);`;
     });
     if (nk.label) txt(nk.label, nk.nut + 4, top - 4, 8, 'rgba(241,228,207,0.55)', 'left', 700);
     // the pick(s): where the stick is, over the strings near the bridge
-    if (S.sticks === 0) return;
+    if (![1, 2, 8].includes(S.stickL) && ![1, 2, 8].includes(S.stickR)) return;
     const sides = nk.stickSplit ? [['L', nk.y0, (nk.y0 + nk.y1) / 2 - 4], ['R', (nk.y0 + nk.y1) / 2 + 4, nk.y1]] : [[nk.stick, nk.y0, nk.y1]];
     sides.forEach(([side, a, b]) => {
       const v = H.sticks[side].v.y, y = a + (0.85 - clamp(v, -1.05, 1.05)) / 1.7 * (b - a), x = nk.bridge - 34;
@@ -1168,6 +1310,7 @@ registerProcessor('strum-proc', StrumProc);`;
         txt((on ? '◀ ' : '') + (s.opts ? s.opts[S[s.k]] : s.fmt(S[s.k])) + (on ? ' ▶' : ''), 406, y, 12, GOLD, 'right', 700);
       });
     }
+    txt('L stick: ' + SM.label('L') + '   ·   R stick: ' + SM.label('R') + '   ·   clicks: harmonics', 18, 304, 8.5, 'rgba(241,228,207,0.55)', 'left', 700);
     if (state.toast && performance.now() < state.toastUntil && !state.page) {
       g.font = `700 22px ${F.display}`; const w = g.measureText(state.toast).width + 40;
       rr(W / 2 - w / 2, 70, w, 36, 6); g.fillStyle = 'rgba(26,15,10,0.92)'; g.fill(); g.strokeStyle = GOLD; g.stroke(); txt(state.toast, W / 2, 95, 22, CREAM, 'center', 700, F.display);
