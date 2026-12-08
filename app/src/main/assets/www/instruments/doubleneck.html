@@ -1297,23 +1297,61 @@ registerProcessor('strum-proc', StrumProc);`;
     g.fillStyle = nk.neck === 'g' ? T.accent : T.text; g.beginPath(); g.moveTo(px - 11, py); g.quadraticCurveTo(px - 9, py - 11, px + 3, py - 8); g.lineTo(px + 12, py); g.lineTo(px + 3, py + 8); g.quadraticCurveTo(px - 9, py + 11, px - 11, py); g.fill();
   }
 
-  // the drums page: a kit in outline, the bar's pattern as a grid, and the button map
+  // the drums page: a kit sketched in pencil, the bar's pattern as a grid, and the button map
+  // sketch: every stroke is drawn twice with a little hand wobble; the wobble "boils" a few times a second like a hand-drawn cartoon
+  let sketchSeed = 1;
+  const rnd = () => { sketchSeed = (sketchSeed * 16807) % 2147483647; return sketchSeed / 2147483647 - 0.5; };
+  function pencil(a, w) { g.strokeStyle = a > 0 ? `rgba(255,209,102,${0.55 + 0.45 * a})` : 'rgba(236,240,248,0.82)'; g.lineWidth = w + a * 1.4; g.lineCap = 'round'; g.lineJoin = 'round'; }
+  function sLine(x1, y1, x2, y2, a = 0, w = 1.1, j = 1.2) {
+    for (let p = 0; p < 2; p++) {
+      pencil(a, p ? w * 0.6 : w);
+      const mx = (x1 + x2) / 2 + rnd() * j * 2, my = (y1 + y2) / 2 + rnd() * j * 2;
+      g.beginPath(); g.moveTo(x1 + rnd() * j, y1 + rnd() * j); g.quadraticCurveTo(mx, my, x2 + rnd() * j, y2 + rnd() * j); g.stroke();
+    }
+  }
+  function sEllipse(cx, cy, rx, ry, a = 0, w = 1.2, rot = 0, from = 0, to = 6.2832) {
+    for (let p = 0; p < 2; p++) {
+      pencil(a, p ? w * 0.6 : w);
+      const n = 28, j = 1 + Math.max(rx, ry) * 0.015, start = from + rnd() * 0.15, end = to + (to - from > 6 ? 0.25 + rnd() * 0.2 : 0);
+      g.beginPath();
+      for (let k = 0; k <= n; k++) {
+        const t = start + (end - start) * k / n, wob = 1 + rnd() * 0.02;
+        const x = Math.cos(t) * rx * wob, y = Math.sin(t) * ry * wob;
+        const X = cx + x * Math.cos(rot) - y * Math.sin(rot) + rnd() * j * 0.4, Y = cy + x * Math.sin(rot) + y * Math.cos(rot) + rnd() * j * 0.4;
+        k ? g.lineTo(X, Y) : g.moveTo(X, Y);
+      }
+      g.stroke();
+    }
+  }
   function drawDrums(now, T) {
+    sketchSeed = 1 + Math.floor(now / 140) % 7 * 7919;            // the boil: a handful of slightly different drawings, cycled
     const glow = k => clamp(1 - (now - drum.hits[k]) / 160, 0, 1);
-    const line = (a, w = 1.4) => { g.strokeStyle = a > 0 ? `rgba(255,209,102,${0.5 + 0.5 * a})` : T.edge; g.lineWidth = w + a * 1.6; g.stroke(); };
-    // crash and hi-hat
-    g.beginPath(); g.ellipse(118, 98, 44, 8, -0.12, 0, 6.2832); line(glow('c')); g.beginPath(); g.moveTo(118, 106); g.lineTo(118, 280); line(0, 1);
-    const ho = drum.open * 5;
-    g.beginPath(); g.ellipse(196, 128 - ho, 32, 6, 0, 0, 6.2832); line(glow('h')); g.beginPath(); g.ellipse(196, 136, 32, 6, 0, 0, 6.2832); line(glow('h'));
-    g.beginPath(); g.moveTo(196, 142); g.lineTo(196, 280); line(0, 1);
-    // snare
-    g.beginPath(); g.ellipse(62, 176, 40, 10, 0, 0, 6.2832); line(glow('s'));
-    g.beginPath(); g.moveTo(22, 176); g.lineTo(22, 204); g.moveTo(102, 176); g.lineTo(102, 204); g.stroke(); g.beginPath(); g.ellipse(62, 204, 40, 10, 0, 0, Math.PI); line(glow('s'));
-    g.beginPath(); g.moveTo(62, 214); g.lineTo(62, 280); line(0, 1);
-    // kick, from the front
-    g.beginPath(); g.arc(128, 222, 56, 0, 6.2832); line(glow('k'), 1.8); g.beginPath(); g.arc(128, 222, 44, 0, 6.2832); line(glow('k') * 0.6, 1);
-    txt('KICK', 128, 226, 9, T.dim, 'center', 700);
-    [['CRASH', 118, 86], ['HATS', 196, 116], ['SNARE', 62, 162]].forEach(([t, x, y]) => txt(t, x, y, 8, T.dim, 'center', 700));
+    const shake = k => glow(k) * 2.2;
+    // crash cymbal on its stand
+    const cg = glow('c'), cs = shake('c');
+    sEllipse(116, 96 - cs, 46, 9, cg, 1.3, -0.14); sEllipse(116, 96 - cs, 8, 2.5, cg, 1, -0.14);
+    sLine(116, 104, 116, 278, 0, 1); sLine(116, 278, 96, 296, 0, 0.9); sLine(116, 278, 136, 296, 0, 0.9); sLine(116, 278, 116, 298, 0, 0.9);
+    // hi-hat: two cymbals that open with the stick, on a stand with a pedal
+    const hg = glow('h'), ho = drum.open * 6;
+    sEllipse(198, 124 - ho - shake('h'), 33, 6, hg, 1.3); sEllipse(198, 133, 33, 6, hg, 1.3);
+    sLine(198, 118 - ho, 198, 286, 0, 1); sLine(198, 278, 180, 296, 0, 0.9); sLine(198, 278, 216, 296, 0, 0.9); sLine(204, 296, 226, 292, 0, 1.2);
+    // snare: a short drum with rods and a stand
+    const sg = glow('s'), ss = shake('s');
+    sEllipse(60, 172 + ss * 0.4, 40, 10, sg, 1.4); sLine(20, 172, 20, 200, sg, 1.2); sLine(100, 172, 100, 200, sg, 1.2);
+    sEllipse(60, 200, 40, 10, sg, 1.2, 0, 0, Math.PI);
+    for (let k = 0; k < 5; k++) { const x = 28 + k * 16; sLine(x, 178 + Math.sin(k) * 2, x, 205 + (k === 0 || k === 4 ? -3 : 0), 0, 0.6, 0.6); }
+    sLine(60, 210, 60, 280, 0, 1); sLine(60, 280, 42, 296, 0, 0.9); sLine(60, 280, 78, 296, 0, 0.9);
+    // kick drum from the front: shell, hoop, lugs, a port hole, and the pedal's beater behind
+    const kg = glow('k'), kb = kg * 3;
+    g.fillStyle = '#05070a'; g.beginPath(); g.arc(130, 222, 58, 0, 6.2832); g.fill();      // the drum hides what's behind it
+    sEllipse(130, 222, 58 + kb * 0.3, 58 + kb * 0.3, kg, 1.8); sEllipse(130, 222, 48, 48, kg * 0.6, 1);
+    for (let k = 0; k < 10; k++) { const t = k / 10 * 6.2832; sLine(130 + Math.cos(t) * 50, 222 + Math.sin(t) * 50, 130 + Math.cos(t) * 57, 222 + Math.sin(t) * 57, 0, 1, 0.5); }
+    sEllipse(150, 244, 9, 9, 0, 0.9);
+    sLine(78, 268, 70, 290, 0, 1); sLine(182, 268, 190, 290, 0, 1);                  // the legs
+    // two sticks above the snare, lifting on each hit
+    const lift = 8 * (1 - sg);
+    sLine(14, 128 - lift * 1.6, 48, 164 - lift * 0.3, sg, 1.7, 0.8); sLine(104, 130 - lift, 72, 165 - lift * 0.2, 0, 1.7, 0.8);
+    g.lineCap = 'butt';
     // the pattern of the bar: rows for hats, snare, kick; group lines; where the beat is
     const bar = drumBar(), n = bar.length, X0 = 240, X1 = 466, cw = (X1 - X0) / n, rows = [['HATS', 'h', drum.hat], ['SNARE', 's', drum.snare], ['KICK', 'k', drum.kick]];
     const cnt = parts.g.count;
