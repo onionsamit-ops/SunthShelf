@@ -319,7 +319,7 @@ header p { margin: 0; color: var(--page-dim); font-size: 15px; line-height: 1.45
       <div class="stick-wrap"><div class="stick" id="stickL"><div class="knob"></div></div><div class="stick-label">LEFT STICK: wiggle, slide, hammer-on, tremolo, wah… (click: harmonics)</div></div>
       <div class="stick-wrap"><div class="stick" id="stickR"><div class="knob"></div></div><div class="stick-label">RIGHT STICK: its own mode (click: harmonics)</div></div>
       <div class="menu">
-        <div class="pill-wrap"><button class="pill" data-btn="select" aria-label="Select: switch between the necks and the drums (everything keeps playing)"></button><span class="pill-label">NECKS ⇄ DRUMS</span></div>
+        <div class="pill-wrap"><button class="pill" data-btn="select" aria-label="Select: tap: necks ⇄ drums · hold + a button: chord loop, lead, amp, tap tempo, sections, record, presets"></button><span class="pill-label">DRUMS · HOLD: MORE</span></div>
         <div class="pill-wrap"><button class="pill" data-btn="start" aria-label="Start: tap to start or stop the rhythm, hold for settings (tunings, parts, rhythm)"></button><span class="pill-label">PLAY · SET</span></div>
       </div>
       <svg class="motif" viewBox="0 0 160 10" aria-hidden="true"><g stroke="#d9b46a" stroke-width="0.8"><line x1="0" y1="2" x2="160" y2="2"/><line x1="0" y1="5" x2="160" y2="5"/><line x1="0" y1="8" x2="160" y2="8"/></g><circle cx="80" cy="5" r="4" fill="none" stroke="#d9b46a" stroke-width="1"/></svg>
@@ -342,7 +342,7 @@ header p { margin: 0; color: var(--page-dim); font-size: 15px; line-height: 1.45
     <dt>R2 (hold)</dt><dd>Bend. Hold it while pressing a chord button to add the 7th; L2 + R2 + a chord button makes it sus4.</dd>
     <dt>START (tap)</dt><dd>Start or stop the rhythm. Chord changes land on the next beat (or group in odd meters).</dd>
     <dt>START (hold)</dt><dd>Settings: rhythm, guitar part, bass part, tempo, chord changes, guitar tuning, bass tuning, chord type, scale, key, ring time, brightness, reverb, what each stick does, drum kit, groove, drummer (steady or varies + fills), drum busyness and drum level.</dd>
-    <dt>SELECT</dt><dd>Flip to the drums page and back. Everything keeps playing; the buttons and sticks control whichever page you're on.</dd>
+    <dt>SELECT (tap)</dt><dd>Flip to the drums page and back. Everything keeps playing; the buttons and sticks control whichever page you're on.</dd>
   </dl>
   <h2>Stick modes</h2>
   <p class="note">Hold START and set <b>Left stick</b> and <b>Right stick</b> to any of these. Each stick works on its own strings (guitar / bass, low / high strings, or the melody note on saz, sitar and oud). Clicking a stick (L3 / R3) always plays harmonics: straight for the 12th fret, pushed up for the 7th, left for the 5th, down for the 4th.</p>
@@ -378,17 +378,17 @@ header p { margin: 0; color: var(--page-dim); font-size: 15px; line-height: 1.45
     <dt>L3 (click)</dt><dd>Finger drums: the 8 buttons become pads (kick, snare, hat, open hat, three toms, crash; or the darbuka and tapan sounds). R1 or R3 records what you play into the bar, snapped to the nearest 16th, and it loops with the groove; L1 clears it. Click L3 again for the groove controls.</dd>
   </dl>
   <p class="note">Fills alternate between a snare build and a roll round the toms. Settings also hold the drum tone (tight, natural, boomy), the drums' own room, swing, humanize (looser timing and dynamics) and a one-bar count-in of stick clicks.</p>
-  <h2>START + a button</h2>
-  <p class="note">Hold START and press a button for quick things (keep holding START without pressing anything to open settings):</p>
+  <h2>SELECT + a button</h2>
+  <p class="note">Hold SELECT and press a button for quick things (a quick tap of SELECT on its own still flips between the necks and the drums):</p>
   <dl class="map">
-    <dt>START + L1</dt><dd>Record a chord loop: it starts on the next bar; play your chords, press START + L1 again and the loop closes at the end of that bar. It then plays your chords by itself, so your hands are free.</dd>
-    <dt>START + R1</dt><dd>Chord loop on / off. Settings also have ready-made loops, one chord a bar: Balkan i–VII–VI–V, čoček i–iv–i–V, pop I–V–vi–IV, folk I–IV–V–IV, jazz ii–V–I, minor i–iv–v–i.</dd>
-    <dt>START + Y</dt><dd>Lead: the 8 buttons play the notes of the scale on the guitar neck (the yellow dot), L2 / R2 held for an octave down / up, and the left stick bends, slides and wiggles them. Great over a chord loop.</dd>
-    <dt>START + A</dt><dd>Guitar amp: clean, crunch, fuzz (the bass stays clean).</dd>
-    <dt>START + X</dt><dd>Tap tempo: tap a few times.</dd>
-    <dt>START + B</dt><dd>Song section A ⇄ B, from the next bar. Each section keeps its own chord loop, guitar and bass parts, drum groove and busyness, amp, chord position, bass tone and walk-ups. The first time, B starts as a copy of A one notch busier: change what you like.</dd>
-    <dt>START + R2</dt><dd>Record everything you hear to a WAV file (up to 5 minutes); again to stop and save. In the app it goes to Music/SynthShelf on the handheld.</dd>
-    <dt>START + ◀ ▼ ▶ ▲</dt><dd>Load preset 1–4. Hold L2 too to save the current setup into that slot.</dd>
+    <dt>SELECT + L1</dt><dd>Record a chord loop: it starts on the next bar; play your chords, press SELECT + L1 again and the loop closes at the end of that bar. It then plays your chords by itself, so your hands are free.</dd>
+    <dt>SELECT + R1</dt><dd>Chord loop on / off. Settings also have ready-made loops, one chord a bar: Balkan i–VII–VI–V, čoček i–iv–i–V, pop I–V–vi–IV, folk I–IV–V–IV, jazz ii–V–I, minor i–iv–v–i.</dd>
+    <dt>SELECT + Y</dt><dd>Lead: the 8 buttons play the notes of the scale on the guitar neck (the yellow dot), L2 / R2 held for an octave down / up, and the left stick bends, slides and wiggles them. Great over a chord loop.</dd>
+    <dt>SELECT + A</dt><dd>Guitar amp: clean, crunch, fuzz (the bass stays clean).</dd>
+    <dt>SELECT + X</dt><dd>Tap tempo: tap a few times.</dd>
+    <dt>SELECT + B</dt><dd>Song section A ⇄ B, from the next bar. Each section keeps its own chord loop, guitar and bass parts, drum groove and busyness, amp, chord position, bass tone and walk-ups. The first time, B starts as a copy of A one notch busier: change what you like.</dd>
+    <dt>SELECT + R2</dt><dd>Record everything you hear to a WAV file (up to 5 minutes); again to stop and save. In the app it goes to Music/SynthShelf on the handheld.</dd>
+    <dt>SELECT + ◀ ▼ ▶ ▲</dt><dd>Load preset 1–4. Hold L2 too to save the current setup into that slot.</dd>
   </dl>
   <h2>Parts</h2>
   <p class="note">Both necks follow one rhythm (4/4, 3/4, 6/8, 12/8, 5/8, 7/8 as 2+2+3 or 3+2+2, 8/8, 9/8, 11/8), each in its own style. Guitar: strum, strum 16ths, single strum, pick, Travis, chop. Bass: roots, root + fifth, line, strum, pick. So you can strum the guitar over a picked bass, pick both, or strum the bass under a picked guitar.</p>
@@ -1044,7 +1044,7 @@ class StringBank {
   if (S.sticks !== undefined) { S.stickL = S.stickR = S.sticks === 2 ? 2 : S.sticks; delete S.sticks; }
   let myLoop = null; try { myLoop = JSON.parse(localStorage.getItem('doubleneck-loop') || 'null'); } catch (_) {}
   const saveS = () => { try { localStorage.setItem('doubleneck-settings', JSON.stringify(S)); } catch (_) {} };
-  const state = { started: false, toast: '', toastUntil: 0, page: false, cursor: 0, startHeld: false, startAt: 0, used: false, chord: 0, playing: false, view: 'neck', secNext: null, barN: -1, curI: 0, lead: false, leadAt: 0, leadK: -1, leadF: 0, leadSlot: 10, leadM: 60, taps: [], loopRec: null, lastLoop: 2,
+  const state = { started: false, toast: '', toastUntil: 0, page: false, cursor: 0, startHeld: false, startAt: 0, used: false, selHeld: false, selAt: 0, selUsed: false, chord: 0, playing: false, view: 'neck', secNext: null, barN: -1, curI: 0, lead: false, leadAt: 0, leadK: -1, leadF: 0, leadSlot: 10, leadM: 60, taps: [], loopRec: null, lastLoop: 2,
     flavor: { flip: false, sev: false }, pending: null, l2mod: false, r2mod: false, stepNow: -1, gOn: true, bOn: true };
   function flash(m) { state.toast = m; state.toastUntil = performance.now() + 1200; }
   const CHORDS = ['triads', 'sevenths', 'sus4', 'power', 'add9', 'sus2', 'sixths'];
@@ -1219,7 +1219,7 @@ registerProcessor('strum-proc', StrumProc);`;
   }
   function params() {
     const I = INST();
-    send({ params: { t60: I.t60 * S.ring * 1.6, damp: clamp(I.damp * (0.6 + 0.8 * S.bright) * (SM ? SM.out.bright : 1), 0.05, 0.98), pos: SM && SM.out.pos !== null ? SM.out.pos : I.pos, buzz: I.buzz, mute: Math.max(H.isDown('l2') && !state.l2mod && !state.lead && !state.startHeld ? 1 : 0, SM ? SM.out.mute : 0), bend: H.isDown('r2') && !state.r2mod && !state.lead ? 2 : 0 } });
+    send({ params: { t60: I.t60 * S.ring * 1.6, damp: clamp(I.damp * (0.6 + 0.8 * S.bright) * (SM ? SM.out.bright : 1), 0.05, 0.98), pos: SM && SM.out.pos !== null ? SM.out.pos : I.pos, buzz: I.buzz, mute: Math.max(H.isDown('l2') && !state.l2mod && !state.lead && !state.selHeld ? 1 : 0, SM ? SM.out.mute : 0), bend: H.isDown('r2') && !state.r2mod && !state.lead ? 2 : 0 } });
   }
 
   // ---------------------------------------------------------------- the two necks: pitch and fret of every string
@@ -1355,8 +1355,9 @@ registerProcessor('strum-proc', StrumProc);`;
   function onDown(b) {
     first();
     if (state.page) { pageKey(b); return; }
-    if (state.startHeld && b !== 'start') { state.used = true; shift(b); return; }
-    if (b === 'select') { state.view = state.view === 'drums' ? 'neck' : 'drums'; flash(state.view === 'drums' ? 'Drums' : 'Double Neck'); return; }
+    if (b === 'select') { state.selHeld = true; state.selAt = performance.now(); state.selUsed = false; return; }
+    if (state.selHeld && b !== 'start') { state.selUsed = true; shift(b); return; }
+    if (state.startHeld && b !== 'start') { state.used = true; return; }
     if (state.view === 'drums' && b !== 'start') { drumDown(b); return; }
     if (NOTE_BTNS.includes(b) && state.lead) { playLead(NOTE_BTNS.indexOf(b)); return; }
     if (NOTE_BTNS.includes(b)) {
@@ -1373,7 +1374,7 @@ registerProcessor('strum-proc', StrumProc);`;
     if (b === 'r1') { state.bOn = !state.bOn; flash(state.bOn ? 'Bass on' : 'Bass off'); }
     if (b === 'l3') SM.click('L');
     if (b === 'r3') SM.click('R');
-    if (b === 'start') { state.startHeld = true; state.startAt = performance.now(); state.used = false; }
+    if (b === 'start') { state.startHeld = true; state.startAt = performance.now(); state.used = !!state.selHeld; }
     if (b === 'l2') state.l2mod = false;
     if (b === 'r2') state.r2mod = false;
     if (b === 'l2' || b === 'r2') params();
@@ -1393,7 +1394,7 @@ registerProcessor('strum-proc', StrumProc);`;
   let presets = (() => { try { return JSON.parse(localStorage.getItem('doubleneck-presets') || '[]'); } catch (_) { return []; } })();
   function savePreset(k) { myLoops[S.sec] = myLoop; presets[k] = { S: JSON.parse(JSON.stringify(S)), loops: myLoops }; try { localStorage.setItem('doubleneck-presets', JSON.stringify(presets)); } catch (_) {} flash('Saved preset ' + (k + 1)); }
   function loadPreset(k) {
-    const P = presets[k]; if (!P) { flash('Preset ' + (k + 1) + ' is empty (START + L2 + same button saves)'); return; }
+    const P = presets[k]; if (!P) { flash('Preset ' + (k + 1) + ' is empty (SELECT + L2 + same button saves)'); return; }
     Object.assign(S, P.S); myLoops = P.loops || [null, null]; myLoop = myLoops[S.sec] || null;
     saveS(); rebuildParts(); setChord(state.chord, true); setBody(); setAmp(); setBassTone(); params(); flash('Preset ' + (k + 1));
   }
@@ -1442,7 +1443,6 @@ registerProcessor('strum-proc', StrumProc);`;
       const t = performance.now(); state.taps = state.taps.filter(x => t - x < 2000); state.taps.push(t);
       if (state.taps.length >= 2) { const d = state.taps.slice(-4), avg = (d[d.length - 1] - d[0]) / (d.length - 1); S.bpm = clamp(Math.round(60000 / avg), 50, 240); saveS(); flash(S.bpm + ' bpm'); } else flash('Tap again');
     }
-    if (b === 'select') { state.view = state.view === 'drums' ? 'neck' : 'drums'; }
     if (b === 'b') { const n = 1 - S.sec; if (state.playing) { state.secNext = n; flash('Section ' + 'AB'[n] + ' from the next bar'); } else applySection(n); }
     if (b === 'r2') { rec.on ? recStop() : recStart(); }
     const pk = ['left', 'down', 'right', 'up'].indexOf(b);
@@ -1464,8 +1464,14 @@ registerProcessor('strum-proc', StrumProc);`;
     pluck(slot, 0.9, 0, m); SM.update();
   }
   function onUp(b) {
+    if (b === 'select') {
+      const tap = state.selHeld && !state.selUsed; state.selHeld = false;
+      if (tap && !state.page) { state.view = state.view === 'drums' ? 'neck' : 'drums'; flash(state.view === 'drums' ? 'Drums' : 'Double Neck'); }
+      return;
+    }
     if (b === 'start') {
       const was = state.startHeld; state.startHeld = false;
+      if (state.selHeld) { state.selUsed = true; return; }          // SELECT + START: leaving to the menu, not play / stop
       if (was && !state.used && !state.page) {
         state.playing = !state.playing; pat.i = 0; pat.next = ctx ? ctx.currentTime + 0.03 : 0; state.pending = null; state.stepNow = -1; drum.barN = -1; state.barN = -1; if (!state.playing) state.loopRec = null;
         pat.count = state.playing && S.countin ? parts.g.ev.length : 0;
@@ -1776,7 +1782,7 @@ registerProcessor('strum-proc', StrumProc);`;
     if ((S.secs && (S.secs[0] || S.secs[1])) || (state.secNext !== null && state.secNext !== undefined)) chips.push('SECTION ' + 'AB'[S.sec] + (state.secNext !== null && state.secNext !== undefined ? '→' + 'AB'[state.secNext] : ''));
     if (rec.on) { const t = Math.floor((now - rec.t0) / 1000); chips.unshift('● REC ' + Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0')); }
     if (state.pending) chips.push('NEXT ' + chordName(state.pending.deg, state.pending.fl));
-    if (H.isDown('l2') && !state.startHeld) chips.push(state.l2mod || H.isDown('r2') ? 'MAJ⇄MIN' : 'MUTE');
+    if (H.isDown('l2') && !state.selHeld) chips.push(state.l2mod || H.isDown('r2') ? 'MAJ⇄MIN' : 'MUTE');
     if (H.isDown('r2')) chips.push(H.isDown('l2') ? 'SUS4' : state.r2mod ? '+7' : 'BEND');
     if (!drumsView) txt('L stick: ' + SM.label('L') + '   ·   R stick: ' + SM.label('R') + '   ·   clicks: harmonics   ·   SELECT: drums' + (drum.on ? '' : ' (off)'), 18, 303, 8.5, T.dim, 'left', 700);
     let cx = W - 16;
@@ -1796,12 +1802,12 @@ registerProcessor('strum-proc', StrumProc);`;
       const x0 = 16 + i * (tw + 5), on = state.chord === i;
       rr(x0, ty, tw, 38, 5); g.fillStyle = on ? T.accent : 'rgba(0,0,0,0.45)'; g.fill(); g.strokeStyle = T.dim; g.lineWidth = 1; g.stroke();
       txt(GLYPH[b] + ' ' + ROMAN[i], x0 + tw / 2, ty + 13, 8, on ? '#1b1208' : T.dim, 'center', 700);
-      const live = !state.startHeld && (H.isDown('l2') || H.isDown('r2')) ? { flip: H.isDown('l2'), sev: H.isDown('r2') } : on ? state.flavor : NO_FLAVOR, nm = chordName(i, live);
+      const live = !state.selHeld && (H.isDown('l2') || H.isDown('r2')) ? { flip: H.isDown('l2'), sev: H.isDown('r2') } : on ? state.flavor : NO_FLAVOR, nm = chordName(i, live);
       txt(nm, x0 + tw / 2, ty + 31, nm.length > 6 ? 10 : nm.length > 4 ? 12 : 16, on ? '#1b1208' : T.text, 'center', 700, F.display);
     });
-    if (state.startHeld && !state.page && now - state.startAt > 140) {
+    if (state.selHeld && !state.page && now - state.selAt > 200) {
       rr(70, 60, 340, 246, 8); g.fillStyle = 'rgba(8,10,14,0.95)'; g.fill(); g.strokeStyle = T.accent; g.lineWidth = 1; g.stroke();
-      txt('START +', 90, 88, 18, T.text, 'left', 700, F.display); txt('keep holding for settings', 390, 86, 9, T.dim, 'right', 600);
+      txt('SELECT +', 90, 88, 18, T.text, 'left', 700, F.display); txt('a quick tap flips necks ⇄ drums', 390, 86, 9, T.dim, 'right', 600);
       const recTxt = !state.loopRec ? 'record a chord loop' : state.loopRec.armed ? 'cancel' : 'close the loop';
       [['L1', recTxt], ['R1', 'chord loop ' + (S.loop ? 'off' : 'on')], ['Y', state.lead ? 'back to chords' : 'lead: play notes'], ['A', 'amp: ' + AMPS[(S.amp + 1) % AMPS.length]], ['X', 'tap tempo (' + S.bpm + ')'],
         ['B', 'section ' + 'AB'[1 - S.sec] + (state.playing ? ' (next bar)' : '')], ['R2', rec.on ? 'stop & save the recording' : 'record to WAV'], ['◀▼▶▲', (H.isDown('l2') ? 'SAVE' : 'load') + ' preset 1 / 2 / 3 / 4' + (H.isDown('l2') ? '' : '  (+L2: save)')]]
