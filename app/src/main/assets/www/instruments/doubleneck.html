@@ -292,7 +292,7 @@ header p { margin: 0; color: var(--page-dim); font-size: 15px; line-height: 1.45
 
 <header>
   <h1>Double Neck</h1>
-  <p>A guitar and a bass on one body. Pick a chord with the buttons, strum each neck with its own stick, or start a rhythm where the guitar and bass each play their own part. Drop tunings, odd meters, six looks. Tap the screen to start.</p>
+  <p>A guitar and a bass on one body, plus a drummer. Pick a chord with the buttons, start a rhythm, and the guitar, bass and drums each play their own part in it: odd meters like 2+2+3 included. SELECT flips to the drums page. Tap the screen to start.</p>
 </header>
 
 <div class="device" id="device">
@@ -319,7 +319,7 @@ header p { margin: 0; color: var(--page-dim); font-size: 15px; line-height: 1.45
       <div class="stick-wrap"><div class="stick" id="stickL"><div class="knob"></div></div><div class="stick-label">LEFT STICK: wiggle, slide, hammer-on, tremolo, wah… (click: harmonics)</div></div>
       <div class="stick-wrap"><div class="stick" id="stickR"><div class="knob"></div></div><div class="stick-label">RIGHT STICK: its own mode (click: harmonics)</div></div>
       <div class="menu">
-        <div class="pill-wrap"><button class="pill" data-btn="select" aria-label="Select: next look (Ivory, Sunburst, Midnight, Seafoam, Neon, Blueprint)"></button><span class="pill-label">LOOK</span></div>
+        <div class="pill-wrap"><button class="pill" data-btn="select" aria-label="Select: switch between the necks and the drums (everything keeps playing)"></button><span class="pill-label">NECKS ⇄ DRUMS</span></div>
         <div class="pill-wrap"><button class="pill" data-btn="start" aria-label="Start: tap to start or stop the rhythm, hold for settings (tunings, parts, rhythm)"></button><span class="pill-label">PLAY · SET</span></div>
       </div>
       <svg class="motif" viewBox="0 0 160 10" aria-hidden="true"><g stroke="#d9b46a" stroke-width="0.8"><line x1="0" y1="2" x2="160" y2="2"/><line x1="0" y1="5" x2="160" y2="5"/><line x1="0" y1="8" x2="160" y2="8"/></g><circle cx="80" cy="5" r="4" fill="none" stroke="#d9b46a" stroke-width="1"/></svg>
@@ -341,8 +341,8 @@ header p { margin: 0; color: var(--page-dim); font-size: 15px; line-height: 1.45
     <dt>L2 (hold)</dt><dd>Palm mute. Hold it while pressing a chord button to flip that chord major ⇄ minor.</dd>
     <dt>R2 (hold)</dt><dd>Bend. Hold it while pressing a chord button to add the 7th; L2 + R2 + a chord button makes it sus4.</dd>
     <dt>START (tap)</dt><dd>Start or stop the rhythm. Chord changes land on the next beat (or group in odd meters).</dd>
-    <dt>START (hold)</dt><dd>Settings: rhythm, guitar part, bass part, tempo, chord changes, guitar tuning, bass tuning, chord type, scale, key, ring time, brightness, reverb, what each stick does, and look.</dd>
-    <dt>SELECT</dt><dd>Next look: Ivory, Sunburst, Midnight, Seafoam, Neon, Blueprint.</dd>
+    <dt>START (hold)</dt><dd>Settings: rhythm, guitar part, bass part, tempo, chord changes, guitar tuning, bass tuning, chord type, scale, key, ring time, brightness, reverb, what each stick does, drum style, drum busyness and drum level.</dd>
+    <dt>SELECT</dt><dd>Flip to the drums page and back. Everything keeps playing; the buttons and sticks control whichever page you're on.</dd>
   </dl>
   <h2>Stick modes</h2>
   <p class="note">Hold START and set <b>Left stick</b> and <b>Right stick</b> to any of these. Each stick works on its own strings (guitar / bass, low / high strings, or the melody note on saz, sitar and oud). Clicking a stick (L3 / R3) always plays harmonics: straight for the 12th fret, pushed up for the 7th, left for the 5th, down for the 4th.</p>
@@ -363,6 +363,17 @@ header p { margin: 0; color: var(--page-dim); font-size: 15px; line-height: 1.45
     <dt>pattern density</dt><dd>While a pattern plays: down keeps only the first beat of each group, up adds 16ths.</dd>
     <dt>aksak stretch</dt><dd>While an odd-meter pattern plays: right makes the 3-groups longer, left shorter.</dd>
     <dt>off</dt><dd>The stick does nothing.</dd>
+  </dl>
+  <h2>Drums</h2>
+  <p class="note">Acoustic kick, snare, hi-hats and a crash. They follow the rhythm and tempo you set for the necks (so a 2+2+3 rhythm gets 2+2+3 drums), including aksak stretch. On the drums page:</p>
+  <dl class="map">
+    <dt>◀ ▶</dt><dd>Beat style: tapan (kick on the one and the long group, snare on the others), rock, halftime, busy, sparse, dance.</dd>
+    <dt>▼ ▲</dt><dd>Less / more busy: from only the main hits to 16th hats, ghost notes and kick pickups.</dd>
+    <dt>Y / B / A</dt><dd>Kick / snare / hats on or off.</dd>
+    <dt>X</dt><dd>Fill: the last group of the bar becomes a snare build, then a crash on the one.</dd>
+    <dt>L1 / R1</dt><dd>Drums on / off; a crash on the next one.</dd>
+    <dt>L2 / R2 (hold)</dt><dd>Half time / snare roll.</dd>
+    <dt>Sticks</dt><dd>Left stick up opens the hi-hats; right stick side to side tunes the kit.</dd>
   </dl>
   <h2>Parts</h2>
   <p class="note">Both necks follow one rhythm (4/4, 3/4, 6/8, 12/8, 5/8, 7/8 as 2+2+3 or 3+2+2, 8/8, 9/8, 11/8), each in its own style. Guitar: strum, strum 16ths, single strum, pick, Travis, chop. Bass: roots, root + fifth, line, strum, pick. So you can strum the guitar over a picked bass, pick both, or strum the bass under a picked guitar.</p>
@@ -684,6 +695,134 @@ class StringBank {
   }
   // <<< stickmodes
 
+
+  // ======================================================== drums: acoustic kick, snare, hats (and a crash), following the neck's rhythm
+  const DRUM_STYLES = ['tapan', 'rock', 'halftime', 'busy', 'sparse', 'dance'];
+  const drum = { on: true, kick: true, snare: true, hat: true, fillArmed: false, filling: false, crashNext: false, open: 0, tune: 0, bufs: null, bus: null, hits: { k: 0, s: 0, h: 0, c: 0 }, cache: {} };
+  // one bar of drums as 16th steps: { k, s, h, o (open hat), r (rim) } velocities
+  function buildDrums(groups, style, inten) {
+    const n = groups.reduce((a, b) => a + b, 0) * 2, st = Array.from({ length: n }, () => ({ k: 0, s: 0, h: 0, o: 0, r: 0 }));
+    let e0 = 0;
+    const G = groups.length, mid = Math.floor(G / 2);
+    groups.forEach((len, gi) => {
+      const a = e0 * 2, first = gi === 0, long = len === 3, last = gi === G - 1;
+      for (let k = 0; k < len; k++) st[a + 2 * k].h = k ? 0.45 : 0.75;                          // hats on the eighths, group starts stronger
+      if (style === 'tapan') {
+        if (first || long) st[a].k = first ? 1 : 0.85; else st[a].s = 0.8;
+        if (long) st[a + 4].s = 0.55;
+        if (!first && !long) st[a + 2].r = 0.35;
+      } else if (style === 'rock') {
+        if (gi % 2 === 0) st[a].k = first ? 1 : 0.85; else st[a].s = 0.9;
+        if (long) { if (gi % 2 === 0) st[a + 4].s = 0.75; else st[a + 4].k = 0.7; }
+      } else if (style === 'halftime') {
+        if (first) st[a].k = 1;
+        if (gi === mid && G > 1) st[a].s = 0.95;
+        if (long && !first) st[a + 4].k = 0.6;
+        for (let k = 1; k < len; k++) st[a + 2 * k].h = 0.3;
+      } else if (style === 'busy') {
+        if (gi % 2 === 0) st[a].k = 1; else st[a].s = 0.9;
+        st[a + 3].k = long || gi % 2 ? 0.55 : 0;
+        for (let k = 0; k < len * 2; k++) if (!st[a + k].h) st[a + k].h = 0.25;
+        if (long) st[a + 4].s = 0.6;
+      } else if (style === 'sparse') {
+        if (first) st[a].k = 1; else st[a].r = 0.5;
+        for (let k = 1; k < len; k++) st[a + 2 * k].h = 0;
+      } else if (style === 'dance') {
+        st[a].k = 1; if (gi % 2) st[a].s = 0.85;
+        st[a + 2 * (len - 1)].o = 0.6; st[a + 2 * (len - 1)].h = 0;
+      }
+      // how busy: 0 only the strong hits, 4 adds 16th hats, ghost notes and pickups
+      if (inten <= 0) for (let k = 1; k < len * 2; k++) { st[a + k].h = 0; st[a + k].r = 0; if (k !== 0 && st[a + k].s < 0.8) st[a + k].s = 0; }
+      if (inten <= 1) for (let k = 0; k < len * 2; k++) { st[a + k].r = 0; if (k % 2) st[a + k].h = 0; }
+      if (inten >= 3) for (let k = 1; k < len * 2; k += 2) { st[a + k].h = Math.max(st[a + k].h, 0.22); if (!st[a + k].s && !st[a + k].k && k === len * 2 - 1) st[a + k].s = 0.18; }
+      if (inten >= 4) { if (!last) st[a + len * 2 - 1].k = Math.max(st[a + len * 2 - 1].k, 0.5); st[a + 2].s = st[a + 2].s || 0.2; }
+      e0 += len;
+    });
+    return st;
+  }
+  function drumBar() {
+    const key = S.rhythm + '|' + S.dstyle + '|' + S.dinten;
+    return drum.cache[key] || (drum.cache[key] = buildDrums(RHYTHMS[S.rhythm].groups, DRUM_STYLES[S.dstyle], S.dinten));
+  }
+  async function makeDrums() {
+    const sr = ctx.sampleRate;
+    const off = (secs, fn) => { const oc = new OfflineAudioContext(1, Math.ceil(sr * secs), sr); fn(oc); return oc.startRendering(); };
+    const noise = (() => { const b = ctx.createBuffer(1, sr * 2, sr), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b; })();
+    const N = oc => { const s = oc.createBufferSource(); s.buffer = noise; return s; };
+    const E = (oc, peak, a, dec, at = 0) => { const g = oc.createGain(); g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(peak, at + a); g.gain.exponentialRampToValueAtTime(0.0001, at + a + dec); return g; };
+    const Fl = (oc, type, f, q = 0.7) => { const b = oc.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; return b; };
+    const O = (oc, type, f) => { const o = oc.createOscillator(); o.type = type; o.frequency.value = f; return o; };
+    const chain = (oc, ...ns) => { for (let i = 0; i < ns.length - 1; i++) ns[i].connect(ns[i + 1]); ns[ns.length - 1].connect(oc.destination); };
+    const metal = (oc, dec, hp, peak) => { const bp = Fl(oc, 'bandpass', 9500, 0.9), h = Fl(oc, 'highpass', hp), e = E(oc, peak, 0.001, dec); bp.connect(h); h.connect(e); e.connect(oc.destination); [205.3, 304.4, 369.6, 522.7, 540, 800].forEach(f => { const o = O(oc, 'square', f * 1.3); o.connect(bp); o.start(); }); const n = N(oc), nh = Fl(oc, 'highpass', hp), ne = E(oc, peak * 0.7, 0.001, dec); n.connect(nh); nh.connect(ne); ne.connect(oc.destination); n.start(); };
+    const [k, s, r, h, o, c] = await Promise.all([
+      off(0.7, oc => { const ob = O(oc, 'sine', 115); ob.frequency.exponentialRampToValueAtTime(47, 0.09); chain(oc, ob, E(oc, 1, 0.002, 0.5)); ob.start();       // kick: a falling thump,
+        const cl = N(oc); chain(oc, cl, Fl(oc, 'highpass', 2500), E(oc, 0.35, 0.001, 0.006)); cl.start();                                                       // the beater click,
+        const bd = N(oc); chain(oc, bd, Fl(oc, 'lowpass', 180), E(oc, 0.6, 0.002, 0.07)); bd.start(); }),                                                       // and the skin
+      off(0.5, oc => { [185, 330].forEach((f, i) => { const t = O(oc, 'triangle', f); t.frequency.exponentialRampToValueAtTime(f * 0.92, 0.1); chain(oc, t, E(oc, i ? 0.25 : 0.45, 0.001, 0.12)); t.start(); });
+        const n = N(oc); chain(oc, n, Fl(oc, 'highpass', 1100), Fl(oc, 'peaking', 3800, 1), E(oc, 0.75, 0.001, 0.24)); n.start(); }),                          // snare: shell tones + wires
+      off(0.12, oc => { const t = O(oc, 'triangle', 520); chain(oc, t, Fl(oc, 'bandpass', 1700, 2), E(oc, 0.8, 0.001, 0.04)); t.start(); const n = N(oc); chain(oc, n, Fl(oc, 'bandpass', 2600, 1.5), E(oc, 0.4, 0.001, 0.025)); n.start(); }),
+      off(0.12, oc => metal(oc, 0.055, 7000, 0.5)),                                                                                                             // closed hat
+      off(0.7, oc => metal(oc, 0.5, 6500, 0.45)),                                                                                                               // open hat
+      off(2.4, oc => metal(oc, 2.0, 4200, 0.5)),                                                                                                                // crash
+    ]);
+    drum.bufs = { k, s, r, h, o, c };
+    drum.bus = ctx.createGain(); drum.bus.gain.value = S.dlevel; drum.bus.connect(master);
+  }
+  function hit(name, T, v) {
+    if (!drum.bufs || v <= 0) return;
+    const src = ctx.createBufferSource(); src.buffer = drum.bufs[name];
+    src.playbackRate.value = Math.pow(2, (drum.tune + S.dtune) / 12) * (name === 'k' ? 1 : 1 + (Math.random() - 0.5) * 0.01);
+    const g = ctx.createGain(); g.gain.value = clamp(v * (0.95 + Math.random() * 0.1), 0, 1.2);
+    let p = null; if (ctx.createStereoPanner) { p = ctx.createStereoPanner(); p.pan.value = { k: 0, s: -0.08, r: -0.08, h: 0.3, o: 0.3, c: -0.3 }[name]; }
+    src.connect(g); (p ? (g.connect(p), p) : g).connect(drum.bus);
+    src.start(Math.max(T, ctx.currentTime));
+    if (name === 'h' || name === 'o') { if (drum.openSrc && name === 'h') { try { drum.openG.gain.setTargetAtTime(0, T, 0.01); } catch (_) {} } if (name === 'o') { drum.openSrc = src; drum.openG = g; } }
+    const key = name === 'o' || name === 'h' ? 'h' : name === 'r' ? 's' : name;
+    setTimeout(() => { drum.hits[key] = performance.now(); }, Math.max(0, (T - ctx.currentTime) * 1000));
+  }
+  function drumStep(i, T, stepS) {
+    if (!drum.on || !drum.bufs) return;
+    const bar = drumBar(), d = bar[i], n = bar.length, groups = RHYTHMS[S.rhythm].groups, lastStart = n - groups[groups.length - 1] * 2;
+    drum.bus.gain.setTargetAtTime(S.dlevel, ctx.currentTime, 0.05);
+    if (i === 0) { if (drum.filling || drum.crashNext) { hit('c', T, 0.8); hit('k', T, 1); } drum.filling = false; drum.crashNext = false; }
+    if (i === lastStart && drum.fillArmed) { drum.fillArmed = false; drum.filling = true; }
+    const half = H.isDown('l2') && state.view === 'drums', roll = H.isDown('r2') && state.view === 'drums';
+    if (drum.filling) {                                       // a fill: snare 16ths getting louder, kick on the group start
+      const k = i - lastStart, len = n - lastStart;
+      if (drum.snare) hit('s', T, 0.35 + 0.6 * k / len);
+      if (k === 0 && drum.kick) hit('k', T, 0.9);
+      return;
+    }
+    if (half) {                                               // half time: kick on the one, snare in the middle, hats on the group starts
+      if (i === 0 && drum.kick) hit('k', T, 1);
+      if (i === Math.floor(n / 4) * 2 && drum.snare) hit('s', T, 0.9);
+      if (d.h >= 0.7 && drum.hat) hit(drum.open > 0.5 ? 'o' : 'h', T, 0.6);
+      return;
+    }
+    if (roll && drum.snare) hit('s', T, 0.25 + 0.5 * (i / n));
+    if (d.k && drum.kick) hit('k', T, d.k);
+    if (d.s && drum.snare && !roll) hit('s', T, d.s);
+    if (d.r && drum.snare) hit('r', T, d.r);
+    if (drum.hat) { if (d.o || (d.h && drum.open > 0.5 && d.h >= 0.45)) hit('o', T, Math.max(d.o, d.h) * 0.8); else if (d.h) hit('h', T, d.h * (0.8 + 0.4 * drum.open)); }
+  }
+  // buttons on the drums page
+  function drumDown(b) {
+    if (b === 'left' || b === 'right') { S.dstyle = mod(S.dstyle + (b === 'left' ? -1 : 1), DRUM_STYLES.length); saveS(); flash('Drums: ' + DRUM_STYLES[S.dstyle]); }
+    if (b === 'up' || b === 'down') { S.dinten = clamp(S.dinten + (b === 'up' ? 1 : -1), 0, 4); saveS(); flash('Busy ' + S.dinten + ' / 4'); }
+    if (b === 'y') { drum.kick = !drum.kick; flash(drum.kick ? 'Kick on' : 'Kick off'); }
+    if (b === 'b') { drum.snare = !drum.snare; flash(drum.snare ? 'Snare on' : 'Snare off'); }
+    if (b === 'a') { drum.hat = !drum.hat; flash(drum.hat ? 'Hats on' : 'Hats off'); }
+    if (b === 'x') { drum.fillArmed = true; flash('Fill'); }
+    if (b === 'l1') { drum.on = !drum.on; flash(drum.on ? 'Drums on' : 'Drums off'); }
+    if (b === 'r1') { drum.crashNext = true; flash('Crash on the one'); }
+  }
+  // sticks on the drums page: left up opens the hats, right side to side tunes the kit
+  function drumSticks() {
+    const L = H.sticks.L.v, R = H.sticks.R.v;
+    drum.open = Math.max(0, L.y);
+    drum.tune = Math.abs(R.x) > 0.12 ? R.x * 5 : 0;
+  }
+
   // ======================================================== Double Neck: guitar + bass
   const GUITAR = { t60: 3.5, damp: 0.6, pos: 0.13, buzz: 0, body: [[110, 3, 6], [220, 2, 4], [2800, 1.5, 3]] };
   const INST = () => GUITAR;
@@ -757,17 +896,20 @@ class StringBank {
     { k: 'verb', name: 'Reverb', min: 0, max: 1, step: 0.1, fmt: pct },
     { k: 'stickL', name: 'Left stick', opts: null },
     { k: 'stickR', name: 'Right stick', opts: null },
-    { k: 'theme', name: 'Look', opts: THEMES },
+    { k: 'dstyle', name: 'Drums', opts: null },
+    { k: 'dinten', name: 'Drum busyness', min: 0, max: 4, step: 1, fmt: v => v + ' / 4' },
+    { k: 'dlevel', name: 'Drum level', min: 0, max: 1.5, step: 0.1, fmt: pct },
   ];
-  const S = { rhythm: 0, gstyle: 0, bstyle: 1, bpm: 100, quant: 1, gtune: 0, btune: 0, chord: 0, scale: 0, root: 0, ring: 1, bright: 0.5, verb: 0.3, theme: 0, stickL: 0, stickR: 0, octave: 0, speed: 1 };
+  const S = { rhythm: 0, gstyle: 0, bstyle: 1, bpm: 100, quant: 1, gtune: 0, btune: 0, chord: 0, scale: 0, root: 0, ring: 1, bright: 0.5, verb: 0.3, theme: 0, stickL: 0, stickR: 0, dstyle: 0, dinten: 2, dlevel: 0.7, dtune: 0, octave: 0, speed: 1 };
   try { Object.assign(S, JSON.parse(localStorage.getItem('doubleneck-settings') || '{}')); } catch (_) {}
   if (S.sticks !== undefined) { S.stickL = S.stickR = S.sticks === 2 ? 2 : S.sticks; delete S.sticks; }
   const saveS = () => { try { localStorage.setItem('doubleneck-settings', JSON.stringify(S)); } catch (_) {} };
-  const state = { started: false, toast: '', toastUntil: 0, page: false, cursor: 0, startHeld: false, startAt: 0, used: false, chord: 0, playing: false,
+  const state = { started: false, toast: '', toastUntil: 0, page: false, cursor: 0, startHeld: false, startAt: 0, used: false, chord: 0, playing: false, view: 'neck',
     flavor: { flip: false, sev: false }, pending: null, l2mod: false, r2mod: false, stepNow: -1, gOn: true, bOn: true };
   function flash(m) { state.toast = m; state.toastUntil = performance.now() + 1200; }
   const CHORDS = ['triads', 'sevenths', 'sus4', 'power', 'add9', 'sus2', 'sixths'];
   SET.find(s => s.k === 'stickL').opts = STICK_MODES; SET.find(s => s.k === 'stickR').opts = STICK_MODES;
+  SET.find(s => s.k === 'dstyle').opts = DRUM_STYLES;
   SET.find(s => s.k === 'chord').opts = CHORDS; SET.find(s => s.k === 'scale').opts = SCALES.map(s => s.name);
   SET.forEach(s => { if (s.opts && !(S[s.k] >= 0 && S[s.k] < s.opts.length)) S[s.k] = 0; });
   // ---------------------------------------------------------------- chords
@@ -890,6 +1032,7 @@ registerProcessor('strum-proc', StrumProc);`;
     }
     params();
     setInterval(tick, 10);
+    makeDrums().catch(e => console.error(e));
   }
   function setBody() {
     if (!ctx) return;
@@ -986,6 +1129,7 @@ registerProcessor('strum-proc', StrumProc);`;
     if (state.gOn) gt.forEach(t => run('g', t));
     if (state.bOn) toks(parts.b).forEach(t => run('b', t));
     schedT = null;
+    drumStep(i, T, stepS);
   }
 
   // ---------------------------------------------------------------- buttons and sticks
@@ -996,6 +1140,8 @@ registerProcessor('strum-proc', StrumProc);`;
     first();
     if (state.page) { pageKey(b); return; }
     if (state.startHeld && b !== 'start') state.used = true;
+    if (b === 'select') { state.view = state.view === 'drums' ? 'neck' : 'drums'; flash(state.view === 'drums' ? 'Drums' : 'Double Neck'); return; }
+    if (state.view === 'drums' && b !== 'start') { drumDown(b); return; }
     if (NOTE_BTNS.includes(b)) {
       const deg = NOTE_BTNS.indexOf(b), fl = { flip: H.isDown('l2'), sev: H.isDown('r2') };
       if (fl.flip) state.l2mod = true;
@@ -1010,7 +1156,6 @@ registerProcessor('strum-proc', StrumProc);`;
     if (b === 'r1') { state.bOn = !state.bOn; flash(state.bOn ? 'Bass on' : 'Bass off'); }
     if (b === 'l3') SM.click('L');
     if (b === 'r3') SM.click('R');
-    if (b === 'select') { S.theme = (S.theme + 1) % THEMES.length; saveS(); flash(THEMES[S.theme]); }
     if (b === 'start') { state.startHeld = true; state.startAt = performance.now(); state.used = false; }
     if (b === 'l2') state.l2mod = false;
     if (b === 'r2') state.r2mod = false;
@@ -1051,7 +1196,7 @@ registerProcessor('strum-proc', StrumProc);`;
     strum: (side, dir, v) => strum(side === 'L' ? 'g' : 'b', dir, v), sweep: side => sweep(side), bendUp: () => 2, scaleNotes,
     onTone: () => { params(); SM.applyFx(S.bpm); },
   });
-  function onStick() { SM.update(); }
+  function onStick() { if (state.view === 'drums') drumSticks(); else SM.update(); }
   function pageKey(b) {
     if (b === 'up') state.cursor = mod(state.cursor - 1, SET.length);
     if (b === 'down') state.cursor = mod(state.cursor + 1, SET.length);
@@ -1071,7 +1216,7 @@ registerProcessor('strum-proc', StrumProc);`;
 
   // ======================================================== the screen
   const cv = document.getElementById('screen'), g = cv.getContext('2d');
-  const W = 480, HH = 360, RH = 17;
+  const W = 480, HH = 360, RH = 15;
   const F = { display: '"Cormorant Garamond", Georgia, serif', body: '"Karla", system-ui, sans-serif' };
   function fit() { const dpr = Math.min(window.devicePixelRatio || 1, 3); cv.width = Math.round(cv.clientWidth * dpr); cv.height = Math.round(cv.clientWidth * 0.75 * dpr); g.setTransform(cv.width / W, 0, 0, cv.height / HH, 0, 0); }
   window.addEventListener('resize', fit);
@@ -1085,9 +1230,9 @@ registerProcessor('strum-proc', StrumProc);`;
     Midnight: { bg: ['#141416', '#050506'], grain: 0.4, body: '#0f0f11', edge: '#c9a45c', guard: '#1d1d21', pickup: '#c9a45c', bridge: '#c9a45c', board: '#0a0806', head: '#0f0f11', headInk: '#c9a45c', nut: '#e8dcc0', fret: '#b8955a', inlay: '#e8e0d0', string: '#cfcfcf', dot: '#c9a45c', dotInk: '#0f0f11', accent: '#c9a45c', text: '#efe6d2', dim: 'rgba(201,164,92,0.6)' },
     Seafoam: { bg: ['#25393d', '#0f1a1c'], grain: 0.4, body: '#93d6c4', edge: 'rgba(0,0,0,0.25)', guard: '#f7f4ec', pickup: '#d4d4d4', bridge: '#d4d4d4', board: '#3b2214', head: '#93d6c4', headInk: '#173a33', nut: '#f7f4ec', fret: '#dcdcdc', inlay: '#f7f4ec', string: '#e4e4e4', dot: '#ffd27a', dotInk: '#173a33', accent: '#ffd27a', text: '#f2fbf8', dim: 'rgba(242,251,248,0.55)' },
     Neon: { bg: ['#16052f', '#06010e'], grain: 0, body: '#1a0a38', edge: '#ff3fd8', guard: '#0d0221', pickup: '#2de2e6', bridge: '#2de2e6', board: '#0b021c', head: '#1a0a38', headInk: '#2de2e6', nut: '#2de2e6', fret: 'rgba(45,226,230,0.55)', inlay: '#ff3fd8', string: '#f6f0ff', dot: '#ff3fd8', dotInk: '#ffffff', accent: '#2de2e6', text: '#f6f0ff', dim: 'rgba(45,226,230,0.6)', glow: true },
-    Blueprint: { bg: ['#14467a', '#0b2a4b'], grain: 0, grid: true, outline: true, body: 'rgba(255,255,255,0.05)', edge: '#e8f1ff', guard: 'rgba(255,255,255,0)', pickup: 'rgba(255,255,255,0)', bridge: 'rgba(255,255,255,0)', board: 'rgba(255,255,255,0.04)', head: 'rgba(255,255,255,0.05)', headInk: '#e8f1ff', nut: '#e8f1ff', fret: 'rgba(207,224,255,0.75)', inlay: '#e8f1ff', string: '#ffffff', dot: '#ffffff', dotInk: '#14467a', accent: '#ffd166', text: '#e8f1ff', dim: 'rgba(232,241,255,0.6)' },
+    Blueprint: { bg: ['#0b0d11', '#000000'], grain: 0, grid: true, outline: true, body: 'rgba(255,255,255,0.05)', edge: '#e8f1ff', guard: 'rgba(255,255,255,0)', pickup: 'rgba(255,255,255,0)', bridge: 'rgba(255,255,255,0)', board: 'rgba(255,255,255,0.04)', head: 'rgba(255,255,255,0.05)', headInk: '#e8f1ff', nut: '#e8f1ff', fret: 'rgba(207,224,255,0.75)', inlay: '#e8f1ff', string: '#ffffff', dot: '#ffffff', dotInk: '#000000', accent: '#ffd166', text: '#e8f1ff', dim: 'rgba(232,241,255,0.6)' },
   };
-  const L = () => LOOK[THEMES[S.theme]] || LOOK.Ivory;
+  const L = () => LOOK.Blueprint;
   const NECKS = () => [
     { neck: 'b', strings: B_STRINGS, y0: 98, y1: 134, label: 'BASS', on: state.bOn, key: 'R1', stick: 'R' },
     { neck: 'g', strings: G_STRINGS, y0: 180, y1: 270, label: 'GUITAR', on: state.gOn, key: 'L1', stick: 'L' }];
@@ -1152,6 +1297,58 @@ registerProcessor('strum-proc', StrumProc);`;
     g.fillStyle = nk.neck === 'g' ? T.accent : T.text; g.beginPath(); g.moveTo(px - 11, py); g.quadraticCurveTo(px - 9, py - 11, px + 3, py - 8); g.lineTo(px + 12, py); g.lineTo(px + 3, py + 8); g.quadraticCurveTo(px - 9, py + 11, px - 11, py); g.fill();
   }
 
+  // the drums page: a kit in outline, the bar's pattern as a grid, and the button map
+  function drawDrums(now, T) {
+    const glow = k => clamp(1 - (now - drum.hits[k]) / 160, 0, 1);
+    const line = (a, w = 1.4) => { g.strokeStyle = a > 0 ? `rgba(255,209,102,${0.5 + 0.5 * a})` : T.edge; g.lineWidth = w + a * 1.6; g.stroke(); };
+    // crash and hi-hat
+    g.beginPath(); g.ellipse(118, 98, 44, 8, -0.12, 0, 6.2832); line(glow('c')); g.beginPath(); g.moveTo(118, 106); g.lineTo(118, 280); line(0, 1);
+    const ho = drum.open * 5;
+    g.beginPath(); g.ellipse(196, 128 - ho, 32, 6, 0, 0, 6.2832); line(glow('h')); g.beginPath(); g.ellipse(196, 136, 32, 6, 0, 0, 6.2832); line(glow('h'));
+    g.beginPath(); g.moveTo(196, 142); g.lineTo(196, 280); line(0, 1);
+    // snare
+    g.beginPath(); g.ellipse(62, 176, 40, 10, 0, 0, 6.2832); line(glow('s'));
+    g.beginPath(); g.moveTo(22, 176); g.lineTo(22, 204); g.moveTo(102, 176); g.lineTo(102, 204); g.stroke(); g.beginPath(); g.ellipse(62, 204, 40, 10, 0, 0, Math.PI); line(glow('s'));
+    g.beginPath(); g.moveTo(62, 214); g.lineTo(62, 280); line(0, 1);
+    // kick, from the front
+    g.beginPath(); g.arc(128, 222, 56, 0, 6.2832); line(glow('k'), 1.8); g.beginPath(); g.arc(128, 222, 44, 0, 6.2832); line(glow('k') * 0.6, 1);
+    txt('KICK', 128, 226, 9, T.dim, 'center', 700);
+    [['CRASH', 118, 86], ['HATS', 196, 116], ['SNARE', 62, 162]].forEach(([t, x, y]) => txt(t, x, y, 8, T.dim, 'center', 700));
+    // the pattern of the bar: rows for hats, snare, kick; group lines; where the beat is
+    const bar = drumBar(), n = bar.length, X0 = 240, X1 = 466, cw = (X1 - X0) / n, rows = [['HATS', 'h', drum.hat], ['SNARE', 's', drum.snare], ['KICK', 'k', drum.kick]];
+    const cnt = parts.g.count;
+    rows.forEach(([nm, key, on], r) => {
+      const y = 116 + r * 46;
+      txt(nm + (on ? '' : ' · OFF'), X0, y - 16, 8, on ? T.accent : T.dim, 'left', 700);
+      g.strokeStyle = 'rgba(232,241,255,0.18)'; g.lineWidth = 1; g.beginPath(); g.moveTo(X0, y); g.lineTo(X1, y); g.stroke();
+      for (let i = 0; i < n; i++) {
+        const d = bar[i], v = key === 'h' ? Math.max(d.h, d.o) : key === 's' ? Math.max(d.s, d.r) : d.k;
+        if (!v) continue;
+        const x = X0 + (i + 0.5) * cw, rad = 2 + v * 5, isOpen = key === 'h' && d.o;
+        g.beginPath(); g.arc(x, y, rad, 0, 6.2832);
+        if (on) { g.fillStyle = i === state.stepNow ? '#ffd166' : T.text; g.globalAlpha = 0.35 + 0.65 * v; isOpen ? (g.strokeStyle = g.fillStyle, g.lineWidth = 1.5, g.stroke()) : g.fill(); g.globalAlpha = 1; }
+        else { g.strokeStyle = T.dim; g.lineWidth = 1; g.stroke(); }
+      }
+    });
+    for (let i = 0; i < n; i += 2) if (cnt[i] === '1') { const x = X0 + i * cw; g.fillStyle = 'rgba(255,209,102,0.45)'; g.fillRect(x - 0.5, 90, 1, 140); txt(String(i / 2 + 1), x + 3, 244, 8, T.dim, 'left', 700); }
+    if (state.playing && state.stepNow >= 0) { g.fillStyle = 'rgba(255,209,102,0.12)'; g.fillRect(X0 + state.stepNow * cw, 90, cw, 140); }
+    // state line
+    txt((drum.on ? 'L1: drums ON' : 'L1: drums OFF') + '  ·  ' + (drum.crashNext ? 'CRASH NEXT' : 'R1: crash') + '  ·  ' + (drum.fillArmed || drum.filling ? 'FILL…' : 'X: fill'), 240, 260, 8, drum.on ? T.dim : '#e0533f', 'left', 700);
+    txt('hold L2: half time  ·  hold R2: snare roll', 240, 273, 8, T.dim, 'left', 700);
+    txt('L stick up: open hats  ·  R stick ↔: tune' + (drum.tune ? ' (' + (drum.tune > 0 ? '+' : '') + drum.tune.toFixed(1) + ')' : ''), 240, 286, 8, T.dim, 'left', 700);
+    txt('SELECT: back to the necks', 18, 303, 8.5, T.dim, 'left', 700);
+    // the buttons on this page
+    const ty = 312, tw = (W - 32 - 7 * 5) / 8;
+    const TILES = [['◀ STYLE', DRUM_STYLES[mod(S.dstyle - 1, DRUM_STYLES.length)], false], ['▼ LESS', 'busy ' + S.dinten, false], ['▶ STYLE', DRUM_STYLES[mod(S.dstyle + 1, DRUM_STYLES.length)], false], ['▲ MORE', 'busy ' + S.dinten, false],
+      ['Y KICK', drum.kick ? 'on' : 'off', drum.kick], ['B SNARE', drum.snare ? 'on' : 'off', drum.snare], ['A HATS', drum.hat ? 'on' : 'off', drum.hat], ['X FILL', drum.fillArmed || drum.filling ? 'now' : 'arm', drum.fillArmed || drum.filling]];
+    TILES.forEach(([top, bot, lit], i) => {
+      const x0 = 16 + i * (tw + 5);
+      rr(x0, ty, tw, 38, 5); g.fillStyle = lit ? T.accent : 'rgba(0,0,0,0.5)'; g.fill(); g.strokeStyle = T.dim; g.lineWidth = 1; g.stroke();
+      txt(top, x0 + tw / 2, ty + 13, 7.5, lit ? '#000' : T.dim, 'center', 700);
+      txt(bot, x0 + tw / 2, ty + 30, bot.length > 6 ? 10 : 12, lit ? '#000' : T.text, 'center', 700, F.display);
+    });
+  }
+
   function draw(now) {
     H.poll();
     if (state.startHeld && !state.used && !state.page && now - state.startAt > 450) { state.page = true; state.used = true; }
@@ -1159,20 +1356,27 @@ registerProcessor('strum-proc', StrumProc);`;
     const bg = g.createLinearGradient(0, 0, 0, HH); bg.addColorStop(0, T.bg[0]); bg.addColorStop(1, T.bg[1]);
     g.fillStyle = bg; g.fillRect(0, 0, W, HH);
     if (T.grain) { g.globalAlpha = T.grain; g.drawImage(grain, 0, 0, W, HH); g.globalAlpha = 1; }
-    if (T.grid) { g.strokeStyle = 'rgba(255,255,255,0.07)'; g.lineWidth = 1; for (let x = 0; x <= W; x += 16) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, HH); g.stroke(); } for (let y = 0; y <= HH; y += 16) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); } }
+    if (T.grid) { g.strokeStyle = 'rgba(255,255,255,0.05)'; g.lineWidth = 1; for (let x = 0; x <= W; x += 16) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, HH); g.stroke(); } for (let y = 0; y <= HH; y += 16) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); } }
+    const drumsView = state.view === 'drums';
+    if (drumsView) {
+      drawDrums(now, T);
+      txt('Drums', 18, 44, 34, T.text, 'left', 700, F.display);
+      txt(`${DRUM_STYLES[S.dstyle]} · busy ${S.dinten}/4 · following ${RHYTHMS[S.rhythm].name} · chord ${chordName(state.chord, state.flavor)}`, 18, 62, 10, T.accent, 'left', 700);
+    } else {
     drawBody(T);
     NECKS().forEach(nk => drawNeck(nk, now, T));
     // header: chord, tunings, key
     txt(chordName(state.chord, state.flavor), 18, 44, 34, T.text, 'left', 700, F.display);
-    txt(`${NAMES[S.root]} ${SCALES[S.scale].name.replace(/^(Maqam|Makam) /, '').toLowerCase()} · ${ROMAN[state.chord]} · ${G_TUNINGS[S.gtune].name} / bass ${S.btune === 0 ? B_TUNINGS[G_TUNINGS[S.gtune].bass].name : B_TUNINGS[S.btune - 1].name}`, 18, 62, 10, T.accent, 'left', 700);
+    }
+    if (!drumsView) txt(`${NAMES[S.root]} ${SCALES[S.scale].name.replace(/^(Maqam|Makam) /, '').toLowerCase()} · ${ROMAN[state.chord]} · ${G_TUNINGS[S.gtune].name} / bass ${S.btune === 0 ? B_TUNINGS[G_TUNINGS[S.gtune].bass].name : B_TUNINGS[S.btune - 1].name}`, 18, 62, 10, T.accent, 'left', 700);
     const chips = [];
     if (state.playing) chips.push('▶ ' + RHYTHMS[S.rhythm].name + ' ' + S.bpm);
     if (state.pending) chips.push('NEXT ' + chordName(state.pending.deg, state.pending.fl));
     if (H.isDown('l2')) chips.push(state.l2mod || H.isDown('r2') ? 'MAJ⇄MIN' : 'MUTE');
     if (H.isDown('r2')) chips.push(H.isDown('l2') ? 'SUS4' : state.r2mod ? '+7' : 'BEND');
-    txt('L stick: ' + SM.label('L') + '   ·   R stick: ' + SM.label('R') + '   ·   clicks: harmonics', 18, 303, 8.5, T.dim, 'left', 700);
+    if (!drumsView) txt('L stick: ' + SM.label('L') + '   ·   R stick: ' + SM.label('R') + '   ·   clicks: harmonics   ·   SELECT: drums' + (drum.on ? '' : ' (off)'), 18, 303, 8.5, T.dim, 'left', 700);
     let cx = W - 16;
-    chips.reverse().forEach(c => { g.font = `700 10px ${F.body}`; const w = g.measureText(c).width + 16; cx -= w; rr(cx, 22, w, 20, 4); g.fillStyle = T.accent; g.fill(); txt(c, cx + w / 2, 36, 10, T.outline ? '#14467a' : '#1b1208', 'center', 700); cx -= 6; });
+    chips.reverse().forEach(c => { g.font = `700 10px ${F.body}`; const w = g.measureText(c).width + 16; cx -= w; rr(cx, 22, w, 20, 4); g.fillStyle = T.accent; g.fill(); txt(c, cx + w / 2, 36, 10, '#000', 'center', 700); cx -= 6; });
     if (state.playing && state.stepNow >= 0) {
       const P = parts.g, n8 = P.ev.length / 2, cur = Math.floor(state.stepNow / 2), w = Math.min(16, 170 / n8);
       for (let k = 0; k < n8; k++) {
@@ -1183,7 +1387,7 @@ registerProcessor('strum-proc', StrumProc);`;
     }
     // the eight chord buttons
     const ty = 312, tw = (W - 32 - 7 * 5) / 8;
-    NOTE_BTNS.forEach((b, i) => {
+    if (!drumsView) NOTE_BTNS.forEach((b, i) => {
       const x0 = 16 + i * (tw + 5), on = state.chord === i;
       rr(x0, ty, tw, 38, 5); g.fillStyle = on ? T.accent : 'rgba(0,0,0,0.45)'; g.fill(); g.strokeStyle = T.dim; g.lineWidth = 1; g.stroke();
       txt(GLYPH[b] + ' ' + ROMAN[i], x0 + tw / 2, ty + 13, 8, on ? '#1b1208' : T.dim, 'center', 700);
@@ -1195,10 +1399,10 @@ registerProcessor('strum-proc', StrumProc);`;
       txt('Settings', 62, 46, 26, T.text, 'left', 700, F.display); txt('▲▼ choose · ◀▶ change · B close', 420, 44, 10, T.dim, 'right', 600);
       SET.forEach((s, i) => {
         const y = 74 + i * RH, on = i === state.cursor;
-        if (on) { rr(52, y - 13, 376, RH - 1, 4); g.fillStyle = 'rgba(255,255,255,0.1)'; g.fill(); }
+        if (on) { rr(52, y - 11.5, 376, RH - 1, 4); g.fillStyle = 'rgba(255,255,255,0.1)'; g.fill(); }
         const val = s.k === 'btune' ? bTuneName() : s.opts ? s.opts[S[s.k]] : s.fmt(S[s.k]);
-        txt(s.name, 66, y, 11.5, on ? T.text : 'rgba(255,255,255,0.72)', 'left', on ? 700 : 600);
-        txt((on ? '◀ ' : '') + val + (on ? ' ▶' : ''), 416, y, 11.5, T.accent, 'right', 700);
+        txt(s.name, 66, y, 10.5, on ? T.text : 'rgba(255,255,255,0.72)', 'left', on ? 700 : 600);
+        txt((on ? '◀ ' : '') + val + (on ? ' ▶' : ''), 416, y, 10.5, T.accent, 'right', 700);
       });
     }
     if (state.toast && performance.now() < state.toastUntil && !state.page) {
@@ -1220,9 +1424,9 @@ registerProcessor('strum-proc', StrumProc);`;
   cv.addEventListener('pointerdown', e => {
     e.preventDefault(); const was = state.started; first(); if (!was) return;
     const p = toScreen(e);
-    if (state.page) { if (p.y > 61 && p.y < 61 + SET.length * RH) { const i = Math.floor((p.y - 61) / RH); if (i === state.cursor) change(i, p.x < 240 ? -1 : 1); else state.cursor = i; } else if (p.y < 14 || p.y > 346) state.page = false; return; }
+    if (state.page) { if (p.y > 62 && p.y < 62 + SET.length * RH) { const i = Math.floor((p.y - 62) / RH); if (i === state.cursor) change(i, p.x < 240 ? -1 : 1); else state.cursor = i; } else if (p.y < 14 || p.y > 346) state.page = false; return; }
     const t = tileAt(p);
-    if (t >= 0) { setChord(t); return; }
+    if (t >= 0) { if (state.view === 'drums') drumDown(NOTE_BTNS[t]); else setChord(t); return; }
     if (p.y < 66) { state.page = true; return; }
     try { cv.setPointerCapture(e.pointerId); } catch (_) {}
     touches.set(e.pointerId, p);

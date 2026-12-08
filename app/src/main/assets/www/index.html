@@ -45,7 +45,7 @@
 </head>
 <body>
 <header>
-  <h1>Synth Shelf <small style="font-size:0.5em;color:var(--focus);font-weight:700">v2.6</small></h1>
+  <h1>Synth Shelf <small style="font-size:0.5em;color:var(--focus);font-weight:700">v2.7</small></h1>
   <p>D-pad to choose · A or START to play · X removes an added one<br>In an instrument, hold SELECT + START to come back</p>
 </header>
 <div class="grid" id="grid"></div>
@@ -77,7 +77,7 @@
     { file: 'patchwork', name: 'Patchwork', about: 'A modular synth with cables', tone: '#c8ccd0', ink: '#1d2024', art: 'radial-gradient(120% 80% at 50% 120%, transparent 55%, rgba(228,87,46,0.7) 56% 59%, transparent 60%), radial-gradient(120% 80% at 30% 130%, transparent 55%, rgba(46,134,171,0.7) 56% 59%, transparent 60%)' },
     { file: 'acidline', name: 'Acidline', about: 'Acid bass and 16 steps', tone: '#111111', ink: '#f4f1ea', art: 'linear-gradient(180deg, transparent 52%, #111111 52%), repeating-linear-gradient(90deg, rgba(255,106,19,0.85) 0 9px, transparent 9px 15px)' },
     { file: 'thumper', name: 'THUMPER', about: 'A drum machine played only on the buttons', tone: '#1a1b1d', ink: '#efe9dc', art: 'linear-gradient(180deg, transparent 58%, #1a1b1d 58%), repeating-linear-gradient(90deg, #e8442e 0 12%, #f08a24 12% 25%, #f2c230 25% 37%, #efe9dc 37% 50%)' },
-    { file: 'doubleneck', name: 'Double Neck', about: 'Guitar + bass, drop tunings, two parts', tone: '#1d1713', ink: '#f6e7c8', art: 'linear-gradient(180deg, transparent 58%, #1d1713 58%), linear-gradient(180deg, transparent 20%, rgba(238,232,220,0.9) 20% 23%, transparent 23% 40%, rgba(238,232,220,0.9) 40% 43%, transparent 43%), repeating-linear-gradient(90deg, #2b1a12 0 14px, #cfcfcf 14px 16px)' },
+    { file: 'doubleneck', name: 'Double Neck', about: 'Guitar, bass and drums, drop tunings, odd meters', tone: '#1d1713', ink: '#f6e7c8', art: 'linear-gradient(180deg, transparent 58%, #1d1713 58%), linear-gradient(180deg, transparent 20%, rgba(238,232,220,0.9) 20% 23%, transparent 23% 40%, rgba(238,232,220,0.9) 40% 43%, transparent 43%), repeating-linear-gradient(90deg, #2b1a12 0 14px, #cfcfcf 14px 16px)' },
   ];
   const grid = document.getElementById('grid'), swapBtn = document.getElementById('swapBtn'), testBtn = document.getElementById('testBtn'), addBtn = document.getElementById('addBtn');
   const app = window.NativeApp;
