@@ -316,10 +316,10 @@ header p { margin: 0; color: var(--page-dim); font-size: 15px; line-height: 1.45
         <button class="a" data-btn="a">A</button>
         <button class="b" data-btn="b">B</button>
       </div>
-      <div class="stick-wrap"><div class="stick" id="stickL"><div class="knob"></div></div><div class="stick-label">STRUM LOW STRINGS</div></div>
-      <div class="stick-wrap"><div class="stick" id="stickR"><div class="knob"></div></div><div class="stick-label">STRUM HIGH STRINGS</div></div>
+      <div class="stick-wrap"><div class="stick" id="stickL"><div class="knob"></div></div><div class="stick-label">STRUM: push up / down across the strings</div></div>
+      <div class="stick-wrap"><div class="stick" id="stickR"><div class="knob"></div></div><div class="stick-label">BASS NECK · HIGH STRINGS · TREMOLO</div></div>
       <div class="menu">
-        <div class="pill-wrap"><button class="pill" data-btn="select" aria-label="Select: next instrument"></button><span class="pill-label">INSTRUMENT</span></div>
+        <div class="pill-wrap"><button class="pill" data-btn="select" aria-label="Select: next instrument (harp, guitar + bass, koto, sitar, saz ×2, oud)"></button><span class="pill-label">INSTRUMENT</span></div>
         <div class="pill-wrap"><button class="pill" data-btn="start" aria-label="Start: tap to start or stop the pattern, hold for settings"></button><span class="pill-label">PATTERN · SET</span></div>
       </div>
       <svg class="motif" viewBox="0 0 160 10" aria-hidden="true"><g stroke="#d9b46a" stroke-width="0.8"><line x1="0" y1="2" x2="160" y2="2"/><line x1="0" y1="5" x2="160" y2="5"/><line x1="0" y1="8" x2="160" y2="8"/></g><circle cx="80" cy="5" r="4" fill="none" stroke="#d9b46a" stroke-width="1"/></svg>
@@ -331,25 +331,32 @@ header p { margin: 0; color: var(--page-dim); font-size: 15px; line-height: 1.45
 
 <section class="guide">
   <h2>How it works</h2>
-  <p class="note">Each string is simulated: a pluck sends a burst of energy along it, the string's length sets the note, and how it loses energy sets the tone and how long it rings. Like an Omnichord or autoharp, you pick a chord with the buttons and the 12 strings tune to it; strum them with the sticks.</p>
+  <p class="note">Each string is simulated: a pluck sends energy along it, its length sets the note, and how it loses energy sets the tone. The instrument lies sideways, seen from the front, and shows exactly where the fingers press: real chord shapes on the guitar and bass, the melody note on the saz, sitar and oud. Microtonal scales add the extra frets they need (gold).</p>
+  <h2>Instruments (SELECT)</h2>
+  <dl class="map">
+    <dt>Harp, Koto</dt><dd>Every string retunes to the chord (the koto's bridges slide to match).</dd>
+    <dt>Guitar + bass</dt><dd>A double neck: the guitar plays fingered chord shapes, the bass neck plays root and chord tones under it.</dd>
+    <dt>Sitar, Saz, Oud</dt><dd>The 8 buttons play the 8 notes of the scale on the melody course while the other courses drone. The saz comes in bağlama düzeni and bozuk düzen; the oud is fretless, tuned C F A D G C.</dd>
+  </dl>
   <h2>Controls</h2>
   <dl class="map">
-    <dt>◀ ▼ ▶ ▲ Y B A X</dt><dd>The 8 chords of the key (I to VII and I an octave up). Hold one, or tap it: the strings stay on the last chord.</dd>
-    <dt>Left stick</dt><dd>Sweep it sideways across the 6 low strings to strum them. Faster is louder.</dd>
-    <dt>Right stick</dt><dd>The same for the 6 high strings, for sparkle and melody.</dd>
-    <dt>L1 / R1</dt><dd>Strum all the low strings down / up in one go.</dd>
-    <dt>L2 (hold)</dt><dd>Palm mute: short, dark, chunky notes. Hold it while pressing a chord button to flip that chord major ⇄ minor.</dd>
-    <dt>R2 (hold)</dt><dd>Bend every ringing string up, like pressing a koto string. Hold it while pressing a chord button to add the 7th. L2 + R2 + a chord button makes it sus4. The chord tiles show what each button will play while you hold them.</dd>
-    <dt>INSTRUMENT</dt><dd>Harp, Guitar, Koto or Sitar.</dd>
-    <dt>PATTERN (tap)</dt><dd>Start or stop the strumming pattern; change chords with the buttons while it plays. The count shows along the bottom (1 2 · 1 2 · 1 2 3 for the odd meters), and new chords land on the next beat or group.</dd>
-    <dt>PATTERN (hold)</dt><dd>Settings: pattern (folk strum, arpeggio, Travis picking, waltz, reggae, pop 16ths, bossa nova, flamenco rumba, ballad picking, boom-chick, tremolo, glissando, and odd-meter picking in 2+2+3, 3+2+2, 2+2+2+3 and 3+3+2), tempo, whether chord changes wait for the beat, strum speed, chord type (triads, sevenths, sus4, power, add9, sus2, sixths), scale, key, octave, ring time, brightness and reverb. ▲ ▼ choose, ◀ ▶ change, B closes.</dd>
-    <dt>Touch</dt><dd>Drag across the strings to strum; tap the chord tiles.</dd>
+    <dt>◀ ▼ ▶ ▲ Y B A X</dt><dd>The 8 chords of the key (I to VII and I an octave up), or the 8 notes of the scale on the saz, sitar and oud.</dd>
+    <dt>Left stick</dt><dd>Push it up and down across the strings of the main neck to strum. Faster is louder.</dd>
+    <dt>Right stick</dt><dd>Up and down: the bass neck (guitar), the high strings (harp, koto), or a tremolo on the melody note (saz, sitar, oud).</dd>
+    <dt>L1 / R1</dt><dd>Strum down / up in one go.</dd>
+    <dt>L2 (hold)</dt><dd>Palm mute. On chord instruments, hold it while pressing a chord button to flip that chord major ⇄ minor.</dd>
+    <dt>R2 (hold)</dt><dd>Bend the strings up. On chord instruments, hold it while pressing a chord button to add the 7th; L2 + R2 + a chord button makes it sus4.</dd>
+    <dt>PATTERN (tap)</dt><dd>Start or stop the pattern. The count shows at the top right (1 2 · 1 2 · 1 2 3 for the odd meters), and new chords land on the next beat or group.</dd>
+    <dt>PATTERN (hold)</dt><dd>Settings: instrument, pattern (folk strum, arpeggio, Travis, waltz, reggae, pop 16ths, bossa nova, flamenco rumba, ballad picking, boom-chick, tremolo, glissando, and picked or strummed 2+2+3, 3+2+2, 2+2+2+3 and 3+3+2), tempo, chord changes, strum speed, chord type, scale (Western, Arabic maqamat in quarter tones, Turkish makamlar in commas), key, octave, ring time, brightness and reverb.</dd>
+    <dt>Touch</dt><dd>Drag up or down across the strings; tap the tiles.</dd>
   </dl>
-  <h2>Keyboard and controller</h2>
+  <h2>Reading the neck</h2>
+  <p class="note">At the nut: × means the string isn't played, ○ means it rings open. Dots show where fingers press, named by note; ↓ and ↑ mean a microtone below or above (E↓ is E half-flat). The yellow dot is the melody note.</p>
+  <h2>Keyboard</h2>
   <dl class="map">
     <dt>Arrows, J K L I</dt><dd>D-pad and Y B A X.</dd>
     <dt>Q / E, Z / C</dt><dd>L1 / R1, L2 / R2.</dd>
-    <dt>A / D, F / H</dt><dd>Sweep the left and right sticks to strum.</dd>
+    <dt>W / S, T / G</dt><dd>Left and right sticks up / down to strum.</dd>
     <dt>N / M</dt><dd>Instrument / pattern (hold M for settings).</dd>
   </dl>
 
@@ -534,28 +541,65 @@ class StringBank {
   vis() { return this.S.map(s => s.energy); }
 }`;
 
+  // ======================================================== music: names, scales (with microtones), chords
   const NAMES = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
-  const SCALES = [{ name: 'Major', steps: [0, 2, 4, 5, 7, 9, 11] }, { name: 'Minor', steps: [0, 2, 3, 5, 7, 8, 10] }, { name: 'Dorian', steps: [0, 2, 3, 5, 7, 9, 10] },
-    { name: 'Mixolydian', steps: [0, 2, 4, 5, 7, 9, 10] }, { name: 'Harmonic minor', steps: [0, 2, 3, 5, 7, 8, 11] }, { name: 'Japanese (in)', steps: [0, 1, 5, 7, 8] }];
-  const INSTRUMENTS = [
-    { name: 'Harp', t60: 6, damp: 0.85, pos: 0.5, buzz: 0, body: [[2400, 2, 3]], wood: ['#3b2a1c', '#1f150e'], string: '#e9d3a2' },
-    { name: 'Guitar', t60: 3.5, damp: 0.6, pos: 0.13, buzz: 0, body: [[110, 3, 6], [220, 2, 4], [2800, 1.5, 3]], wood: ['#6a4024', '#2a1810'], string: '#d9d9d9' },
-    { name: 'Koto', t60: 3, damp: 0.9, pos: 0.08, buzz: 0, body: [[600, 2, 5], [3200, 1.4, 3]], wood: ['#5a2e1e', '#24110b'], string: '#f3ead2' },
-    { name: 'Sitar', t60: 7, damp: 0.9, pos: 0.04, buzz: 1, body: [[350, 3, 4], [1800, 2, 4]], wood: ['#2f2530', '#140f15'], string: '#e8c27a' },
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const mod = (a, n) => ((a % n) + n) % n;
+  const near = (a, b, t = 0.2) => Math.abs(a - b) < t;
+  const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+  const pct = v => Math.round(v * 100) + '%';
+  // a pitch (MIDI, may be fractional) as a name; ↓ / ↑ mark microtones below / above the nearest semitone
+  function noteName(m) { const n = Math.round(m), d = m - n; return NAMES[mod(n, 12)] + (d < -0.12 ? '↓' : d > 0.12 ? '↑' : ''); }
+  const c2s = a => a.map(c => c / 100);       // cents -> semitones
+  const SCALES = [
+    { name: 'Major', steps: [0, 2, 4, 5, 7, 9, 11] }, { name: 'Minor', steps: [0, 2, 3, 5, 7, 8, 10] }, { name: 'Dorian', steps: [0, 2, 3, 5, 7, 9, 10] },
+    { name: 'Mixolydian', steps: [0, 2, 4, 5, 7, 9, 10] }, { name: 'Harmonic minor', steps: [0, 2, 3, 5, 7, 8, 11] }, { name: 'Japanese (in)', steps: [0, 1, 5, 7, 8] },
+    // Arabic maqamat, quarter tones (24 to the octave)
+    { name: 'Maqam Rast', steps: [0, 2, 3.5, 5, 7, 9, 10.5] }, { name: 'Maqam Bayati', steps: [0, 1.5, 3, 5, 7, 8, 10] }, { name: 'Maqam Saba', steps: [0, 1.5, 3, 4, 7, 8, 10] },
+    { name: 'Maqam Hijaz', steps: [0, 1, 4, 5, 7, 8, 10] }, { name: 'Maqam Sikah', steps: [0, 1.5, 3.5, 5.5, 7, 8.5, 10.5] }, { name: 'Maqam Nahawand', steps: [0, 2, 3, 5, 7, 8, 11] },
+    { name: 'Maqam Kurd', steps: [0, 1, 3, 5, 7, 8, 10] },
+    // Turkish makamlar, in commas (53 to the octave), written as cents
+    { name: 'Makam Rast (TR)', steps: c2s([0, 204, 384, 498, 702, 906, 1086]) }, { name: 'Makam Uşşak', steps: c2s([0, 181, 294, 498, 702, 792, 996]) },
+    { name: 'Makam Hüseyni', steps: c2s([0, 181, 294, 498, 702, 883, 996]) }, { name: 'Makam Hicaz (TR)', steps: c2s([0, 113, 384, 498, 702, 883, 996]) },
+    { name: 'Makam Kürdi', steps: c2s([0, 90, 294, 498, 702, 792, 996]) },
   ];
-  // patterns run on 16th notes. B bass, b second bass string, D down strum, U up strum, d light down,
-  // m chop (strum then mute), x dead scratch, K block chord, R rasgueado roll, G/g glissando up/down, pN pick string N.
-  // A leading > accents the step. An 8th-note list is spread over 16ths by eighths().
+  const steps = () => SCALES[S.scale].steps;
+  const semAt = d => { const st = steps(), n = st.length; return st[mod(d, n)] + 12 * Math.floor(d / n); };
+  const microScale = () => steps().some(x => !near(x, Math.round(x), 0.06));
+
+  // ======================================================== instruments
+  // kind 'retune': every string is retuned to the chord (harp, koto).
+  // kind 'fretted': fixed tuning, chords are fingered on frets (the double-neck guitar + bass).
+  // kind 'melody': the buttons pick a note of the scale, played on the melody course while the others drone (saz, sitar, oud).
+  const INSTRUMENTS = [
+    { name: 'Harp', kind: 'retune', look: 'harp', t60: 6, damp: 0.85, pos: 0.5, buzz: 0, body: [[2400, 2, 3]], wood: ['#3b2a1c', '#1f150e'], string: '#e9d3a2' },
+    { name: 'Guitar + bass', kind: 'fretted', t60: 3.5, damp: 0.6, pos: 0.13, buzz: 0, body: [[110, 3, 6], [220, 2, 4], [2800, 1.5, 3]], wood: ['#4a3a30', '#1d1713'], string: '#d9d9d9',
+      necks: [{ label: 'BASS', strings: [6, 7, 8, 9], open: [28, 33, 38, 43] }, { label: 'GUITAR', strings: [0, 1, 2, 3, 4, 5], open: [40, 45, 50, 55, 59, 64] }] },
+    { name: 'Koto', kind: 'retune', look: 'koto', t60: 3, damp: 0.9, pos: 0.08, buzz: 0, body: [[600, 2, 5], [3200, 1.4, 3]], wood: ['#5a2e1e', '#24110b'], string: '#f3ead2' },
+    { name: 'Sitar', kind: 'melody', look: 'sitar', t60: 7, damp: 0.9, pos: 0.04, buzz: 1, sym: true, body: [[350, 3, 4], [1800, 2, 4]], wood: ['#2f2530', '#140f15'], string: '#e8c27a',
+      tonic: 50, frets: 'scale', maxFret: 19, courses: [{ rel: [24], s: [0] }, { rel: [12], s: [1] }, { rel: [-5], s: [2] }, { rel: [-12], s: [3] }, { rel: [-7], s: [4], melody: true }] },
+    { name: 'Saz · bağlama düzeni', kind: 'melody', look: 'saz', t60: 5, damp: 0.75, pos: 0.1, buzz: 0.2, body: [[300, 2, 4], [2500, 2, 4]], wood: ['#5b3a1f', '#22140a'], string: '#e4e4e4',
+      tonic: 57, frets: 'saz', maxFret: 19, courses: [{ rel: [-12, 0], s: [0, 1] }, { rel: [-2, -2], s: [2, 3] }, { rel: [5, 5], s: [4, 5], melody: true }] },
+    { name: 'Saz · bozuk düzen', kind: 'melody', look: 'saz', t60: 5, damp: 0.75, pos: 0.1, buzz: 0.2, body: [[300, 2, 4], [2500, 2, 4]], wood: ['#5b3a1f', '#22140a'], string: '#e4e4e4',
+      tonic: 57, frets: 'saz', maxFret: 19, courses: [{ rel: [-14, -2], s: [0, 1] }, { rel: [-7, -7], s: [2, 3] }, { rel: [-12, 0, 0], s: [4, 5, 6], melody: true }] },
+    { name: 'Oud', kind: 'melody', look: 'oud', t60: 3, damp: 0.5, pos: 0.12, buzz: 0, body: [[130, 2, 5], [600, 1.5, 3]], wood: ['#3d2414', '#170c06'], string: '#efe2c4',
+      fixed: true, frets: 'none', maxFret: 9, fretDrones: true,
+      courses: [{ abs: [36], s: [0] }, { abs: [41, 41], s: [1, 7] }, { abs: [45, 45], s: [2, 8] }, { abs: [50, 50], s: [3, 9] }, { abs: [55, 55], s: [4, 10] }, { abs: [60, 60], s: [5, 11] }] },
+  ];
+  const INST = () => INSTRUMENTS[S.inst];
+
+  // patterns run on 16th notes. B bass, b second bass, D down strum, U up strum, d light down, m chop, x dead scratch,
+  // K block chord, R rasgueado roll, G/g glissando, pN pick voice N. A leading > accents the step.
   const eighths = a => a.flatMap(e => [e, '']);
-  // odd-meter picking: groups of 2 and 3 eighth notes, the first of each group accented, counted on screen
-  function grouped(name, groups) {
+  // odd meters: groups of 2 and 3 eighths, the first of each group accented, counted on screen
+  function grouped(name, groups, strum) {
     const ev = [], count = [];
     const pick = [['p0', 'p3'], ['p1', 'p4'], ['p0 p5', 'p2', 'p3'], ['p1', 'p3', 'p4']];
     groups.forEach((n, gi) => {
-      const notes = n === 3 ? pick[2 + (gi % 2)] : pick[gi % 2];
-      for (let k = 0; k < n; k++) { ev.push((k ? '' : '>') + notes[k]); ev.push(''); count.push(String(k + 1), ''); }
+      const notes = strum ? (n === 3 ? ['D', 'd', 'U'] : ['D', 'U']) : n === 3 ? pick[2 + (gi % 2)] : pick[gi % 2];
+      for (let k = 0; k < n; k++) { ev.push((k ? '' : '>') + notes[k] + (strum && !k && !gi ? ' B' : '')); ev.push(''); count.push(String(k + 1), ''); }
     });
-    return { name, ev, count, groups };
+    return { name, ev, count };
   }
   const PATTERNS = [
     { name: 'off' },
@@ -571,23 +615,19 @@ class StringBank {
     { name: 'boom-chick', ev: ['>B', '', '', '', 'd', '', '', '', 'b', '', '', '', 'd', '', 'd', 'U'] },
     { name: 'tremolo', ev: ['>p5', 'p5', 'p5', 'p5', 'p5', 'p5', 'p5', 'p5', '>p5', 'p5', 'p5', 'p5', 'p5', 'p5', 'p5', 'p5'] },
     { name: 'glissando', ev: ['>G', '', '', '', '', '', '', '', 'g', '', '', '', '', '', '', ''] },
-    grouped('7/8 pick 2+2+3', [2, 2, 3]),
-    grouped('7/8 pick 3+2+2', [3, 2, 2]),
-    grouped('9/8 pick 2+2+2+3', [2, 2, 2, 3]),
-    grouped('8/8 pick 3+3+2', [3, 3, 2]),
+    grouped('7/8 pick 2+2+3', [2, 2, 3]), grouped('7/8 strum 2+2+3', [2, 2, 3], true),
+    grouped('7/8 pick 3+2+2', [3, 2, 2]), grouped('7/8 strum 3+2+2', [3, 2, 2], true),
+    grouped('9/8 pick 2+2+2+3', [2, 2, 2, 3]), grouped('9/8 strum 2+2+2+3', [2, 2, 2, 3], true),
+    grouped('8/8 pick 3+3+2', [3, 3, 2]), grouped('8/8 strum 3+3+2', [3, 3, 2], true),
   ];
   const CHORDS = ['triads', 'sevenths', 'sus4', 'power', 'add9', 'sus2', 'sixths'];
   const NOTE_BTNS = ['left', 'down', 'right', 'up', 'y', 'b', 'a', 'x'];
   const GLYPH = { left: '◀', down: '▼', right: '▶', up: '▲', y: 'Y', b: 'B', a: 'A', x: 'X' };
   const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'I'];
-  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-  const mod = (a, n) => ((a % n) + n) % n;
-  const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
-  const pct = v => Math.round(v * 100) + '%';
   const SET = [
     { k: 'inst', name: 'Instrument', opts: INSTRUMENTS.map(i => i.name) },
     { k: 'pattern', name: 'Pattern', opts: PATTERNS.map(p => p.name) },
-    { k: 'bpm', name: 'Tempo', min: 50, max: 200, step: 5, fmt: v => v + ' bpm' },
+    { k: 'bpm', name: 'Tempo', min: 50, max: 220, step: 5, fmt: v => v + ' bpm' },
     { k: 'quant', name: 'Chord changes', opts: ['instantly', 'on the beat'] },
     { k: 'speed', name: 'Strum speed', min: 0.4, max: 2, step: 0.2, fmt: v => '×' + v.toFixed(1) },
     { k: 'chord', name: 'Chords', opts: CHORDS },
@@ -600,66 +640,147 @@ class StringBank {
   ];
   const S = { inst: 1, pattern: 1, bpm: 96, quant: 1, speed: 1, chord: 0, scale: 0, root: 0, octave: 0, ring: 1, bright: 0.5, verb: 0.35 };
   try { Object.assign(S, JSON.parse(localStorage.getItem('strum-settings') || '{}')); } catch (_) {}
-  if (!(S.pattern < PATTERNS.length)) S.pattern = 1; if (!(S.chord < CHORDS.length)) S.chord = 0;
+  if (!(S.pattern < PATTERNS.length)) S.pattern = 1; if (!(S.chord < CHORDS.length)) S.chord = 0; if (!(S.inst < INSTRUMENTS.length)) S.inst = 1; if (!(S.scale < SCALES.length)) S.scale = 0;
   const saveS = () => { try { localStorage.setItem('strum-settings', JSON.stringify(S)); } catch (_) {} };
-  const state = { started: false, toast: '', toastUntil: 0, page: false, cursor: 0, startHeld: false, startAt: 0, used: false, chord: 0, playing: false, flavor: { flip: false, sev: false }, pending: null, l2mod: false, r2mod: false, stepNow: -1 };
+  const state = { started: false, toast: '', toastUntil: 0, page: false, cursor: 0, startHeld: false, startAt: 0, used: false, chord: 0, playing: false,
+    flavor: { flip: false, sev: false }, pending: null, l2mod: false, r2mod: false, stepNow: -1 };
   function flash(m) { state.toast = m; state.toastUntil = performance.now() + 1200; }
 
-  // ---------------------------------------------------------------- chords and string tunings
-  const steps = () => SCALES[S.scale].steps;
-  const semAt = d => { const st = steps(), n = st.length; return st[mod(d, n)] + 12 * Math.floor(d / n); };
-  // a chord is its root (semitones above the key) plus intervals above that root
+  // ---------------------------------------------------------------- chords
   const NO_FLAVOR = { flip: false, sev: false };
   function chordOf(deg, fl = NO_FLAVOR) {
     const pick = CHORDS[S.chord], r = semAt(deg), iv = k => mod(semAt(deg + k) - r, 12);
     let third = iv(2), fifth = iv(4);
     const extra = [];
-    if (pick === 'power') return { r, iv: [0, 7] };                     // power chords stay power chords
+    if (pick === 'power') return { r, iv: [0, 7] };
     if (pick === 'sevenths') extra.push(iv(6));
-    if (pick === 'add9') extra.push(2);                                    // always a whole step: add♭9 is too harsh to be useful
+    if (pick === 'add9') extra.push(2);
     if (pick === 'sixths') extra.push(9);
     const sus = pick === 'sus4' ? 5 : pick === 'sus2' ? 2 : 0;
-    if (fl.flip && fl.sev) { third = 5; fifth = 7; }                                              // both shoulders: sus4
+    const maj = near(third, 4), min = near(third, 3);
+    if (fl.flip && fl.sev) { third = 5; fifth = 7; }                                   // both shoulders: sus4
     else if (fl.flip && sus) { /* L2 resolves a sus chord to the scale's own triad */ }
-    else if (fl.flip && (third === 3 || third === 4)) { third = third === 4 ? 3 : 4; fifth = 7; }  // major <-> minor
+    else if (fl.flip && (maj || min)) { third = maj ? 3 : 4; fifth = 7; }              // major <-> minor
     if (sus && !fl.flip) third = sus;
-    if (fl.sev && !fl.flip && pick === 'sixths') extra.length = 0;      // R2 on a sixth chord swaps the 6th for the 7th
-    if (fl.sev && !(fl.flip && !sus) && !extra.some(e => e === 10 || e === 11)) extra.push(third === 4 && !fl.flip || third === 3 && fifth === 6 ? iv(6) : 10);  // + the 7th
-    // a flipped or suspended chord with a major 7th is harsh; use the flat 7th
-    if ((fl.flip || third === 5) && third !== 4) { const k = extra.indexOf(11); if (k >= 0) extra[k] = 10; }
-    if (third === 3 && fifth === 6 && extra.includes(9) && pick === 'sixths') extra[extra.indexOf(9)] = 10;  // B° + 6 would read as °7
-    return { r, iv: [0, third, fifth, ...extra].filter(x => x !== null) };
+    if (fl.sev && !fl.flip && pick === 'sixths') extra.length = 0;
+    const hasSev = extra.some(e => near(e, 10) || near(e, 11));
+    if (fl.sev && !(fl.flip && !sus) && !hasSev) extra.push(near(third, 4) && !fl.flip || near(third, 3) && near(fifth, 6) ? iv(6) : 10);
+    if ((fl.flip || near(third, 5)) && !near(third, 4)) { const k = extra.findIndex(e => near(e, 11)); if (k >= 0) extra[k] = 10; }
+    if (near(third, 3) && near(fifth, 6) && pick === 'sixths') { const k = extra.findIndex(e => near(e, 9)); if (k >= 0) extra[k] = 10; }
+    return { r, iv: [0, third, fifth, ...extra] };
   }
-  const chordPCs = (deg, fl) => { const c = chordOf(deg, fl); return c.iv.map(x => c.r + x); };
+  const chordPCs = (deg, fl) => { const c = chordOf(deg, fl); return c.iv.map(x => mod(S.root + c.r + x, 12)); };
   function chordName(deg, fl) {
-    const c = chordOf(deg, fl), has = x => c.iv.includes(x), nm = NAMES[mod(S.root + c.r, 12)];
-    const t = c.iv[1], f = c.iv[2];
+    if (INST().kind === 'melody') return noteName(melodyTarget(deg));
+    const c = chordOf(deg, fl), nm = noteName(S.root + c.r);
     if (c.iv.length === 2) return nm + '5';
-    let q = t === 3 ? (f === 6 ? '°' : 'm') : t === 4 ? (f === 8 ? '+' : '') : t === 5 ? 'sus4' : t === 2 ? 'sus2' : '';
-    const ext = c.iv.slice(3), sev = ext.includes(11) ? 11 : ext.includes(10) ? 10 : q === '°' && ext.includes(9) ? 9 : 0;
+    const t = c.iv[1], f = c.iv[2], ext = c.iv.slice(3), has = x => ext.some(e => near(e, x, 0.25));
+    let q = near(t, 3, 0.25) ? (near(f, 6) ? '°' : 'm') : near(t, 4, 0.25) ? (near(f, 8) ? '+' : '') : near(t, 3.5, 0.26) ? 'n' : near(t, 5) ? 'sus4' : near(t, 2) ? 'sus2' : '';
+    const sev = has(11) ? 11 : has(10) ? 10 : q === '°' && has(9) ? 9 : 0;
     if (sev) {
       if (q === '') q = sev === 11 ? 'maj7' : '7';
       else if (q === 'm') q = sev === 11 ? 'mM7' : 'm7';
       else if (q === '°') q = sev === 9 ? '°7' : 'ø7';
       else if (q === '+') q = sev === 11 ? '+maj7' : '+7';
+      else if (q === 'n') q = 'n7';
       else q = (sev === 11 ? 'maj7' : '7') + q;
-    } else if (ext.includes(9)) q = q.startsWith('sus') ? '6' + q : q + '6';
-    if (ext.includes(2) || ext.includes(1)) q += ext.includes(1) ? 'add♭9' : 'add9';
+    } else if (has(9)) q = q.startsWith('sus') ? '6' + q : q + '6';
+    if (has(2) && !near(t, 2)) q += 'add9';
     return nm + q;
   }
-  // 6 low strings voiced like a guitar from the chord's root up; 6 high strings an octave or two above
-  function tuning(deg) {
-    const pcs = chordPCs(deg, state.flavor).map(x => mod(S.root + x, 12)), rootPc = pcs[0];
-    const low = [], high = [];
-    let m = 40 + 12 * S.octave + mod(rootPc - 4, 12);                 // the lowest string: the root, between E2 and D#3
-    low.push(m);
-    let k = 1;
-    while (low.length < 6) { m++; if (pcs.includes(mod(m, 12)) && m - low[low.length - 1] >= 3) low.push(m); if (m > 100) break; }
-    m = low[0] + 24; high.push(m);
-    while (high.length < 6) { m++; if (pcs.includes(mod(m, 12)) && m - high[high.length - 1] >= 2) high.push(m); if (m > 120) break; }
+
+  // ---------------------------------------------------------------- where every string is: pitch (MIDI) and fret
+  // strings[s] = pitch or null (silent); frets[s] = fret (semitones above open, may be fractional) or null
+  let strings = new Array(14).fill(null), frets = new Array(14).fill(null), opens = new Array(14).fill(null), melodyCourse = -1;
+  const pcHit = (m, pcs) => pcs.findIndex(pc => Math.abs(mod(m - pc + 6, 12) - 6) < 0.06);
+  // a playable chord shape on a fretted neck: low root, every chord tone if possible, at most 4 fingers (a barre counts once)
+  const shapeCache = new Map();
+  function shape(open, pcs, span = 3) {
+    const key = open.join() + '|' + pcs.map(p => p.toFixed(2)).join();
+    if (shapeCache.has(key)) return shapeCache.get(key);
+    const n = open.length; let best = null, bestScore = 1e9;
+    for (let p = 0; p <= 9; p++) {
+      const lo = Math.max(1, p), hi = p + span;
+      const cands = open.map(o => {
+        const c = [null]; if (pcHit(o, pcs) >= 0) c.push(0);
+        pcs.forEach(pc => { for (let k = 0; k < 2; k++) { const f = mod(pc - o, 12) + 12 * k; if (f >= lo - 1e-6 && f <= hi + 1e-6 && f > 0.01) c.push(f); } });
+        return [...new Set(c.map(x => x === null ? 'x' : x.toFixed(3)))].map(x => x === 'x' ? null : +x);
+      });
+      const pick = new Array(n);
+      const walk = i => {
+        if (i === n) {
+          let k0 = pick.findIndex(f => f !== null); if (k0 < 0) return;
+          for (let j = k0 + 1; j < n; j++) if (pick[j] === null && j !== n - 1) return;           // no muted strings in the middle
+          const sounding = []; for (let j = k0; j < n; j++) if (pick[j] !== null) sounding.push(j);
+          if (sounding.length < Math.min(3, n)) return;
+          const fr = sounding.map(j => pick[j]).filter(f => f > 0.01);
+          const minF = fr.length ? Math.min(...fr) : 0, maxF = fr.length ? Math.max(...fr) : 0;
+          if (maxF - minF > span + 1e-6) return;
+          const atMin = fr.filter(f => near(f, minF, 0.01)).length, fingers = fr.length - (atMin > 1 ? atMin - 1 : 0);
+          if (fingers > 4) return;
+          const got = new Set(sounding.map(j => pcHit(open[j] + pick[j], pcs)));
+          const W8 = [200, 40, 8, 30, 30];
+          let score = 0; pcs.forEach((_, q) => { if (!got.has(q)) score += W8[q] || 30; });
+          if (pcHit(open[k0] + pick[k0], pcs) !== 0) score += 45;                                  // not a root position
+          score += k0 * 4 + (pick[n - 1] === null ? 6 : 0) + minF * 2.5 + (maxF - minF) * 1.5 + fingers * 0.5;
+          if (score < bestScore) { bestScore = score; best = pick.slice(); }
+          return;
+        }
+        for (const f of cands[i]) { pick[i] = f; walk(i + 1); }
+      };
+      walk(0);
+    }
+    shapeCache.set(key, best);
+    return best;
+  }
+  // the instrument's tonic (melody instruments are tuned to the key, the oud stays at its own tuning)
+  const tonicMidi = () => { const I = INST(); return I.tonic + mod(S.root - mod(I.tonic, 12) + 6, 12) - 6; };
+  function melodyTarget(deg) {
+    const I = INST(), mc = I.courses.find(c => c.melody) || I.courses[I.courses.length - 1];
+    let t = (I.fixed ? 48 + mod(S.root, 12) : tonicMidi()) + semAt(deg) + 12 * S.octave;
+    if (!I.fixed) { const open = courseOpen(mc); while (t < open - 0.01) t += 12; while (t - open > I.maxFret) t -= 12; }
+    return t;
+  }
+  function courseOpen(c) { return c.abs ? c.abs[c.abs.length - 1] : tonicMidi() + c.rel[c.rel.length - 1]; }
+  function retune(deg) {
+    const pcs = chordPCs(deg, state.flavor), rootPc = pcs[0];
+    const cand = []; for (let o = 1; o < 10; o++) pcs.forEach(pc => cand.push(pc + 12 * o)); cand.sort((a, b) => a - b);
+    const low = [40 + 12 * S.octave + mod(rootPc - 4, 12)], high = [];
+    for (const m of cand) if (low.length < 6 && m > low[low.length - 1] + 2.9) low.push(m);
+    high.push(low[0] + 24); for (const m of cand) if (high.length < 6 && m > high[high.length - 1] + 1.9) high.push(m);
     return low.concat(high);
   }
-  let strings = tuning(0);
+  function layout(deg) {
+    const I = INST();
+    strings = new Array(14).fill(null); frets = new Array(14).fill(null); opens = new Array(14).fill(null); melodyCourse = -1;
+    if (I.kind === 'retune') { retune(deg).forEach((m, s) => { strings[s] = m; }); return; }
+    if (I.kind === 'fretted') {
+      const pcs = chordPCs(deg, state.flavor);
+      I.necks.forEach(nk => {
+        const sh = shape(nk.open, pcs) || nk.open.map(() => 0);
+        nk.strings.forEach((s, k) => { opens[s] = nk.open[k]; frets[s] = sh[k]; strings[s] = sh[k] === null ? null : nk.open[k] + sh[k]; });
+      });
+      return;
+    }
+    // melody: the melody course is fingered at the note, the rest ring open as drones (the oud fingers tonic / fifth on them)
+    const target = melodyTarget(deg), tonicPcs = [mod(S.root, 12), mod(S.root + 7, 12)];
+    let mc = I.courses.findIndex(c => c.melody);
+    if (I.fixed) {     // oud: the highest course that reaches the note in first position, else the top course
+      mc = I.courses.length - 1;
+      for (let k = I.courses.length - 1; k >= 0; k--) { const o = I.courses[k].abs[0]; if (target >= o - 0.01) { mc = k; if (target - o <= 6.5) break; } }
+      for (let k = I.courses.length - 1; k >= 0; k--) { const o = I.courses[k].abs[0]; if (target >= o - 0.01 && target - o <= 6.5) { mc = k; break; } }
+    }
+    melodyCourse = mc;
+    I.courses.forEach((c, k) => c.s.forEach((s, j) => {
+      const o = c.abs ? c.abs[j] : tonicMidi() + c.rel[j];
+      opens[s] = o;
+      let f = 0;
+      if (k === mc) f = target - (c.abs ? c.abs[0] : tonicMidi() + c.rel[c.rel.length - 1]);
+      else if (I.fretDrones) { let best = 0; for (let q = 0; q <= 7; q += 0.5) if (pcHit(o + q, tonicPcs) >= 0) { best = q; break; } f = best; }
+      while (f < -0.01) f += 12;
+      frets[s] = f; strings[s] = o + f;
+    }));
+  }
 
   // ---------------------------------------------------------------- audio
   let ctx = null, send = () => {}, vis = new Array(14).fill(0), bodyIn, bodyFilters = [], verbGain, master;
@@ -697,38 +818,49 @@ registerProcessor('strum-proc', StrumProc);`;
     params();
     setInterval(tick, 10);
   }
-  // the instrument's body: a few resonances after the strings
   function setBody() {
     if (!ctx) return;
     bodyIn.disconnect(); bodyFilters.forEach(f => f.disconnect()); bodyFilters = [];
     let node = bodyIn;
-    INSTRUMENTS[S.inst].body.forEach(([f, q, gain]) => { const b = ctx.createBiquadFilter(); b.type = 'peaking'; b.frequency.value = f; b.Q.value = q; b.gain.value = gain; node.connect(b); node = b; bodyFilters.push(b); });
+    INST().body.forEach(([f, q, gain]) => { const b = ctx.createBiquadFilter(); b.type = 'peaking'; b.frequency.value = f; b.Q.value = q; b.gain.value = gain; node.connect(b); node = b; bodyFilters.push(b); });
     node.connect(master);
     verbGain.gain.setTargetAtTime(S.verb * 0.6, ctx.currentTime, 0.1);
   }
   function params() {
-    const I = INSTRUMENTS[S.inst];
+    const I = INST();
     send({ params: { t60: I.t60 * S.ring * 1.6, damp: clamp(I.damp * (0.6 + 0.8 * S.bright), 0.05, 0.98), pos: I.pos, buzz: I.buzz, mute: H.isDown('l2') && !state.l2mod ? 1 : 0, bend: H.isDown('r2') && !state.r2mod ? 2 : 0 } });
   }
+  const lastPluck = new Array(14).fill(0);
   function pluck(s, v, d = 0) {
+    if (strings[s] === null || strings[s] === undefined) return;
     v = clamp(v, 0.05, 1);
-    send({ plucks: [{ s, f: mtof(strings[s]), v, d }] });
+    // doubled strings of a course are a hair apart, like real courses
+    const detune = INST().kind === 'melody' && s > 0 ? (s % 2 ? 0.04 : -0.03) : 0;
+    send({ plucks: [{ s, f: mtof(strings[s] + detune), v, d }] });
     lastPluck[s] = performance.now() + d * 1000;
   }
-  const lastPluck = new Array(14).fill(0);
+  // voices: what the patterns play, lowest first. Each is a course (one or more strings).
+  function voices() {
+    const I = INST();
+    if (I.kind === 'retune') return [0, 1, 2, 3, 4, 5].map(s => [s]);
+    if (I.kind === 'fretted') return I.necks[1].strings.filter(s => strings[s] !== null).map(s => [s]);
+    return I.courses.map(c => c.s).sort((a, b) => strings[a[a.length - 1]] - strings[b[b.length - 1]]);
+  }
+  function pluckVoice(vc, v, d = 0) { vc.forEach((s, i) => pluck(s, v * (i ? 0.8 : 1), d + i * 0.004)); }
   function strum(dir, v = 0.8, from = 0, to = 6, gap = 0.018) {
     gap /= S.speed || 1;
-    const idx = []; for (let s = from; s < to; s++) idx.push(s);
-    if (dir < 0) idx.reverse();
-    idx.forEach((s, i) => pluck(s, v * (0.85 + Math.random() * 0.15), i * gap));
+    const V = voices(), a = Math.floor(from / 6 * V.length), b = Math.max(a + 1, Math.ceil(to / 6 * V.length));
+    const idx = V.slice(a, b); if (dir < 0) idx.reverse();
+    idx.forEach((vc, i) => pluckVoice(vc, v * (0.85 + Math.random() * 0.15), i * gap));
   }
   function setChord(deg, quiet, fl) {
     if (fl) state.flavor = fl;
-    state.chord = deg; strings = tuning(deg);
-    // the sitar's drone strings sing along softly with each new chord
-    if (S.inst === 3) { send({ plucks: [{ s: 12, f: mtof(strings[0] - 12 + 12), v: 0.25 }, { s: 13, f: mtof(strings[0] + 7), v: 0.2 }] }); }
-    if (!quiet) flash(chordName(deg, state.flavor));
+    state.chord = deg; layout(deg);
+    if (INST().sym) { const t = tonicMidi(); send({ plucks: [{ s: 12, f: mtof(t), v: 0.25 }, { s: 13, f: mtof(t + 7), v: 0.2 }] }); }
+
   }
+  // the melody note: just the melody course
+  function playMelody(v = 0.85) { const I = INST(); if (melodyCourse >= 0) pluckVoice(I.courses[melodyCourse].s, v); }
 
   // ---------------------------------------------------------------- the pattern player
   const pat = { next: 0, i: 0 };
@@ -737,24 +869,28 @@ registerProcessor('strum-proc', StrumProc);`;
     const now = performance.now(), P = PATTERNS[S.pattern], step = 60000 / S.bpm / 4;
     if (now < pat.next) return;
     const i = pat.i % P.ev.length, ev = P.ev[i];
-    // a chord pressed while the pattern plays waits for the next beat (or the next group in odd meters)
     if (state.pending && (P.count ? P.count[i] === '1' : i % 4 === 0)) { const q = state.pending; state.pending = null; setChord(q.deg, true, q.fl); }
     state.stepNow = i;
     pat.i++; pat.next += step; if (pat.next < now) pat.next = now + step;
+    const V = voices(), pv = n => V[clamp(n, 0, V.length - 1)];
     const chop = ms => setTimeout(() => { send({ params: { mute: 1 } }); setTimeout(params, 60); }, ms);
     ev.split(' ').filter(Boolean).forEach(tok => {
       const acc = tok[0] === '>', e = acc ? tok.slice(1) : tok, a = acc ? 1.15 : 1;
-      if (e === 'B') pluck(0, 0.85 * a);
-      else if (e === 'b') pluck(1, 0.75 * a);
+      if (e === 'B') pluckVoice(pv(0), 0.85 * a);
+      else if (e === 'b') pluckVoice(pv(1), 0.75 * a);
       else if (e === 'D') strum(1, 0.8 * a, 1, 6);
       else if (e === 'U') strum(-1, 0.55 * a, 2, 6, 0.014);
       else if (e === 'd') strum(1, 0.6 * a, 2, 6, 0.012);
-      else if (e === 'K') { for (let s = 2; s < 6; s++) pluck(s, 0.6 * a, Math.random() * 0.004); chop(step * 1.6); }
+      else if (e === 'K') { V.slice(Math.floor(V.length / 3)).forEach(vc => pluckVoice(vc, 0.6 * a, Math.random() * 0.004)); chop(step * 1.6); }
       else if (e === 'm') { strum(1, 0.75 * a, 1, 6, 0.008); chop(step); }
       else if (e === 'x') { send({ params: { mute: 1 } }); strum(1, 0.5 * a, 1, 6, 0.006); setTimeout(params, step * 0.6); }
       else if (e === 'R') [0, 1, 2, 3].forEach(k => setTimeout(() => strum(1, (0.55 + k * 0.12) * a, 0, 6, 0.006), k * step * 0.25));
-      else if (e === 'G' || e === 'g') { const up = e === 'G'; for (let k = 0; k < 12; k++) pluck(up ? k : 11 - k, (0.45 + 0.3 * k / 12) * a, k * step * 0.33 / 1000); }
-      else if (e[0] === 'p') pluck(+e.slice(1), (acc ? 0.95 : 0.62) + Math.random() * 0.1);
+      else if (e === 'G' || e === 'g') {
+        const all = []; for (let s = 0; s < 12; s++) if (strings[s] !== null) all.push(s);
+        all.sort((x, y) => strings[x] - strings[y]); if (e === 'g') all.reverse();
+        all.forEach((s, k) => pluck(s, (0.45 + 0.3 * k / all.length) * a, k * step * 0.33 / 1000));
+      }
+      else if (e[0] === 'p') { const n = +e.slice(1); pluckVoice(INST().kind === 'melody' && n >= 3 ? INST().courses[melodyCourse].s : pv(n), (acc ? 0.95 : 0.62) + Math.random() * 0.1); }
     });
   }
 
@@ -764,17 +900,19 @@ registerProcessor('strum-proc', StrumProc);`;
     if (state.page) { pageKey(b); return; }
     if (state.startHeld && b !== 'start') state.used = true;
     if (NOTE_BTNS.includes(b)) {
-      const deg = NOTE_BTNS.indexOf(b), fl = { flip: H.isDown('l2'), sev: H.isDown('r2') };
-      // a shoulder held while choosing a chord is a chord flavor, so it stops muting or bending
+      const deg = NOTE_BTNS.indexOf(b), melody = INST().kind === 'melody';
+      const fl = melody ? NO_FLAVOR : { flip: H.isDown('l2'), sev: H.isDown('r2') };
       if (fl.flip) state.l2mod = true;
       if (fl.sev) state.r2mod = true;
       if (fl.flip || fl.sev) params();
-      if (state.playing && S.quant && PATTERNS[S.pattern].ev) { state.pending = { deg, fl }; return; }
-      setChord(deg, false, fl); if (!state.playing) strum(1, 0.55); return;
+      if (state.playing && S.quant && PATTERNS[S.pattern].ev) { state.pending = { deg, fl }; if (melody) { setChord(deg, true, fl); state.pending = null; playMelody(); } return; }
+      setChord(deg, false, fl);
+      if (melody) playMelody(); else if (!state.playing) strum(1, 0.55);
+      return;
     }
     if (b === 'l1') strum(1, 0.9);
     if (b === 'r1') strum(-1, 0.8);
-    if (b === 'select') { S.inst = (S.inst + 1) % INSTRUMENTS.length; saveS(); setBody(); params(); flash(INSTRUMENTS[S.inst].name); }
+    if (b === 'select') { S.inst = (S.inst + 1) % INSTRUMENTS.length; saveS(); setBody(); params(); setChord(state.chord, true); flash(INST().name); }
     if (b === 'start') { state.startHeld = true; state.startAt = performance.now(); state.used = false; }
     if (b === 'l2') state.l2mod = false;
     if (b === 'r2') state.r2mod = false;
@@ -792,19 +930,29 @@ registerProcessor('strum-proc', StrumProc);`;
     }
     if (b === 'l2' || b === 'r2') params();
   }
-  // a stick sweeping across the strings plucks each one it passes, harder when faster
-  const picks = { L: { x: 0, t: 0 }, R: { x: 0, t: 0 } };
-  const stringX = (s, side) => (s % 6 - 2.5) / 2.5 * 0.82;
+  // the strings run across the screen, so the sticks strum up and down: a stick passing a string plucks it, harder when faster.
+  // left stick: the main neck. right stick: the bass neck (guitar), the high strings (harp, koto) or a tremolo on the melody course.
+  function stickGroup(side) {
+    const I = INST();
+    if (I.kind === 'retune') return (side === 'L' ? [0, 1, 2, 3, 4, 5] : [6, 7, 8, 9, 10, 11]).map(s => [s]);
+    if (I.kind === 'fretted') return (side === 'L' ? I.necks[1] : I.necks[0]).strings.map(s => [s]);
+    return side === 'L' ? I.courses.map(c => c.s) : null;
+  }
+  const picks = { L: { y: 0, t: 0 }, R: { y: 0, t: 0 } };
   function sweep(side) {
     const st = H.sticks[side].v, pk = picks[side], now = performance.now();
-    const x = st.x, prev = pk.x, dt = Math.max(8, now - pk.t);
-    pk.x = x; pk.t = now;
-    if (Math.abs(x - prev) < 0.02) return;
-    const lo = Math.min(x, prev), hi = Math.max(x, prev), speed = Math.abs(x - prev) / dt * 16;
-    const base = side === 'L' ? 0 : 6, order = [];
-    for (let s = 0; s < 6; s++) { const sx = stringX(s); if (sx > lo && sx <= hi) order.push(s); }
-    if (x < prev) order.reverse();
-    order.forEach((s, i) => pluck(base + s, 0.35 + speed * 0.9, i * 0.004));
+    const y = st.y, prev = pk.y, dt = Math.max(8, now - pk.t);
+    pk.y = y; pk.t = now;
+    if (Math.abs(y - prev) < 0.02) return;
+    const speed = Math.abs(y - prev) / dt * 16, G = stickGroup(side);
+    if (!G) {   // tremolo: every pass through the middle plucks the melody course
+      if ((prev > 0.25 && y <= 0.25) || (prev < -0.25 && y >= -0.25) || (prev <= 0.25 && y > 0.25) || (prev >= -0.25 && y < -0.25)) playMelody(0.45 + speed * 0.6);
+      return;
+    }
+    const lo = Math.min(y, prev), hi = Math.max(y, prev), order = [];
+    G.forEach((vc, k) => { const sy = (1 - 2 * (k + 0.5) / G.length) * 0.85; if (sy > lo && sy <= hi) order.push(vc); });
+    if (y > prev) order.reverse();
+    order.forEach((vc, i) => pluckVoice(vc, 0.35 + speed * 0.9, i * 0.004));
   }
   function onStick() { sweep('L'); sweep('R'); }
   function pageKey(b) {
@@ -823,95 +971,190 @@ registerProcessor('strum-proc', StrumProc);`;
   }
   function first() { ensureAudio(); state.started = true; }
   const H = createHandheld({ onDown, onUp, onFirst: first, onStick });
+  setChord(0, true);
 
-  // ---------------------------------------------------------------- the screen: strings over wood
+  // ======================================================== the screen: the instrument seen from the front, lying sideways
   const cv = document.getElementById('screen'), g = cv.getContext('2d');
-  const W = 480, HH = 360;
+  const W = 480, HH = 360, RH = 20;
   const F = { display: '"Cormorant Garamond", Georgia, serif', body: '"Karla", system-ui, sans-serif' };
   function fit() { const dpr = Math.min(window.devicePixelRatio || 1, 3); cv.width = Math.round(cv.clientWidth * dpr); cv.height = Math.round(cv.clientWidth * 0.75 * dpr); g.setTransform(cv.width / W, 0, 0, cv.height / HH, 0, 0); }
   window.addEventListener('resize', fit);
-  const txt = (t, x, y, size, col, align = 'left', w = 600, font = F.body, italic = false) => { g.font = `${italic ? 'italic ' : ''}${w} ${size}px ${font}`; g.fillStyle = col; g.textAlign = align; g.textBaseline = 'alphabetic'; g.fillText(t, x, y); };
+  const txt = (t, x, y, size, col, align = 'left', w = 600, font = F.body) => { g.font = `${w} ${size}px ${font}`; g.fillStyle = col; g.textAlign = align; g.textBaseline = 'alphabetic'; g.fillText(t, x, y); };
   function rr(x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
-  const RH = 20;
-  const GROUPS = [{ x0: 36, x1: 226 }, { x0: 254, x1: 444 }], SY0 = 74, SY1 = 288;
-  const sxPix = s => { const gp = GROUPS[s < 6 ? 0 : 1], k = (stringX(s) / 0.82 + 1) / 2; return gp.x0 + k * (gp.x1 - gp.x0); };
   const grain = (() => { const c = document.createElement('canvas'); c.width = W; c.height = HH; const q = c.getContext('2d'); for (let i = 0; i < 160; i++) { q.strokeStyle = `rgba(0,0,0,${0.04 + Math.random() * 0.06})`; q.lineWidth = 0.6 + Math.random(); q.beginPath(); const y = Math.random() * HH; q.moveTo(0, y); for (let x = 0; x <= W; x += 40) q.lineTo(x, y + Math.sin(x * 0.01 + i) * 6); q.stroke(); } return c; })();
+  const GOLD = '#d9b46a', CREAM = '#f6e7c8';
+
+  // geometry of each neck on screen: strings top to bottom, the lowest string on top (as you see a guitar from the front)
+  function necksGeom() {
+    const I = INST();
+    if (I.kind === 'fretted') return [
+      { strings: I.necks[0].strings.map(s => [s]), y0: 94, y1: 130, nut: 50, L: 560, maxF: 12, body: 330, bridge: 430, frets: 'guitar', stick: 'R', label: 'BASS' },
+      { strings: I.necks[1].strings.map(s => [s]), y0: 176, y1: 266, nut: 50, L: 560, maxF: 12, body: 330, bridge: 430, frets: 'guitar', stick: 'L', label: 'GUITAR' }];
+    if (I.kind === 'retune') return [{ strings: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(s => [s]), y0: 84, y1: 286, nut: 34, L: 0, maxF: 0, body: 34, bridge: 448, frets: I.look, stickSplit: true }];
+    const look = I.look, L = look === 'oud' ? 720 : 470, maxF = look === 'oud' ? 7 : I.maxFret, body = 40 + L * (1 - Math.pow(2, -maxF / 12));
+    const n = I.courses.length, span = n === 3 ? 84 : n === 5 ? 120 : 150, y0 = 186 - span / 2;
+    return [{ strings: I.courses.map(c => c.s), y0, y1: y0 + span, nut: 40, L, maxF, body, bridge: 446, frets: I.frets, stick: 'L', courses: true }];
+  }
+  const fretX = (nk, f) => nk.nut + nk.L * (1 - Math.pow(2, -f / 12));
+  const voiceY = (nk, k) => nk.strings.length === 1 ? (nk.y0 + nk.y1) / 2 : nk.y0 + (nk.y1 - nk.y0) * k / (nk.strings.length - 1);
+  // the frets a neck needs: all twelve, plus microtonal ones the scale uses (per string on the guitar, across the neck on a saz),
+  // only the scale's frets on a sitar (its frets move), none on an oud
+  function fretList(nk) {
+    const I = INST(), out = [];
+    if (nk.frets === 'none' || !nk.L) return out;
+    const scalePcs = steps().map(x => mod(S.root + x, 12));
+    if (nk.frets === 'scale') {
+      const o = opens[nk.strings[nk.strings.length - 1][0]] ?? 0;
+      const set = new Set(); for (let oc = 0; oc < 2; oc++) scalePcs.forEach(pc => { const f = mod(pc - o, 12) + 12 * oc; if (f > 0.05 && f <= nk.maxF + 0.01) set.add(f.toFixed(2)); });
+      [...set].forEach(f => out.push({ f: +f, full: true }));
+      return out;
+    }
+    for (let f = 1; f <= nk.maxF; f++) out.push({ f, full: true });
+    if (!microScale()) return out;
+    const seen = new Set();
+    nk.strings.forEach((vc, k) => {
+      const o = opens[vc[vc.length - 1]]; if (o === null) return;
+      for (let oc = 0; oc < 2; oc++) scalePcs.forEach(pc => {
+        const f = mod(pc - o, 12) + 12 * oc; if (f < 0.05 || f > nk.maxF || near(f, Math.round(f), 0.06)) return;
+        if (nk.frets === 'saz') { const key = f.toFixed(2); if (!seen.has(key)) { seen.add(key); out.push({ f, full: true, micro: true }); } }
+        else out.push({ f, k, micro: true });
+      });
+    });
+    return out;
+  }
+  function drawNeck(nk, now, I) {
+    const n = nk.strings.length, gap = n > 1 ? (nk.y1 - nk.y0) / (n - 1) : 20, top = nk.y0 - gap * 0.6 - 4, bot = nk.y1 + gap * 0.6 + 4;
+    // body
+    if (nk.frets === 'guitar') {
+      g.fillStyle = '#121212'; rr(nk.body + 20, top - 6, 50, bot - top + 12, 8); g.fill();
+      g.fillStyle = '#9a9a9a'; [nk.body + 40, nk.body + 84].forEach(x => { rr(x - 8, top, 16, bot - top, 3); g.fill(); });
+      g.fillStyle = '#b5b5b5'; rr(nk.bridge - 5, top + 2, 12, bot - top - 4, 2); g.fill();
+    } else if (nk.frets === 'saz' || nk.frets === 'scale' || nk.frets === 'none') {
+      const cx = (nk.body + W) / 2 + 6, rx = (W - nk.body) / 2 + 10, ry = nk.frets === 'none' ? 118 : nk.frets === 'scale' ? 96 : 78;
+      const bg = g.createRadialGradient(cx - 20, (top + bot) / 2 - 20, 10, cx, (top + bot) / 2, rx); bg.addColorStop(0, I.frets === 'none' ? '#8b5a2b' : '#a0682e'); bg.addColorStop(1, '#3a210f');
+      g.fillStyle = bg; g.beginPath(); g.ellipse(cx, (top + bot) / 2, rx, ry, 0, 0, 6.2832); g.fill();
+      if (nk.frets === 'none') { g.strokeStyle = 'rgba(240,220,170,0.5)'; g.lineWidth = 1.5; [[cx - 30, 22], [cx + 26, 12], [cx + 26, 12]].forEach(([x, r], i) => { g.beginPath(); g.arc(x, (top + bot) / 2 + (i === 2 ? 46 : i === 1 ? -46 : 0), r, 0, 6.2832); g.stroke(); }); }
+      else { g.fillStyle = 'rgba(0,0,0,0.35)'; g.beginPath(); g.arc(cx - 10, (top + bot) / 2 - (nk.frets === 'scale' ? 0 : 34), 9, 0, 6.2832); g.fill(); }
+      g.fillStyle = '#e8dcc0'; rr(nk.bridge - 3, top + 4, 7, bot - top - 8, 2); g.fill();
+    }
+    // fingerboard and headstock
+    if (nk.L) {
+      g.fillStyle = nk.frets === 'none' ? '#1a0f08' : '#2b1a12'; rr(nk.nut, top, nk.body - nk.nut + 8, bot - top, 3); g.fill();
+      g.fillStyle = '#c9a874'; rr(6, top - 6, nk.nut - 10, bot - top + 12, 5); g.fill();
+      g.fillStyle = '#efe6d2'; g.fillRect(nk.nut - 3, top, 4, bot - top);
+      if (nk.frets === 'guitar') [3, 5, 7, 9].forEach(f => { const x = (fretX(nk, f) + fretX(nk, f - 1)) / 2; g.fillStyle = 'rgba(240,230,210,0.5)'; g.beginPath(); g.arc(x, (top + bot) / 2, 2.6, 0, 6.2832); g.fill(); });
+      fretList(nk).forEach(fr => {
+        const x = fretX(nk, fr.f);
+        g.fillStyle = fr.micro ? '#d9b46a' : '#cfcfcf';
+        if (fr.full) g.fillRect(x - (fr.micro ? 0.8 : 1), top, fr.micro ? 1.6 : 2, bot - top);
+        else { const y = voiceY(nk, fr.k); g.fillRect(x - 0.8, y - gap * 0.45, 1.6, gap * 0.9); }
+      });
+    }
+    // strings (courses drawn as close pairs or triples), vibrating from the finger to the bridge
+    nk.strings.forEach((vc, k) => {
+      const yc = voiceY(nk, k);
+      vc.forEach((s, j) => {
+        const y = yc + (vc.length > 1 ? (j - (vc.length - 1) / 2) * 3.4 : 0), e = clamp((vis[s] || 0) * 4, 0, 1);
+        const xf = frets[s] ? fretX(nk, frets[s]) : nk.nut, thick = nk.L ? clamp(2.6 - (opens[s] - 28) / 20, 0.7, 2.6) : clamp(2.4 - (strings[s] ?? 60) / 40, 0.6, 2.2);
+        const silent = strings[s] === null;
+        g.strokeStyle = silent ? 'rgba(160,160,160,0.35)' : (I.look === 'harp' && strings[s] !== null && mod(Math.round(strings[s]), 12) === 0 ? '#e0715e' : I.look === 'harp' && mod(Math.round(strings[s] ?? 0), 12) === 5 ? '#6f8fd8' : I.string);
+        g.lineWidth = thick; g.globalAlpha = 0.7 + 0.3 * e;
+        g.beginPath(); g.moveTo(nk.L ? nk.nut : nk.nut, y);
+        if (nk.L && xf > nk.nut) g.lineTo(xf, y);
+        for (let q = 0; q <= 20; q++) { const x = xf + (nk.bridge - xf) * q / 20, amp = Math.sin(Math.PI * q / 20) * e * 4; g.lineTo(x, y + Math.sin(now * 0.09 + s * 1.7) * amp); }
+        g.stroke(); g.globalAlpha = 1;
+      });
+      // koto: the movable bridge under each string, placed by its pitch
+      if (nk.frets === 'koto') { const s = vc[0], m = strings[s]; if (m !== null) { const low = Math.min(...strings.slice(0, 12).filter(v => v !== null)), x = nk.bridge - 300 * Math.pow(2, (low - m) / 12); g.fillStyle = '#f3ead2'; g.beginPath(); g.moveTo(x - 6, yc + 6); g.lineTo(x, yc - 3); g.lineTo(x + 6, yc + 6); g.fill(); } }
+      // names: open note at the nut, and where the finger is
+      const s0 = vc[vc.length - 1];
+      if (nk.L) {
+        txt(noteName(opens[s0]), nk.nut - 14, yc + 3.5, 9, 'rgba(40,25,15,0.9)', 'center', 700);
+        if (strings[s0] === null) txt('×', nk.nut - 30, yc + 4, 11, '#c0392b', 'center', 700);
+        else if (!(frets[s0] > 0.01)) { g.strokeStyle = 'rgba(40,25,15,0.8)'; g.lineWidth = 1.2; g.beginPath(); g.arc(nk.nut - 30, yc, 3.6, 0, 6.2832); g.stroke(); }
+        if (strings[s0] !== null && frets[s0] > 0.01) {
+          const xa = fretX(nk, frets[s0]), xb = fretX(nk, Math.max(0, frets[s0] - (Number.isInteger(+frets[s0].toFixed(3)) ? 1 : 0.5))), x = nk.frets === 'none' ? xa : xa - Math.min(9, (xa - xb) * 0.45);
+          const isMel = nk.courses && INST().courses[melodyCourse] && INST().courses[melodyCourse].s === vc;
+          g.fillStyle = isMel ? '#f2c230' : CREAM; g.beginPath(); g.arc(x, yc, isMel ? 8 : 6.5, 0, 6.2832); g.fill();
+          txt(noteName(strings[s0]), x, yc + 3, isMel ? 7.5 : 6.5, '#2a1a12', 'center', 700);
+        }
+      } else txt(noteName(strings[s0] ?? 0), nk.nut - 16, yc + 3.5, 9, 'rgba(241,228,207,0.75)', 'center', 700);
+    });
+    if (nk.label) txt(nk.label, nk.nut + 4, top - 4, 8, 'rgba(241,228,207,0.55)', 'left', 700);
+    // the pick(s): where the stick is, over the strings near the bridge
+    const sides = nk.stickSplit ? [['L', nk.y0, (nk.y0 + nk.y1) / 2 - 4], ['R', (nk.y0 + nk.y1) / 2 + 4, nk.y1]] : [[nk.stick, nk.y0, nk.y1]];
+    sides.forEach(([side, a, b]) => {
+      const v = H.sticks[side].v.y, y = a + (0.85 - clamp(v, -1.05, 1.05)) / 1.7 * (b - a), x = nk.bridge - 34;
+      g.fillStyle = side === 'L' ? GOLD : '#f6e7c8'; g.beginPath(); g.moveTo(x - 11, y); g.quadraticCurveTo(x - 9, y - 11, x + 3, y - 8); g.lineTo(x + 12, y); g.lineTo(x + 3, y + 8); g.quadraticCurveTo(x - 9, y + 11, x - 11, y); g.fill();
+    });
+    if (!nk.stickSplit && INST().kind === 'melody' && melodyCourse >= 0) {
+      const k = nk.strings.indexOf(INST().courses[melodyCourse].s), yc = voiceY(nk, k), v = H.sticks.R.v.y, x = nk.bridge - 66, y = yc - v * 10;
+      g.fillStyle = 'rgba(246,231,200,0.85)'; g.beginPath(); g.arc(x, y, 4, 0, 6.2832); g.fill();
+    }
+  }
 
   function draw(now) {
     H.poll();
     if (state.startHeld && !state.used && !state.page && now - state.startAt > 450) { state.page = true; state.used = true; }
-    const I = INSTRUMENTS[S.inst];
+    const I = INST(), melody = I.kind === 'melody';
     const bg = g.createLinearGradient(0, 0, 0, HH); bg.addColorStop(0, I.wood[0]); bg.addColorStop(1, I.wood[1]);
     g.fillStyle = bg; g.fillRect(0, 0, W, HH); g.drawImage(grain, 0, 0, W, HH);
-    // a sound hole / rosette behind the high strings
-    g.strokeStyle = 'rgba(217,180,106,0.35)'; g.lineWidth = 2; g.beginPath(); g.arc(349, 180, 74, 0, 6.2832); g.stroke();
-    g.lineWidth = 1; g.beginPath(); g.arc(349, 180, 66, 0, 6.2832); g.stroke();
-    g.fillStyle = 'rgba(0,0,0,0.35)'; g.beginPath(); g.arc(349, 180, 60, 0, 6.2832); g.fill();
-    // bridge and nut
-    g.fillStyle = 'rgba(217,180,106,0.55)'; GROUPS.forEach(gp => { g.fillRect(gp.x0 - 12, SY0 - 6, gp.x1 - gp.x0 + 24, 4); g.fillRect(gp.x0 - 12, SY1 + 2, gp.x1 - gp.x0 + 24, 5); });
-    // the strings: vibrating with their real energy
-    for (let s = 0; s < 12; s++) {
-      const x = sxPix(s), e = clamp((vis[s] || 0) * 4, 0, 1), thick = s < 6 ? 2.6 - s * 0.3 : 1.4 - (s - 6) * 0.12;
-      g.strokeStyle = I.string; g.lineWidth = thick; g.globalAlpha = 0.65 + 0.35 * e;
-      g.beginPath();
-      for (let k = 0; k <= 24; k++) { const y = SY0 + (SY1 - SY0) * k / 24, amp = Math.sin(Math.PI * k / 24) * e * 7; const xx = x + Math.sin(now * 0.09 + s * 1.7) * amp; k ? g.lineTo(xx, y) : g.moveTo(xx, y); }
-      g.stroke(); g.globalAlpha = 1;
-      if (e > 0.05) { g.strokeStyle = `rgba(255,225,160,${0.35 * e})`; g.lineWidth = thick + 6 * e; g.beginPath(); g.moveTo(x, SY0); g.lineTo(x, SY1); g.stroke(); }
-      txt(NAMES[mod(strings[s], 12)], x, SY1 + 20, 10, 'rgba(241,228,207,0.6)', 'center', 600);
+    if (I.kind === 'fretted') {     // the double-neck body: one slab, two horns
+      g.fillStyle = '#eee8dc'; g.beginPath(); g.moveTo(322, 70); g.quadraticCurveTo(400, 58, 452, 74); g.quadraticCurveTo(478, 150, 470, 230); g.quadraticCurveTo(466, 292, 420, 298);
+      g.quadraticCurveTo(360, 304, 322, 286); g.quadraticCurveTo(340, 222, 322, 150); g.quadraticCurveTo(338, 112, 322, 70); g.fill();
+      g.strokeStyle = 'rgba(0,0,0,0.25)'; g.lineWidth = 1; g.stroke();
     }
-    // the two picks, where the sticks are
-    ['L', 'R'].forEach((side, gi) => {
-      const gp = GROUPS[gi], k = (H.sticks[side].v.x / 0.82 + 1) / 2, x = gp.x0 + clamp(k, -0.05, 1.05) * (gp.x1 - gp.x0), y = 180 + H.sticks[side].v.y * -60;
-      g.fillStyle = gi ? '#f6e7c8' : '#d9b46a'; g.beginPath(); g.moveTo(x, y - 11); g.quadraticCurveTo(x + 11, y - 9, x + 8, y + 3); g.lineTo(x, y + 12); g.lineTo(x - 8, y + 3); g.quadraticCurveTo(x - 11, y - 9, x, y - 11); g.fill();
-    });
+    necksGeom().forEach(nk => drawNeck(nk, now, I));
     // header
-    txt(chordName(state.chord, state.flavor), 18, 44, 34, '#f6e7c8', 'left', 700, F.display);
-    txt(`${I.name} · ${NAMES[S.root]} ${SCALES[S.scale].name.toLowerCase()} · ${ROMAN[state.chord]}`, 18, 62, 11, '#d9b46a', 'left', 700);
-    const chips = []; if (state.playing) chips.push('▶ ' + PATTERNS[S.pattern].name + ' ' + S.bpm); if (state.pending) chips.push('NEXT ' + chordName(state.pending.deg, state.pending.fl)); if (H.isDown('l2')) chips.push(state.l2mod || H.isDown('r2') ? 'MAJ⇄MIN' : 'MUTE'); if (H.isDown('r2')) chips.push(H.isDown('l2') ? 'SUS4' : state.r2mod ? '+7' : 'BEND');
+    txt(chordName(state.chord, state.flavor), 18, 44, 34, CREAM, 'left', 700, F.display);
+    txt(`${I.name} · ${NAMES[S.root]} ${SCALES[S.scale].name.replace(/^(Maqam|Makam) /, '').toLowerCase()} · ${melody ? 'degree ' + (state.chord + 1) : ROMAN[state.chord]}`, 18, 62, 11, GOLD, 'left', 700);
+    const chips = [];
+    if (state.playing) chips.push('▶ ' + PATTERNS[S.pattern].name + ' ' + S.bpm);
+    if (state.pending) chips.push('NEXT ' + chordName(state.pending.deg, state.pending.fl));
+    if (H.isDown('l2')) chips.push(!melody && (state.l2mod || H.isDown('r2')) ? 'MAJ⇄MIN' : 'MUTE');
+    if (H.isDown('r2')) chips.push(!melody && H.isDown('l2') ? 'SUS4' : !melody && state.r2mod ? '+7' : 'BEND');
     let cx = W - 16;
-    chips.reverse().forEach(c => { g.font = `700 10px ${F.body}`; const w = g.measureText(c).width + 16; cx -= w; rr(cx, 24, w, 20, 4); g.fillStyle = '#d9b46a'; g.fill(); txt(c, cx + w / 2, 38, 10, '#2a1a12', 'center', 700); cx -= 6; });
-    // the pattern's count while it plays: groups of 2 and 3 for the odd meters, beats otherwise
+    chips.reverse().forEach(c => { g.font = `700 10px ${F.body}`; const w = g.measureText(c).width + 16; cx -= w; rr(cx, 24, w, 20, 4); g.fillStyle = GOLD; g.fill(); txt(c, cx + w / 2, 38, 10, '#2a1a12', 'center', 700); cx -= 6; });
     if (state.playing && PATTERNS[S.pattern].ev && state.stepNow >= 0) {
       const P = PATTERNS[S.pattern], n8 = P.ev.length / 2, cur = Math.floor(state.stepNow / 2), w = Math.min(16, 170 / n8);
       for (let k = 0; k < n8; k++) {
         const x = W - 16 - n8 * w + k * w + w / 2, lab = P.count ? P.count[k * 2] : (k % 2 ? '·' : String(k / 2 + 1)), head = P.count ? lab === '1' : k % 2 === 0, now8 = k === cur;
         if (P.count && head && k) { g.fillStyle = 'rgba(217,180,106,0.4)'; g.fillRect(x - w / 2 - 0.5, 52, 1, 13); }
-        txt(lab, x, 63, now8 ? 13 : 10, now8 ? '#f6e7c8' : head ? '#d9b46a' : 'rgba(217,180,106,0.45)', 'center', 700);
+        txt(lab, x, 63, now8 ? 13 : 10, now8 ? CREAM : head ? GOLD : 'rgba(217,180,106,0.45)', 'center', 700);
       }
     }
-    // chord tiles
+    // the eight buttons: chords, or the scale's notes on the melody instruments
     const ty = 312, tw = (W - 32 - 7 * 5) / 8;
     NOTE_BTNS.forEach((b, i) => {
       const x0 = 16 + i * (tw + 5), on = state.chord === i;
-      rr(x0, ty, tw, 38, 5); g.fillStyle = on ? '#d9b46a' : 'rgba(0,0,0,0.4)'; g.fill(); g.strokeStyle = 'rgba(217,180,106,0.6)'; g.lineWidth = 1; g.stroke();
-      txt(GLYPH[b] + ' ' + ROMAN[i], x0 + tw / 2, ty + 13, 8, on ? '#2a1a12' : '#b9a283', 'center', 700);
-      // what this button plays right now, shoulders included
-      const live = (H.isDown('l2') || H.isDown('r2')) ? { flip: H.isDown('l2'), sev: H.isDown('r2') } : on ? state.flavor : NO_FLAVOR, nm = chordName(i, live);
+      rr(x0, ty, tw, 38, 5); g.fillStyle = on ? GOLD : 'rgba(0,0,0,0.45)'; g.fill(); g.strokeStyle = 'rgba(217,180,106,0.6)'; g.lineWidth = 1; g.stroke();
+      txt(GLYPH[b] + ' ' + (melody ? i + 1 : ROMAN[i]), x0 + tw / 2, ty + 13, 8, on ? '#2a1a12' : '#b9a283', 'center', 700);
+      const live = !melody && (H.isDown('l2') || H.isDown('r2')) ? { flip: H.isDown('l2'), sev: H.isDown('r2') } : on ? state.flavor : NO_FLAVOR, nm = chordName(i, live);
       txt(nm, x0 + tw / 2, ty + 31, nm.length > 6 ? 10 : nm.length > 4 ? 12 : 16, on ? '#2a1a12' : '#f1e4cf', 'center', 700, F.display);
     });
     if (state.page) {
-      rr(46, 20, 388, 320, 8); g.fillStyle = 'rgba(26,15,10,0.96)'; g.fill(); g.strokeStyle = '#d9b46a'; g.lineWidth = 1; g.stroke();
-      txt('Settings', 70, 56, 28, '#f6e7c8', 'left', 700, F.display); txt('▲▼ choose · ◀▶ change · B close', 410, 54, 10, '#b9a283', 'right', 600);
+      rr(46, 20, 388, 320, 8); g.fillStyle = 'rgba(26,15,10,0.96)'; g.fill(); g.strokeStyle = GOLD; g.lineWidth = 1; g.stroke();
+      txt('Settings', 70, 56, 28, CREAM, 'left', 700, F.display); txt('▲▼ choose · ◀▶ change · B close', 410, 54, 10, '#b9a283', 'right', 600);
       SET.forEach((s, i) => {
         const y = 84 + i * RH, on = i === state.cursor;
         if (on) { rr(60, y - 15, 360, RH - 1, 4); g.fillStyle = 'rgba(217,180,106,0.18)'; g.fill(); }
-        txt(s.name, 76, y, 12, on ? '#f6e7c8' : '#d8c3a0', 'left', on ? 700 : 600);
-        txt((on ? '◀ ' : '') + (s.opts ? s.opts[S[s.k]] : s.fmt(S[s.k])) + (on ? ' ▶' : ''), 406, y, 12, '#d9b46a', 'right', 700);
+        txt(s.name, 76, y, 12, on ? CREAM : '#d8c3a0', 'left', on ? 700 : 600);
+        txt((on ? '◀ ' : '') + (s.opts ? s.opts[S[s.k]] : s.fmt(S[s.k])) + (on ? ' ▶' : ''), 406, y, 12, GOLD, 'right', 700);
       });
     }
     if (state.toast && performance.now() < state.toastUntil && !state.page) {
       g.font = `700 22px ${F.display}`; const w = g.measureText(state.toast).width + 40;
-      rr(W / 2 - w / 2, 92, w, 38, 6); g.fillStyle = 'rgba(26,15,10,0.92)'; g.fill(); g.strokeStyle = '#d9b46a'; g.stroke(); txt(state.toast, W / 2, 118, 22, '#f6e7c8', 'center', 700, F.display);
+      rr(W / 2 - w / 2, 70, w, 36, 6); g.fillStyle = 'rgba(26,15,10,0.92)'; g.fill(); g.strokeStyle = GOLD; g.stroke(); txt(state.toast, W / 2, 95, 22, CREAM, 'center', 700, F.display);
     }
     if (!state.started) {
       g.fillStyle = 'rgba(20,12,8,0.82)'; g.fillRect(0, 0, W, HH);
-      txt('Tap to begin', W / 2, HH / 2 - 6, 38, '#f6e7c8', 'center', 700, F.display);
-      txt('then press a chord button and sweep a stick across the strings', W / 2, HH / 2 + 22, 12, '#d9b46a', 'center', 600);
+      txt('Tap to begin', W / 2, HH / 2 - 6, 38, CREAM, 'center', 700, F.display);
+      txt('then press a chord button and push a stick up or down across the strings', W / 2, HH / 2 + 22, 12, GOLD, 'center', 600);
     }
     requestAnimationFrame(draw);
   }
 
-  // ---------------------------------------------------------------- touch: drag across strings, tap chords
+  // ---------------------------------------------------------------- touch: drag up/down across strings, tap the tiles
   const toScreen = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * HH }; };
   const touches = new Map();
   const tileAt = p => { const tw = (W - 32 - 7 * 5) / 8; if (p.y < 312 || p.y > 350) return -1; const i = Math.floor((p.x - 16) / (tw + 5)); return i >= 0 && i < 8 ? i : -1; };
@@ -920,17 +1163,17 @@ registerProcessor('strum-proc', StrumProc);`;
     const p = toScreen(e);
     if (state.page) { if (p.y > 69 && p.y < 69 + SET.length * RH) { const i = Math.floor((p.y - 69) / RH); if (i === state.cursor) change(i, p.x < 240 ? -1 : 1); else state.cursor = i; } else if (p.y < 20 || p.y > 340) state.page = false; return; }
     const t = tileAt(p);
-    if (t >= 0) { setChord(t); return; }
+    if (t >= 0) { setChord(t); if (INST().kind === 'melody') playMelody(); return; }
     if (p.y < 66) { state.page = true; return; }
     try { cv.setPointerCapture(e.pointerId); } catch (_) {}
     touches.set(e.pointerId, p);
   });
   cv.addEventListener('pointermove', e => {
     const prev = touches.get(e.pointerId); if (!prev) return;
-    const p = toScreen(e), lo = Math.min(p.x, prev.x), hi = Math.max(p.x, prev.x), speed = Math.abs(p.x - prev.x) / 12;
-    const hit = []; for (let s = 0; s < 12; s++) { const x = sxPix(s); if (x > lo && x <= hi) hit.push(s); }
-    if (p.x < prev.x) hit.reverse();
-    hit.forEach((s, i) => pluck(s, 0.4 + speed * 0.5, i * 0.004));
+    const p = toScreen(e), lo = Math.min(p.y, prev.y), hi = Math.max(p.y, prev.y), speed = Math.abs(p.y - prev.y) / 12, hit = [];
+    necksGeom().forEach(nk => nk.strings.forEach((vc, k) => { const y = voiceY(nk, k); if (y > lo && y <= hi) hit.push([y, vc]); }));
+    hit.sort((a, b) => a[0] - b[0]); if (p.y < prev.y) hit.reverse();
+    hit.forEach(([, vc], i) => pluckVoice(vc, 0.4 + speed * 0.5, i * 0.004));
     touches.set(e.pointerId, p);
   });
   const lift = e => touches.delete(e.pointerId);
