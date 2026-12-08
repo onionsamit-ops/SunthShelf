@@ -374,8 +374,10 @@ header p { margin: 0; color: var(--page-dim); font-size: 15px; line-height: 1.45
     <dt>L1 / R1</dt><dd>Drums on / off; a crash on the next one.</dd>
     <dt>L2 (hold)</dt><dd>Half time.</dd>
     <dt>R2 (hold)</dt><dd>Stutter: repeats the step you were on. Right stick up for 32nds, down for 8ths.</dd>
-    <dt>Sticks</dt><dd>Left stick up opens the hi-hats; right stick side to side tunes the kit.</dd>
+    <dt>Sticks</dt><dd>Left stick up opens the hi-hats, right adds ghost notes; right stick side to side tunes the kit.</dd>
+    <dt>L3 (click)</dt><dd>Finger drums: the 8 buttons become pads (kick, snare, hat, open hat, three toms, crash; or the darbuka and tapan sounds). R1 or R3 records what you play into the bar, snapped to the nearest 16th, and it loops with the groove; L1 clears it. Click L3 again for the groove controls.</dd>
   </dl>
+  <p class="note">Fills alternate between a snare build and a roll round the toms. Settings also hold the drum tone (tight, natural, boomy), the drums' own room, swing, humanize (looser timing and dynamics) and a one-bar count-in of stick clicks.</p>
   <h2>Parts</h2>
   <p class="note">Both necks follow one rhythm (4/4, 3/4, 6/8, 12/8, 5/8, 7/8 as 2+2+3 or 3+2+2, 8/8, 9/8, 11/8), each in its own style. Guitar: strum, strum 16ths, single strum, pick, Travis, chop. Bass: roots, root + fifth, line, strum, pick. So you can strum the guitar over a picked bass, pick both, or strum the bass under a picked guitar.</p>
   <h2>Tunings</h2>
@@ -702,13 +704,17 @@ class StringBank {
   const DRUM_KITS = ['acoustic', 'darbuka', 'tapan'];
   // which sound plays each part of the pattern, per kit: k low, s high, r soft high, h time-keeper, o open / jingle, c crash
   const KITMAP = {
-    acoustic: { k: 'k', s: 's', r: 'r', h: 'h', o: 'o', c: 'c' },
-    darbuka: { k: 'doum', s: 'tek', r: 'ka', h: 'ka', o: 'riq', c: 'riq' },
-    tapan: { k: 'boom', s: 'sw', r: 'sw', h: 'sw', o: 'sw', c: 'boom' },
+    acoustic: { k: 'k', s: 's', r: 'r', h: 'h', o: 'o', c: 'c', t1: 't1', t2: 't2', t3: 't3' },
+    darbuka: { k: 'doum', s: 'tek', r: 'ka', h: 'ka', o: 'riq', c: 'riq', t1: 'doum', t2: 'doum', t3: 'doum' },
+    tapan: { k: 'boom', s: 'sw', r: 'sw', h: 'sw', o: 'sw', c: 'boom', t1: 'boom', t2: 'boom', t3: 'boom' },
   };
-  const ROWNAMES = { acoustic: ['HATS', 'SNARE', 'KICK'], darbuka: ['KA · JINGLE', 'TEK', 'DOUM'], tapan: ['SWITCH (LIGHT)', 'SWITCH', 'BOOM'] };
+  const ROWNAMES = { acoustic: ['HATS', 'SNARE', 'TOMS', 'KICK'], darbuka: ['KA · JINGLE', 'TEK', 'HIGH DOUMS', 'DOUM'], tapan: ['SWITCH (LIGHT)', 'SWITCH', 'HIGH BOOMS', 'BOOM'] };
+  // the finger-drum pads: what each button hits
+  const PADS = ['k', 's', 'h', 'o', 't1', 't2', 't3', 'c'];
+  const PADNAMES = { acoustic: ['KICK', 'SNARE', 'HAT', 'OPEN', 'TOM LO', 'TOM MID', 'TOM HI', 'CRASH'], darbuka: ['DOUM', 'TEK', 'KA', 'RIQ', 'DOUM 2', 'DOUM 3', 'DOUM 4', 'SHAKE'], tapan: ['BOOM', 'SWITCH', 'TAP', 'FLICK', 'BOOM 2', 'BOOM 3', 'BOOM 4', 'BIG'] };
+  const TOMRATE = { t1: 1.22, t2: 1.5, t3: 1.85 };
   const kitName = () => DRUM_KITS[S.dkit] || 'acoustic';
-  const drum = { barN: -1, stut: null, stutRate: 1, vary: false, smallFill: false, bigFill: false, on: true, kick: true, snare: true, hat: true, fillArmed: false, filling: false, crashNext: false, open: 0, tune: 0, bufs: null, bus: null, hits: { k: 0, s: 0, h: 0, c: 0 }, cache: {} };
+  const drum = { barN: -1, stut: null, stutRate: 1, vary: false, smallFill: false, bigFill: false, on: true, kick: true, snare: true, hat: true, fillArmed: false, filling: false, crashNext: false, open: 0, tune: 0, bufs: null, bus: null, hits: { k: 0, s: 0, h: 0, c: 0, t: 0 }, finger: false, recOn: false, rec: {}, log: [], ghost: 0, fillN: 0, cache: {} };
   // one bar of drums as 16th steps: { k, s, h, o (open hat), r (rim) } velocities
   function buildDrums(groups, style, inten) {
     const n = groups.reduce((a, b) => a + b, 0) * 2, st = Array.from({ length: n }, () => ({ k: 0, s: 0, h: 0, o: 0, r: 0, f: 0 }));
@@ -799,28 +805,38 @@ class StringBank {
       membrane(58, 0.85, [[1, 1, 1], [1.7, 0.3, 0.4]], 0.5, 250),                                                                // tapan: the big skin
       off(0.08, oc => { const n = N(oc); chain(oc, n, Fl(oc, 'highpass', 2800), E(oc, 0.7, 0.0005, 0.018)); n.start(); const o = O(oc, 'triangle', 1350); chain(oc, o, E(oc, 0.2, 0.0005, 0.02)); o.start(); }),  // the thin switch
     ]);
-    drum.bufs = { k, s, r, h, o, c, doum, tek, ka, riq, boom, sw };
-    drum.bus = ctx.createGain(); drum.bus.gain.value = S.dlevel; drum.bus.connect(master);
+    const [t1, t2, t3] = await Promise.all([[105, 0.5], [140, 0.42], [185, 0.36]].map(([f, d]) => membrane(f, d, [[1, 0.9, 1], [1.5, 0.3, 0.5], [2.1, 0.12, 0.3]], 0.3, 900)));
+    drum.bufs = { k, s, r, h, o, c, doum, tek, ka, riq, boom, sw, t1, t2, t3 };
+    drum.bus = ctx.createGain(); drum.bus.gain.value = S.dlevel;
+    drum.eq = ctx.createBiquadFilter(); drum.eq.type = 'lowshelf'; drum.eq.frequency.value = 130;
+    drum.bus.connect(drum.eq); drum.eq.connect(master);
+    const room = ctx.createConvolver(), len = Math.floor(ctx.sampleRate * 0.9), ir = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.2) * (i < 300 ? i / 300 : 1); }
+    room.buffer = ir; drum.roomSend = ctx.createGain(); drum.roomSend.gain.value = S.droom * 0.8;
+    drum.eq.connect(drum.roomSend); drum.roomSend.connect(room); room.connect(master);
   }
-  function hit(name, T, v) {
+  function hit(name, T, v, live) {
     if (!drum.bufs || v <= 0) return;
     const kit = kitName(), real = KITMAP[kit][name];
+    if (!live && S.human) { T += (Math.random() - 0.5) * 0.018 * S.human; v *= 1 + (Math.random() - 0.5) * 0.35 * S.human; }
     if (kit === 'tapan' && (name === 'h' || name === 'r')) v *= 0.55;
     if (kit === 'darbuka' && name === 'h') v *= 0.7;
     const src = ctx.createBufferSource(); src.buffer = drum.bufs[real];
-    src.playbackRate.value = Math.pow(2, (drum.tune + S.dtune) / 12) * (name === 'k' ? 1 : 1 + (Math.random() - 0.5) * 0.015);
-    const g = ctx.createGain(); g.gain.value = clamp(v * (0.95 + Math.random() * 0.1), 0, 1.2);
-    let p = null; if (ctx.createStereoPanner) { p = ctx.createStereoPanner(); p.pan.value = { k: 0, s: -0.08, r: -0.08, h: 0.3, o: 0.3, c: -0.3 }[name]; }
+    src.playbackRate.value = Math.pow(2, (drum.tune + S.dtune) / 12) * (name === 'k' ? 1 : 1 + (Math.random() - 0.5) * 0.015) * (kit !== 'acoustic' && TOMRATE[name] ? TOMRATE[name] : 1) * (S.dtone === 2 ? 0.93 : 1);
+    const g = ctx.createGain(), lvl = clamp(v * (0.95 + Math.random() * 0.1), 0, 1.2); g.gain.value = lvl;
+    if (S.dtone === 0 && name !== 'c' && name !== 'o') { const t0 = Math.max(T, ctx.currentTime); g.gain.setValueAtTime(lvl, t0); g.gain.setTargetAtTime(0, t0 + src.buffer.duration * 0.22, 0.03); }   // tight: damped
+    let p = null; if (ctx.createStereoPanner) { p = ctx.createStereoPanner(); p.pan.value = { k: 0, s: -0.08, r: -0.08, h: 0.3, o: 0.3, c: -0.3, t1: 0.25, t2: 0, t3: -0.25 }[name]; }
     src.connect(g); (p ? (g.connect(p), p) : g).connect(drum.bus);
     src.start(Math.max(T, ctx.currentTime));
     if (kit === 'acoustic' && (name === 'h' || name === 'o')) { if (drum.openSrc && name === 'h') { try { drum.openG.gain.setTargetAtTime(0, T, 0.01); } catch (_) {} } if (name === 'o') { drum.openSrc = src; drum.openG = g; } }
-    const key = name === 'o' || name === 'h' ? 'h' : name === 'r' ? 's' : name;
+    const key = name === 'o' || name === 'h' ? 'h' : name === 'r' ? 's' : name[0] === 't' ? 't' : name;
     setTimeout(() => { drum.hits[key] = performance.now(); }, Math.max(0, (T - ctx.currentTime) * 1000));
   }
   function drumStep(i, T, stepS) {
     if (!drum.on || !drum.bufs) return;
     const bar = drumBar(), n = bar.length, groups = RHYTHMS[S.rhythm].groups, lastStart = n - groups[groups.length - 1] * 2;
     drum.bus.gain.setTargetAtTime(S.dlevel, ctx.currentTime, 0.05);
+    drum.eq.gain.setTargetAtTime([-4, 0, 6][S.dtone], ctx.currentTime, 0.1); drum.roomSend.gain.setTargetAtTime(S.droom * 0.8, ctx.currentTime, 0.1);
     if (i === 0) {
       drum.barN++;
       if (drum.filling || drum.crashNext) { hit('c', T, 0.8); hit('k', T, 1); } drum.filling = false; drum.crashNext = false;
@@ -828,7 +844,9 @@ class StringBank {
       const b = drum.barN % 8;
       drum.vary = S.drummer === 1 && b % 2 === 1; drum.smallFill = S.drummer === 1 && b === 3; drum.bigFill = S.drummer === 1 && b === 7;
     }
-    if (i === lastStart && (drum.fillArmed || drum.bigFill)) { drum.fillArmed = false; drum.filling = true; }
+    if (i === lastStart && (drum.fillArmed || drum.bigFill)) { drum.fillArmed = false; drum.filling = true; drum.fillN++; }
+    drum.log.push({ T, i }); if (drum.log.length > 64) drum.log.shift();
+    playRec(i, T);
     const half = H.isDown('l2') && state.view === 'drums', stutter = H.isDown('r2') && state.view === 'drums';
     // stutter: hold R2 to repeat the step you were on (right stick up: faster, down: slower)
     if (stutter) {
@@ -840,7 +858,10 @@ class StringBank {
     drum.stut = null;
     if (drum.filling) {                                       // a fill: high hits in 16ths getting louder, a low hit on the group start
       const k = i - lastStart, len = n - lastStart;
-      if (drum.snare) hit('s', T, 0.35 + 0.6 * k / len);
+      if (drum.fillN % 2 === 0) {                              // every other fill rolls round the toms, high to low
+        const toms = ['t3', 't3', 't2', 't2', 't1', 't1'], tn = toms[Math.min(toms.length - 1, Math.floor(k / len * toms.length))];
+        if (k < 2 && drum.snare) hit('s', T, 0.7); else hit(tn, T, 0.65 + 0.3 * k / len);
+      } else if (drum.snare) hit('s', T, 0.35 + 0.6 * k / len);
       if (k === 0 && drum.kick) hit('k', T, 0.9);
       return;
     }
@@ -856,7 +877,23 @@ class StringBank {
     if (d.k && drum.kick) hit('k', T, d.k);
     if (d.s && drum.snare) { if (d.f) hit('s', T - 0.022, d.s * 0.35); hit('s', T, d.s); }
     if (d.r && drum.snare) hit('r', T, d.r);
+    // ghost notes from the left stick: soft high hits on the empty 16ths
+    if (drum.ghost > 0.05 && drum.snare && !d.s && !d.k && i % 2 === 1 && (i * 7) % 5 < 2 + drum.ghost * 3) hit('r', T, 0.1 + 0.18 * drum.ghost);
     if (drum.hat) { if (d.o || (d.h && drum.open > 0.5 && d.h >= 0.45)) hit('o', T, Math.max(d.o, d.h) * 0.8); else if (d.h) hit('h', T, d.h * (0.8 + 0.4 * drum.open)); }
+  }
+  // the finger-drummed layer: one bar per rhythm, played on top of the groove
+  const recBar = () => drum.rec[S.rhythm] || (drum.rec[S.rhythm] = Array.from({ length: drumBar().length }, () => []));
+  function playRec(i, T) { const L = recBar()[i]; if (L) L.forEach(h => hit(h.p, T, h.v)); }
+  function pad(k) {
+    ensureAudio(); if (!ctx || !drum.bufs) return;
+    const p = PADS[k], v = 0.85;
+    (drum.padAt = drum.padAt || [])[k] = performance.now();
+    hit(p, ctx.currentTime, v, true);
+    if (drum.recOn && state.playing && drum.log.length) {     // record into the nearest 16th
+      const now = ctx.currentTime; let best = drum.log[0];
+      drum.log.forEach(e => { if (Math.abs(e.T - now) < Math.abs(best.T - now)) best = e; });
+      const L = recBar()[best.i]; if (L && !L.some(h => h.p === p)) L.push({ p, v });
+    }
   }
   function buildDrumsCached(inten) {
     const key = S.rhythm + '|' + S.dstyle + '|' + inten;
@@ -864,6 +901,15 @@ class StringBank {
   }
   // buttons on the drums page
   function drumDown(b) {
+    if (b === 'l3') { drum.finger = !drum.finger; flash(drum.finger ? 'Finger drums' : 'Groove controls'); return; }
+    if (b === 'r3') { drum.recOn = !drum.recOn; flash(drum.recOn ? 'Recording' : 'Recording off'); return; }
+    if (drum.finger) {
+      const k = NOTE_BTNS.indexOf(b);
+      if (k >= 0) { pad(k); return; }
+      if (b === 'r1') { drum.recOn = !drum.recOn; flash(drum.recOn ? 'Recording' : 'Recording off'); return; }
+      if (b === 'l1') { drum.rec[S.rhythm] = null; flash('Recording cleared'); return; }
+      return;
+    }
     if (b === 'left' || b === 'right') { S.dstyle = mod(S.dstyle + (b === 'left' ? -1 : 1), DRUM_STYLES.length); saveS(); flash('Drums: ' + DRUM_STYLES[S.dstyle]); }
     if (b === 'up' || b === 'down') { S.dinten = clamp(S.dinten + (b === 'up' ? 1 : -1), 0, 4); saveS(); flash('Busy ' + S.dinten + ' / 4'); }
     if (b === 'y') { drum.kick = !drum.kick; flash(drum.kick ? 'Kick on' : 'Kick off'); }
@@ -877,6 +923,7 @@ class StringBank {
   function drumSticks() {
     const L = H.sticks.L.v, R = H.sticks.R.v;
     drum.open = Math.max(0, L.y);
+    drum.ghost = Math.max(0, (L.x - 0.12) / 0.88);
     drum.tune = Math.abs(R.x) > 0.12 ? R.x * 5 : 0;
     drum.stutRate = R.y > 0.5 ? 0.5 : R.y < -0.5 ? 2 : 1;          // stutter speed: 32nds, 16ths or 8ths
   }
@@ -959,8 +1006,13 @@ class StringBank {
     { k: 'drummer', name: 'Drummer', opts: ['steady', 'varies + fills'] },
     { k: 'dinten', name: 'Drum busyness', min: 0, max: 4, step: 1, fmt: v => v + ' / 4' },
     { k: 'dlevel', name: 'Drum level', min: 0, max: 1.5, step: 0.1, fmt: pct },
+    { k: 'dtone', name: 'Drum tone', opts: ['tight', 'natural', 'boomy'] },
+    { k: 'droom', name: 'Drum room', min: 0, max: 1, step: 0.1, fmt: pct },
+    { k: 'swing', name: 'Swing', min: 0, max: 0.6, step: 0.05, fmt: pct },
+    { k: 'human', name: 'Humanize', min: 0, max: 1, step: 0.1, fmt: pct },
+    { k: 'countin', name: 'Count-in', opts: ['off', 'one bar'] },
   ];
-  const S = { rhythm: 0, gstyle: 0, bstyle: 1, bpm: 100, quant: 1, gtune: 0, btune: 0, chord: 0, scale: 0, root: 0, ring: 1, bright: 0.5, verb: 0.3, theme: 0, stickL: 0, stickR: 0, dkit: 0, dstyle: 0, drummer: 1, dinten: 2, dlevel: 0.7, dtune: 0, octave: 0, speed: 1 };
+  const S = { rhythm: 0, gstyle: 0, bstyle: 1, bpm: 100, quant: 1, gtune: 0, btune: 0, chord: 0, scale: 0, root: 0, ring: 1, bright: 0.5, verb: 0.3, theme: 0, stickL: 0, stickR: 0, dkit: 0, dstyle: 0, drummer: 1, dtone: 1, droom: 0.25, swing: 0, human: 0.3, countin: 0, dinten: 2, dlevel: 0.7, dtune: 0, octave: 0, speed: 1 };
   try { Object.assign(S, JSON.parse(localStorage.getItem('doubleneck-settings') || '{}')); } catch (_) {}
   if (S.sticks !== undefined) { S.stickL = S.stickR = S.sticks === 2 ? 2 : S.sticks; delete S.sticks; }
   const saveS = () => { try { localStorage.setItem('doubleneck-settings', JSON.stringify(S)); } catch (_) {} };
@@ -1160,7 +1212,12 @@ registerProcessor('strum-proc', StrumProc);`;
     const step = 60 / S.bpm / 4;
     if (pat.next < ctx.currentTime) pat.next = ctx.currentTime + 0.02;
     while (pat.next < ctx.currentTime + 0.2) {
-      const i = pat.i % parts.g.ev.length; playStep(i, pat.next, step); pat.i++;
+      if (pat.count > 0) {                                    // count-in: a stick click on each group start of one bar
+        const n = parts.g.ev.length, ci = n - pat.count;
+        if (parts.g.count[ci] === '1') { schedT = null; hit('r', pat.next, ci === 0 ? 1.2 : 1); hit('h', pat.next, 0.5); setTimeout(() => { state.stepNow = ci; }, Math.max(0, (pat.next - ctx.currentTime) * 1000)); }
+        pat.count--; pat.next += step; continue;
+      }
+      const i = pat.i % parts.g.ev.length; playStep(i, pat.next + (i % 2 ? S.swing * step * 0.66 : 0), step); pat.i++;
       // aksak stretch: the 3-groups get longer (or shorter) than 1.5 × a 2-group
       pat.next += step * (groupSize(i) === 3 ? 1 + SM.out.stretch : 1);
     }
@@ -1226,6 +1283,7 @@ registerProcessor('strum-proc', StrumProc);`;
       const was = state.startHeld; state.startHeld = false;
       if (was && !state.used && !state.page) {
         state.playing = !state.playing; pat.i = 0; pat.next = ctx ? ctx.currentTime + 0.03 : 0; state.pending = null; state.stepNow = -1; drum.barN = -1;
+        pat.count = state.playing && S.countin ? parts.g.ev.length : 0;
         flash(state.playing ? RHYTHMS[S.rhythm].name : 'Stopped');
       }
       return;
@@ -1276,7 +1334,7 @@ registerProcessor('strum-proc', StrumProc);`;
 
   // ======================================================== the screen
   const cv = document.getElementById('screen'), g = cv.getContext('2d');
-  const W = 480, HH = 360, RH = 13.5;
+  const W = 480, HH = 360, RH = 14.5;
   const F = { display: '"Cormorant Garamond", Georgia, serif', body: '"Karla", system-ui, sans-serif' };
   function fit() { const dpr = Math.min(window.devicePixelRatio || 1, 3); cv.width = Math.round(cv.clientWidth * dpr); cv.height = Math.round(cv.clientWidth * 0.75 * dpr); g.setTransform(cv.width / W, 0, 0, cv.height / HH, 0, 0); }
   window.addEventListener('resize', fit);
@@ -1447,20 +1505,26 @@ registerProcessor('strum-proc', StrumProc);`;
     for (let k = 0; k < 10; k++) { const t = k / 10 * 6.2832; sLine(130 + Math.cos(t) * 50, 222 + Math.sin(t) * 50, 130 + Math.cos(t) * 57, 222 + Math.sin(t) * 57, 0, 1, 0.5); }
     sEllipse(150, 244, 9, 9, 0, 0.9);
     sLine(78, 268, 70, 290, 0, 1); sLine(182, 268, 190, 290, 0, 1);                  // the legs
+    // two rack toms on the kick
+    const tg = glow('t');
+    g.fillStyle = '#05070a'; [[104, 152], [158, 152]].forEach(([x, y]) => { g.beginPath(); g.ellipse(x, y + 10, 22, 16, 0, 0, 6.2832); g.fill(); });
+    [[104, 152], [158, 152]].forEach(([x, y]) => { sEllipse(x, y - tg * 1.5, 22, 6, tg, 1.3); sLine(x - 22, y, x - 20, y + 22, tg, 1.1); sLine(x + 22, y, x + 20, y + 22, tg, 1.1); sEllipse(x, y + 22, 20, 5, 0, 1, 0, 0, Math.PI); });
     // two sticks above the snare, lifting on each hit
     const lift = 8 * (1 - sg);
     sLine(14, 128 - lift * 1.6, 48, 164 - lift * 0.3, sg, 1.7, 0.8); sLine(104, 130 - lift, 72, 165 - lift * 0.2, 0, 1.7, 0.8);
     }
     g.lineCap = 'butt';
     // the pattern of the bar: rows for hats, snare, kick; group lines; where the beat is
-    const bar = drumBar(), n = bar.length, X0 = 240, X1 = 466, cw = (X1 - X0) / n, RN = ROWNAMES[kitName()], rows = [[RN[0], 'h', drum.hat], [RN[1], 's', drum.snare], [RN[2], 'k', drum.kick]];
+    const bar = drumBar(), n = bar.length, X0 = 240, X1 = 466, cw = (X1 - X0) / n, RN = ROWNAMES[kitName()], rows = [[RN[0], 'h', drum.hat], [RN[1], 's', drum.snare], [RN[2], 't', true], [RN[3], 'k', drum.kick]], rb = recBar();
     const cnt = parts.g.count;
     rows.forEach(([nm, key, on], r) => {
-      const y = 116 + r * 46;
+      const y = 108 + r * 34;
       txt(nm + (on ? '' : ' · OFF'), X0, y - 16, 8, on ? T.accent : T.dim, 'left', 700);
       g.strokeStyle = 'rgba(232,241,255,0.18)'; g.lineWidth = 1; g.beginPath(); g.moveTo(X0, y); g.lineTo(X1, y); g.stroke();
       for (let i = 0; i < n; i++) {
-        const d = bar[i], v = key === 'h' ? Math.max(d.h, d.o) : key === 's' ? Math.max(d.s, d.r) : d.k;
+        const d = bar[i], v = key === 'h' ? Math.max(d.h, d.o) : key === 's' ? Math.max(d.s, d.r) : key === 'k' ? d.k : 0;
+        const recd = (rb[i] || []).some(h => (key === 'h' && (h.p === 'h' || h.p === 'o' || h.p === 'c')) || (key === 's' && h.p === 's') || (key === 't' && h.p[0] === 't') || (key === 'k' && h.p === 'k'));
+        if (recd) { g.strokeStyle = '#e0533f'; g.lineWidth = 1.6; g.beginPath(); g.arc(X0 + (i + 0.5) * cw, y, 6.5, 0, 6.2832); g.stroke(); }
         if (!v) continue;
         const x = X0 + (i + 0.5) * cw, rad = 2 + v * 5, isOpen = key === 'h' && d.o;
         g.beginPath(); g.arc(x, y, rad, 0, 6.2832);
@@ -1471,19 +1535,26 @@ registerProcessor('strum-proc', StrumProc);`;
     for (let i = 0; i < n; i += 2) if (cnt[i] === '1') { const x = X0 + i * cw; g.fillStyle = 'rgba(255,209,102,0.45)'; g.fillRect(x - 0.5, 90, 1, 140); txt(String(i / 2 + 1), x + 3, 244, 8, T.dim, 'left', 700); }
     if (state.playing && state.stepNow >= 0) { g.fillStyle = 'rgba(255,209,102,0.12)'; g.fillRect(X0 + state.stepNow * cw, 90, cw, 140); }
     // state line
-    txt((drum.on ? 'L1: drums ON' : 'L1: drums OFF') + '  ·  ' + (drum.crashNext ? 'CRASH NEXT' : 'R1: crash') + '  ·  ' + (drum.fillArmed || drum.filling ? 'FILL…' : 'X: fill'), 240, 260, 8, drum.on ? T.dim : '#e0533f', 'left', 700);
-    txt('hold L2: half time  ·  hold R2: stutter (R stick ↑↓ speed)', 240, 273, 8, H.isDown('r2') ? T.accent : T.dim, 'left', 700);
-    txt('L stick up: open hats  ·  R stick ↔: tune' + (drum.tune ? ' (' + (drum.tune > 0 ? '+' : '') + drum.tune.toFixed(1) + ')' : ''), 240, 286, 8, T.dim, 'left', 700);
+    if (drum.finger) {
+      txt('FINGER DRUMS (L3 back)  ·  R1 or R3: record ' + (drum.recOn ? 'ON' : 'off') + '  ·  L1: clear', 240, 260, 8, drum.recOn ? '#e0533f' : T.accent, 'left', 700);
+      txt('red rings: what you recorded, it loops with the groove', 240, 273, 8, T.dim, 'left', 700);
+    } else {
+      txt((drum.on ? 'L1: drums ON' : 'L1: drums OFF') + '  ·  ' + (drum.crashNext ? 'CRASH NEXT' : 'R1: crash') + '  ·  ' + (drum.fillArmed || drum.filling ? 'FILL…' : 'X: fill') + '  ·  L3: finger drums', 240, 260, 8, drum.on ? T.dim : '#e0533f', 'left', 700);
+      txt('hold L2: half time  ·  hold R2: stutter (R stick ↑↓ speed)', 240, 273, 8, H.isDown('r2') ? T.accent : T.dim, 'left', 700);
+    }
+    txt('L stick: ↑ open hats, → ghost notes' + (drum.ghost > 0.05 ? ' (' + Math.round(drum.ghost * 100) + '%)' : '') + '  ·  R stick ↔: tune', 240, 286, 8, T.dim, 'left', 700);
     txt('SELECT: back to the necks', 18, 303, 8.5, T.dim, 'left', 700);
     // the buttons on this page
     const ty = 312, tw = (W - 32 - 7 * 5) / 8;
     const TILES = [['◀ STYLE', DRUM_STYLES[mod(S.dstyle - 1, DRUM_STYLES.length)], false], ['▼ LESS', 'busy ' + S.dinten, false], ['▶ STYLE', DRUM_STYLES[mod(S.dstyle + 1, DRUM_STYLES.length)], false], ['▲ MORE', 'busy ' + S.dinten, false],
       ['Y KICK', drum.kick ? 'on' : 'off', drum.kick], ['B SNARE', drum.snare ? 'on' : 'off', drum.snare], ['A HATS', drum.hat ? 'on' : 'off', drum.hat], ['X FILL', drum.fillArmed || drum.filling ? 'now' : 'arm', drum.fillArmed || drum.filling]];
-    TILES.forEach(([top, bot, lit], i) => {
+    const PN = PADNAMES[kitName()];
+    const tiles = drum.finger ? PN.map((nm, i) => [GLYPH[NOTE_BTNS[i]] + ' PAD', nm, now - (drum.padAt?.[i] || 0) < 120]) : TILES;
+    tiles.forEach(([top, bot, lit], i) => {
       const x0 = 16 + i * (tw + 5);
       rr(x0, ty, tw, 38, 5); g.fillStyle = lit ? T.accent : 'rgba(0,0,0,0.5)'; g.fill(); g.strokeStyle = T.dim; g.lineWidth = 1; g.stroke();
       txt(top, x0 + tw / 2, ty + 13, 7.5, lit ? '#000' : T.dim, 'center', 700);
-      txt(bot, x0 + tw / 2, ty + 30, bot.length > 6 ? 10 : 12, lit ? '#000' : T.text, 'center', 700, F.display);
+      txt(bot, x0 + tw / 2, ty + 30, bot.length > 6 ? 9.5 : 12, lit ? '#000' : T.text, 'center', 700, F.display);
     });
   }
 
@@ -1535,8 +1606,11 @@ registerProcessor('strum-proc', StrumProc);`;
     if (state.page) {
       rr(40, 14, 400, 332, 8); g.fillStyle = 'rgba(14,10,8,0.96)'; g.fill(); g.strokeStyle = T.accent; g.lineWidth = 1; g.stroke();
       txt('Settings', 62, 46, 26, T.text, 'left', 700, F.display); txt('▲▼ choose · ◀▶ change · B close', 420, 44, 10, T.dim, 'right', 600);
-      SET.forEach((s, i) => {
-        const y = 70 + i * RH, on = i === state.cursor;
+      const VIS = 18, top = clamp(state.cursor - 8, 0, Math.max(0, SET.length - VIS));
+      if (top > 0) txt('▲', 240, 64, 9, T.dim, 'center', 700);
+      if (top + VIS < SET.length) txt('▼', 240, 76 + VIS * RH - 4, 9, T.dim, 'center', 700);
+      SET.slice(top, top + VIS).forEach((s, j) => {
+        const i = top + j, y = 76 + j * RH, on = i === state.cursor;
         if (on) { rr(52, y - 10.5, 376, RH - 1, 4); g.fillStyle = 'rgba(255,255,255,0.1)'; g.fill(); }
         const val = s.k === 'btune' ? bTuneName() : s.opts ? s.opts[S[s.k]] : s.fmt(S[s.k]);
         txt(s.name, 66, y, 10, on ? T.text : 'rgba(255,255,255,0.72)', 'left', on ? 700 : 600);
@@ -1562,7 +1636,7 @@ registerProcessor('strum-proc', StrumProc);`;
   cv.addEventListener('pointerdown', e => {
     e.preventDefault(); const was = state.started; first(); if (!was) return;
     const p = toScreen(e);
-    if (state.page) { if (p.y > 59 && p.y < 59 + SET.length * RH) { const i = Math.floor((p.y - 59) / RH); if (i === state.cursor) change(i, p.x < 240 ? -1 : 1); else state.cursor = i; } else if (p.y < 14 || p.y > 346) state.page = false; return; }
+    if (state.page) { if (p.y > 65 && p.y < 65 + 18 * RH) { const i = clamp(state.cursor - 8, 0, Math.max(0, SET.length - 18)) + Math.floor((p.y - 65) / RH); if (i === state.cursor) change(i, p.x < 240 ? -1 : 1); else state.cursor = i; } else if (p.y < 14 || p.y > 346) state.page = false; return; }
     const t = tileAt(p);
     if (t >= 0) { if (state.view === 'drums') drumDown(NOTE_BTNS[t]); else setChord(t); return; }
     if (p.y < 66) { state.page = true; return; }
