@@ -488,7 +488,7 @@ class StringBank {
   }
   set(q) {
     if (q.params) Object.assign(this.p, q.params);
-    if (q.plucks) for (const k of q.plucks) this.queue.push({ at: this.t + Math.round((k.d || 0) * this.sr), s: k.s, f: k.f, v: k.v });
+    if (q.plucks) for (const k of q.plucks) this.queue.push({ at: k.w !== undefined && this.f0 !== undefined ? Math.round(k.w * this.sr) - this.f0 : this.t + Math.round((k.d || 0) * this.sr), s: k.s, f: k.f, v: k.v });
   }
   pluck(s, f, v) {
     const st = this.S[s]; if (!st) return;
@@ -801,7 +801,7 @@ class StringBank {
       const code = ENGINE_SRC + `
 class StrumProc extends AudioWorkletProcessor {
   constructor() { super(); this.b = new StringBank(sampleRate); this.k = 0; this.port.onmessage = e => this.b.set(e.data); }
-  process(ins, outs) { const o = outs[0]; this.b.process(o[0], o[1] || o[0], o[0].length); if (++this.k % 8 === 0) this.port.postMessage(this.b.vis()); return true; }
+  process(ins, outs) { const o = outs[0]; this.b.f0 = currentFrame - this.b.t; this.b.process(o[0], o[1] || o[0], o[0].length); if (++this.k % 8 === 0) this.port.postMessage(this.b.vis()); return true; }
 }
 registerProcessor('strum-proc', StrumProc);`;
       await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([code], { type: 'application/javascript' })));
@@ -812,7 +812,7 @@ registerProcessor('strum-proc', StrumProc);`;
     } catch (e) {
       const Bank = new Function(ENGINE_SRC + '\nreturn StringBank;')(), bank = new Bank(ctx.sampleRate);
       const node = ctx.createScriptProcessor(1024, 0, 2); let k = 0;
-      node.onaudioprocess = ev => { const L = ev.outputBuffer.getChannelData(0), R = ev.outputBuffer.getChannelData(1); for (let o = 0; o < L.length; o += 128) bank.process(L.subarray(o, o + 128), R.subarray(o, o + 128), 128); if (++k % 2 === 0) vis = bank.vis(); };
+      node.onaudioprocess = ev => { bank.f0 = Math.round(ev.playbackTime * ctx.sampleRate) - bank.t; const L = ev.outputBuffer.getChannelData(0), R = ev.outputBuffer.getChannelData(1); for (let o = 0; o < L.length; o += 128) bank.process(L.subarray(o, o + 128), R.subarray(o, o + 128), 128); if (++k % 2 === 0) vis = bank.vis(); };
       send = q => bank.set(q); node.connect(bodyIn);
     }
     params();
@@ -831,12 +831,13 @@ registerProcessor('strum-proc', StrumProc);`;
     send({ params: { t60: I.t60 * S.ring * 1.6, damp: clamp(I.damp * (0.6 + 0.8 * S.bright), 0.05, 0.98), pos: I.pos, buzz: I.buzz, mute: H.isDown('l2') && !state.l2mod ? 1 : 0, bend: H.isDown('r2') && !state.r2mod ? 2 : 0 } });
   }
   const lastPluck = new Array(14).fill(0);
+  let schedT = null;              // set while the pattern player schedules a step ahead of time
   function pluck(s, v, d = 0) {
     if (strings[s] === null || strings[s] === undefined) return;
     v = clamp(v, 0.05, 1);
     // doubled strings of a course are a hair apart, like real courses
     const detune = INST().kind === 'melody' && s > 0 ? (s % 2 ? 0.04 : -0.03) : 0;
-    send({ plucks: [{ s, f: mtof(strings[s] + detune), v, d }] });
+    send({ plucks: [schedT !== null ? { s, f: mtof(strings[s] + detune), v, w: schedT + d } : { s, f: mtof(strings[s] + detune), v, d }] });
     lastPluck[s] = performance.now() + d * 1000;
   }
   // voices: what the patterns play, lowest first. Each is a course (one or more strings).
@@ -864,16 +865,21 @@ registerProcessor('strum-proc', StrumProc);`;
 
   // ---------------------------------------------------------------- the pattern player
   const pat = { next: 0, i: 0 };
+  // every step is scheduled ~0.1 s ahead at its exact time on the audio clock, so the rhythm doesn't wobble with the screen
   function tick() {
-    if (!state.playing || !PATTERNS[S.pattern].ev) return;
-    const now = performance.now(), P = PATTERNS[S.pattern], step = 60000 / S.bpm / 4;
-    if (now < pat.next) return;
-    const i = pat.i % P.ev.length, ev = P.ev[i];
+    if (!state.playing || !PATTERNS[S.pattern].ev || !ctx) return;
+    const P = PATTERNS[S.pattern], step = 60 / S.bpm / 4;
+    if (pat.next < ctx.currentTime) pat.next = ctx.currentTime + 0.02;
+    while (pat.next < ctx.currentTime + 0.1) { playStep(P, pat.i % P.ev.length, pat.next, step); pat.i++; pat.next += step; }
+  }
+  function playStep(P, i, T, stepS) {
+    const ev = P.ev[i], step = stepS * 1000, lead = Math.max(0, (T - ctx.currentTime) * 1000);
     if (state.pending && (P.count ? P.count[i] === '1' : i % 4 === 0)) { const q = state.pending; state.pending = null; setChord(q.deg, true, q.fl); }
-    state.stepNow = i;
-    pat.i++; pat.next += step; if (pat.next < now) pat.next = now + step;
+    setTimeout(() => { state.stepNow = i; }, lead);
+    const later = (fn, ms) => setTimeout(fn, lead + ms);
+    schedT = T;
     const V = voices(), pv = n => V[clamp(n, 0, V.length - 1)];
-    const chop = ms => setTimeout(() => { send({ params: { mute: 1 } }); setTimeout(params, 60); }, ms);
+    const chop = ms => later(() => { send({ params: { mute: 1 } }); setTimeout(params, 60); }, ms);
     ev.split(' ').filter(Boolean).forEach(tok => {
       const acc = tok[0] === '>', e = acc ? tok.slice(1) : tok, a = acc ? 1.15 : 1;
       if (e === 'B') pluckVoice(pv(0), 0.85 * a);
@@ -883,15 +889,15 @@ registerProcessor('strum-proc', StrumProc);`;
       else if (e === 'd') strum(1, 0.6 * a, 2, 6, 0.012);
       else if (e === 'K') { V.slice(Math.floor(V.length / 3)).forEach(vc => pluckVoice(vc, 0.6 * a, Math.random() * 0.004)); chop(step * 1.6); }
       else if (e === 'm') { strum(1, 0.75 * a, 1, 6, 0.008); chop(step); }
-      else if (e === 'x') { send({ params: { mute: 1 } }); strum(1, 0.5 * a, 1, 6, 0.006); setTimeout(params, step * 0.6); }
-      else if (e === 'R') [0, 1, 2, 3].forEach(k => setTimeout(() => strum(1, (0.55 + k * 0.12) * a, 0, 6, 0.006), k * step * 0.25));
+      else if (e === 'x') { later(() => send({ params: { mute: 1 } }), -5); strum(1, 0.5 * a, 1, 6, 0.006); later(params, step * 0.6); }
+      else if (e === 'R') [0, 1, 2, 3].forEach(k => { const t0 = schedT; schedT = T + k * stepS * 0.25; strum(1, (0.55 + k * 0.12) * a, 0, 6, 0.006); schedT = t0; });
       else if (e === 'G' || e === 'g') {
         const all = []; for (let s = 0; s < 12; s++) if (strings[s] !== null) all.push(s);
         all.sort((x, y) => strings[x] - strings[y]); if (e === 'g') all.reverse();
         all.forEach((s, k) => pluck(s, (0.45 + 0.3 * k / all.length) * a, k * step * 0.33 / 1000));
       }
       else if (e[0] === 'p') { const n = +e.slice(1); pluckVoice(INST().kind === 'melody' && n >= 3 ? INST().courses[melodyCourse].s : pv(n), (acc ? 0.95 : 0.62) + Math.random() * 0.1); }
-    });
+    });    schedT = null;
   }
 
   // ---------------------------------------------------------------- buttons and sticks
@@ -923,7 +929,7 @@ registerProcessor('strum-proc', StrumProc);`;
       const was = state.startHeld; state.startHeld = false;
       if (was && !state.used && !state.page) {
         if (!S.pattern) { flash('Pick a pattern in settings'); return; }
-        state.playing = !state.playing; pat.i = 0; pat.next = performance.now(); state.pending = null; state.stepNow = -1;
+        state.playing = !state.playing; pat.i = 0; pat.next = ctx ? ctx.currentTime + 0.03 : 0; state.pending = null; state.stepNow = -1;
         flash(state.playing ? PATTERNS[S.pattern].name : 'Pattern stopped');
       }
       return;
