@@ -3,10 +3,15 @@ package com.synthshelf.app;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Intent;
+import android.content.ContentValues;
 import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.os.Environment;
+import android.provider.MediaStore;
+import android.util.Base64;
 import android.provider.OpenableColumns;
 import android.database.Cursor;
 import android.view.InputDevice;
@@ -211,6 +216,52 @@ public class MainActivity extends Activity {
 
     /** What the pages can ask the app for. These run on a background thread. */
     class Bridge {
+        // ---- saving recordings: the page sends a WAV in base64 chunks; it lands in Music/SynthShelf
+        OutputStream recOut;
+        String recName = "";
+
+        @JavascriptInterface
+        public boolean recBegin(String name) {
+            try {
+                recName = name.replaceAll("[^A-Za-z0-9._ -]", "-");
+                if (Build.VERSION.SDK_INT >= 29) {
+                    ContentValues v = new ContentValues();
+                    v.put(MediaStore.MediaColumns.DISPLAY_NAME, recName);
+                    v.put(MediaStore.MediaColumns.MIME_TYPE, "audio/wav");
+                    v.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_MUSIC + "/SynthShelf");
+                    Uri uri = getContentResolver().insert(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, v);
+                    recOut = uri == null ? null : getContentResolver().openOutputStream(uri);
+                } else {
+                    File dir = new File(getExternalFilesDir(null), "recordings");
+                    dir.mkdirs();
+                    recOut = new FileOutputStream(new File(dir, recName));
+                }
+                return recOut != null;
+            } catch (Exception e) {
+                recOut = null;
+                return false;
+            }
+        }
+
+        @JavascriptInterface
+        public boolean recChunk(String b64) {
+            try {
+                recOut.write(Base64.decode(b64, Base64.DEFAULT));
+                return true;
+            } catch (Exception e) {
+                return false;
+            }
+        }
+
+        @JavascriptInterface
+        public String recEnd() {
+            try {
+                if (recOut != null) recOut.close();
+            } catch (Exception ignored) { }
+            recOut = null;
+            return Build.VERSION.SDK_INT >= 29 ? "Music/SynthShelf/" + recName : "the app's recordings folder";
+        }
+
         @JavascriptInterface
         public void home() {
             runOnUiThread(() -> web.loadUrl(HOME));
