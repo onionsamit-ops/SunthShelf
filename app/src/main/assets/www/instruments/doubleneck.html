@@ -382,7 +382,7 @@ header p { margin: 0; color: var(--page-dim); font-size: 15px; line-height: 1.45
   <p class="note">Hold SELECT and press a button for quick things (a quick tap of SELECT on its own still flips between the necks and the drums):</p>
   <dl class="map">
     <dt>SELECT + L1</dt><dd>Record a chord loop: it starts on the next bar; play your chords, press SELECT + L1 again and the loop closes at the end of that bar. It then plays your chords by itself, so your hands are free.</dd>
-    <dt>SELECT + R1</dt><dd>Chord loop on / off. Settings also have ready-made loops, one chord a bar: Balkan i–VII–VI–V, čoček i–iv–i–V, pop I–V–vi–IV, folk I–IV–V–IV, jazz ii–V–I, minor i–iv–v–i.</dd>
+    <dt>SELECT + R1</dt><dd>Chord loop on / off. Settings also have 20 ready-made loops, one chord a bar: Balkan, čoček, pop, folk, jazz ii–V–I, minor, doo-wop, Pachelbel's canon, royal road, 8-bar blues, epic, sevdah, rebetiko, sirto, minor blues, gypsy, hijaz and freygish (for Maqam Hijaz), Dorian and Mixolydian vamps. Each name says the scale it's made for.</dd>
     <dt>SELECT + Y</dt><dd>Lead: the 8 buttons play the notes of the scale on the guitar neck (the yellow dot), L2 / R2 held for an octave down / up, and the left stick bends, slides and wiggles them. Great over a chord loop.</dd>
     <dt>SELECT + A</dt><dd>Guitar amp: clean, crunch, fuzz (the bass stays clean).</dd>
     <dt>SELECT + X</dt><dd>Tap tempo: tap a few times.</dd>
@@ -391,7 +391,7 @@ header p { margin: 0; color: var(--page-dim); font-size: 15px; line-height: 1.45
     <dt>SELECT + ◀ ▼ ▶ ▲</dt><dd>Load preset 1–4. Hold L2 too to save the current setup into that slot.</dd>
   </dl>
   <h2>Parts</h2>
-  <p class="note">Both necks follow one rhythm (4/4, 3/4, 6/8, 12/8, 5/8, 7/8 as 2+2+3 or 3+2+2, 8/8, 9/8, 11/8), each in its own style. Guitar: strum, strum 16ths, single strum, pick, Travis, chop. Bass: roots, root + fifth, line, strum, pick. So you can strum the guitar over a picked bass, pick both, or strum the bass under a picked guitar.</p>
+  <p class="note">Both necks follow one rhythm (4/4, 3/4, 6/8, 12/8, 5/8, 7/8 as 2+2+3 or 3+2+2, 8/8, 9/8, 11/8), each in its own style. Guitar: strum, strum 16ths, single strum, pick, Travis, chop, arpeggio up, arpeggio up-down, fingerstyle, pinch + strum, banjo roll, crosspick, tremolo melody, bass + chuck. Bass: roots, root + fifth, line, strum, pick, octaves, pedal 8ths, arpeggio, push (the next group's note a 16th early). So you can strum the guitar over a picked bass, pick both, or strum the bass under a picked guitar.</p>
   <h2>Guitar and bass extras (settings)</h2>
   <p class="note">Chord position: open chords, or barre shapes around the 5th, 7th or 9th fret. Capo: frets 1–7 (the neck shows it). Bass tone: fingers, pick, slap, or a sub octave underneath. Bass walk-ups: in the last group of a bar the bass walks through the scale into the next chord, when it knows what's coming (a chord loop, or a chord you pressed that waits for the beat).</p>
   <h2>Tunings</h2>
@@ -968,8 +968,8 @@ class StringBank {
     { name: '5/8 · 2+3', groups: [2, 3] }, { name: '7/8 · 2+2+3', groups: [2, 2, 3] }, { name: '7/8 · 3+2+2', groups: [3, 2, 2] },
     { name: '8/8 · 3+3+2', groups: [3, 3, 2] }, { name: '9/8 · 2+2+2+3', groups: [2, 2, 2, 3] }, { name: '11/8 · 2+2+3+2+2', groups: [2, 2, 3, 2, 2] },
   ];
-  const G_STYLES = ['strum', 'strum 16ths', 'single strum', 'pick', 'Travis', 'chop'];
-  const B_STYLES = ['roots', 'root + fifth', 'line', 'strum', 'pick'];
+  const G_STYLES = ['strum', 'strum 16ths', 'single strum', 'pick', 'Travis', 'chop', 'arpeggio up', 'arpeggio up-down', 'fingerstyle', 'pinch + strum', 'banjo roll', 'crosspick', 'tremolo melody', 'bass + chuck'];
+  const B_STYLES = ['roots', 'root + fifth', 'line', 'strum', 'pick', 'octaves', 'pedal 8ths', 'arpeggio', 'push (anticipated)'];
   // one bar of a part, as 16th steps of tokens. D down strum, U up, d light down, u light up, m chop, pN pick string N (low = 0),
   // r root, f fifth, o octave (bass). A leading > accents.
   function buildPart(neck, style, groups) {
@@ -986,12 +986,25 @@ class StringBank {
           if (style === 'pick') a = k === 0 ? (gi % 2 ? 'p1' : 'p0') : ['p3', 'p4', 'p5', 'p4', 'p2'][e % 5];
           if (style === 'Travis') a = k === 0 ? (gi % 2 ? 'p1 p4' : 'p0 p5') : k === 1 ? 'p3' : 'p4';
           if (style === 'chop') a = k === n - 1 ? 'm' : '';
+          // more picking: e counts eighths through the bar, so the patterns flow across groups of 2 and 3
+          if (style === 'arpeggio up') a = ['p0', 'p2', 'p3', 'p4', 'p5', 'p3'][k === 0 ? 0 : 1 + (e % 5)];
+          if (style === 'arpeggio up-down') a = k === 0 ? (gi % 2 ? 'p1' : 'p0') : ['p2', 'p3', 'p4', 'p5', 'p4', 'p3'][e % 6];
+          if (style === 'fingerstyle') { a = k === 0 ? (gi % 2 ? 'p1' : 'p0') + (n === 3 || gi === 0 ? ' p5' : '') : k === 1 ? 'p3' : 'p4'; b = k === n - 1 ? 'p2' : ''; }
+          if (style === 'pinch + strum') { a = k === 0 ? (gi % 2 ? 'p1 p5' : 'p0 p5') : 'd'; b = k === n - 1 ? 'u' : ''; }
+          if (style === 'banjo roll') { const roll = ['p1', 'p4', 'p5', 'p3', 'p4', 'p5', 'p2', 'p5']; a = k === 0 ? (gi % 2 ? 'p1' : 'p0') : roll[(2 * e) % 8]; b = roll[(2 * e + 1) % 8]; }
+          if (style === 'crosspick') { const cr = ['p2', 'p4', 'p5']; a = k === 0 ? (gi % 2 ? 'p1' : 'p0') : cr[(2 * e) % 3]; b = cr[(2 * e + 1) % 3]; }
+          if (style === 'tremolo melody') { a = k === 0 ? 'p0 p5' : 'p5'; b = 'p5'; }
+          if (style === 'bass + chuck') a = k === 0 ? (gi % 2 ? 'p1' : 'p0') : 'd';
         } else {
           if (style === 'roots') a = k === 0 ? 'r' : '';
           if (style === 'root + fifth') a = k === 0 ? (gi % 2 ? 'f' : 'r') : '';
           if (style === 'line') a = k === 0 ? 'r' : k === 1 ? 'o' : 'f';
           if (style === 'strum') a = k === 0 ? 'D' : '';
           if (style === 'pick') a = k === 0 ? 'r' : ['p1', 'p2', 'p3', 'p2'][e % 4];
+          if (style === 'octaves') a = k % 2 === 0 ? 'r' : 'o';
+          if (style === 'pedal 8ths') a = 'r';
+          if (style === 'arpeggio') a = ['r', 'f', 'o', 'f'][e % 4];
+          if (style === 'push (anticipated)') { a = k === 0 && gi === 0 ? 'r' : ''; if (k === n - 1) b = gi % 2 ? 'r' : 'f'; }
         }
         ev.push(a ? acc + a : ''); ev.push(b);
         count.push(String(k + 1), '');
@@ -1000,10 +1013,19 @@ class StringBank {
     return { ev, count };
   }
   // ready-made chord loops, one chord per bar: [scale degree, 'maj' to force a major chord]
+  // ready-made chord loops, one chord per bar: [scale degree, quality] where quality forces 'maj', 'min' or 'dom' (a dominant 7th).
+  // Names say which scale they're made for; in another scale they still play, just coloured by that scale.
   const PROGS = [
     { name: 'Balkan i–VII–VI–V', seq: [[0], [6], [5], [4, 'maj']] }, { name: 'Čoček i–iv–i–V', seq: [[0], [3], [0], [4, 'maj']] },
     { name: 'Pop I–V–vi–IV', seq: [[0], [4], [5], [3]] }, { name: 'Folk I–IV–V–IV', seq: [[0], [3], [4], [3]] },
-    { name: 'Jazz ii–V–I–I', seq: [[1], [4], [0], [0]] }, { name: 'Minor i–iv–v–i', seq: [[0], [3], [4], [0]] },
+    { name: 'Jazz ii–V–I–I', seq: [[1], [4, 'dom'], [0], [0]] }, { name: 'Minor i–iv–v–i', seq: [[0], [3], [4], [0]] },
+    { name: 'Doo-wop I–vi–IV–V', seq: [[0], [5], [3], [4]] }, { name: 'Canon I–V–vi–iii–IV–I–IV–V', seq: [[0], [4], [5], [2], [3], [0], [3], [4]] },
+    { name: 'Royal road IV–V–iii–vi', seq: [[3], [4], [2], [5]] }, { name: 'Blues 8-bar I7–IV7–V7', seq: [[0, 'dom'], [0, 'dom'], [3, 'dom'], [3, 'dom'], [0, 'dom'], [4, 'dom'], [0, 'dom'], [4, 'dom']] },
+    { name: 'Epic i–VI–III–VII (minor)', seq: [[0], [5], [2], [6]] }, { name: 'Sevdah i–iv–VII–III (minor)', seq: [[0], [3], [6], [2]] },
+    { name: 'Rebetiko i–iv–V–i (minor)', seq: [[0], [3], [4, 'maj'], [0]] }, { name: 'Sirto i–VII–i–V (minor)', seq: [[0], [6], [0], [4, 'maj']] },
+    { name: 'Minor blues i–iv–i–V7', seq: [[0], [3], [0], [4, 'dom']] }, { name: 'Gypsy i–iv–V–V (harm. minor)', seq: [[0], [3], [4, 'maj'], [4, 'dom']] },
+    { name: 'Hijaz I–II–I–vii (maqam Hijaz)', seq: [[0, 'maj'], [1, 'maj'], [0, 'maj'], [6, 'min']] }, { name: 'Freygish I–iv–I–vii (maqam Hijaz)', seq: [[0, 'maj'], [3, 'min'], [0, 'maj'], [6, 'min']] },
+    { name: 'Dorian i–IV (Dorian)', seq: [[0, 'min'], [3, 'maj']] }, { name: 'Mixolydian I–VII–IV–I (Mixolydian)', seq: [[0], [6, 'maj'], [3], [0]] },
   ];
   const THEMES = ['Ivory', 'Sunburst', 'Midnight', 'Seafoam', 'Neon', 'Blueprint'];
   const SET = [
@@ -1064,7 +1086,8 @@ class StringBank {
     if (pick === 'add9') extra.push(2);
     if (pick === 'sixths') extra.push(9);
     const sus = pick === 'sus4' ? 5 : pick === 'sus2' ? 2 : 0;
-    if (fl.maj && (near(third, 3) || near(third, 4))) { third = 4; fifth = 7; }
+    if (fl.maj || fl.dom) { third = 4; fifth = 7; }
+    if (fl.min) { third = 3; fifth = 7; }
     const maj = near(third, 4), min = near(third, 3);
     if (fl.flip && fl.sev) { third = 5; fifth = 7; }                                   // both shoulders: sus4
     else if (fl.flip && sus) { /* L2 resolves a sus chord to the scale's own triad */ }
@@ -1075,6 +1098,7 @@ class StringBank {
     if (fl.sev && !(fl.flip && !sus) && !hasSev) extra.push(near(third, 4) && !fl.flip || near(third, 3) && near(fifth, 6) ? iv(6) : 10);
     if ((fl.flip || near(third, 5)) && !near(third, 4)) { const k = extra.findIndex(e => near(e, 11)); if (k >= 0) extra[k] = 10; }
     if (near(third, 3) && near(fifth, 6) && pick === 'sixths') { const k = extra.findIndex(e => near(e, 9)); if (k >= 0) extra[k] = 10; }
+    if (fl.dom && !extra.some(e => near(e, 10))) { const k = extra.findIndex(e => near(e, 11)); if (k >= 0) extra[k] = 10; else extra.push(10); }
     return { r, iv: [0, third, fifth, ...extra] };
   }
   const chordPCs = (deg, fl) => { const c = chordOf(deg, fl); return c.iv.map(x => mod(S.root + c.r + x, 12)); };
@@ -1292,7 +1316,7 @@ registerProcessor('strum-proc', StrumProc);`;
   function groupSize(i) { const c = parts.g.count; let a = i; while (a > 0 && c[a] !== '1') a--; let b = i + 1; while (b < c.length && c[b] !== '1') b++; return (b - a) / 2; }
   function loopEventAt(bar, i) {
     if (S.loop === 1 && myLoop && myLoop.len) { const b = mod(bar, myLoop.len); return myLoop.ev.find(e => e.bar === b && e.i === i); }
-    if (S.loop >= 2 && i === 0) { const P = PROGS[S.loop - 2], e = P.seq[mod(bar, P.seq.length)]; return { deg: e[0], fl: { flip: false, sev: false, maj: e[1] === 'maj' } }; }
+    if (S.loop >= 2 && i === 0) { const P = PROGS[S.loop - 2], e = P.seq[mod(bar, P.seq.length)]; return { deg: e[0], fl: { flip: false, sev: false, maj: e[1] === 'maj', min: e[1] === 'min', dom: e[1] === 'dom' } }; }
     return null;
   }
   function playStep(i, T, stepS) {
@@ -1776,7 +1800,7 @@ registerProcessor('strum-proc', StrumProc);`;
     const chips = [];
     if (state.playing) chips.push('▶ ' + RHYTHMS[S.rhythm].name + ' ' + S.bpm);
     if (state.loopRec) chips.push(state.loopRec.armed ? 'LOOP: NEXT BAR' : state.loopRec.stopping ? 'LOOP: CLOSING' : '● REC LOOP ' + (state.barN - state.loopRec.start + 1));
-    else if (S.loop && state.playing) chips.push('LOOP ' + (S.loop === 1 ? (myLoop ? mod(state.barN, myLoop.len) + 1 + '/' + myLoop.len : '') : mod(state.barN, 4) + 1 + '/4'));
+    else if (S.loop && state.playing) chips.push('LOOP ' + (S.loop === 1 ? (myLoop ? mod(state.barN, myLoop.len) + 1 + '/' + myLoop.len : '') : mod(state.barN, PROGS[S.loop - 2].seq.length) + 1 + '/' + PROGS[S.loop - 2].seq.length));
     if (S.amp) chips.push(AMPS[S.amp].toUpperCase());
     if (state.lead) chips.push('LEAD');
     if ((S.secs && (S.secs[0] || S.secs[1])) || (state.secNext !== null && state.secNext !== undefined)) chips.push('SECTION ' + 'AB'[S.sec] + (state.secNext !== null && state.secNext !== undefined ? '→' + 'AB'[state.secNext] : ''));
