@@ -16,7 +16,7 @@
   --body-bg: linear-gradient(165deg, #fdfdff 0%, #dfe7f5 55%, #cbd7ee 100%);
   --body-shadow: inset 0 0.6cqw 1cqw rgba(255,255,255,0.9), inset 0 -1cqw 2cqw rgba(93,127,184,0.18), 0 18px 40px rgba(60,80,120,0.22);
   --bezel-bg: #c4d2ea; --bezel-shadow: inset 0 0.4cqw 1cqw rgba(60,80,120,0.25);
-  --screen-bg: #cfdcf2;
+  --screen-bg: #05030d;
   --sh-bg: linear-gradient(#ffffff, #dbe4f3); --sh-fg: #4a5d82;
   --pad-bg: #ffffff; --pad-fg: #5d7fb8; --pad-shadow: #b5c4df;
   --face-bg: radial-gradient(circle at 38% 32%, #ffffff, #e4ebf7 70%); --face-fg: #5d7fb8; --face-shadow: #b5c4df;
@@ -324,7 +324,7 @@ header p { margin: 0; color: var(--page-dim); font-size: 15px; line-height: 1.45
       <div class="stick-wrap"><div class="stick" id="stickL"><div class="knob"></div></div><div class="stick-label">WHERE · SPRAY</div></div>
       <div class="stick-wrap"><div class="stick" id="stickR"><div class="knob"></div></div><div class="stick-label">SHIMMER · GRAIN SIZE</div></div>
       <div class="menu">
-        <div class="pill-wrap"><button class="pill" data-btn="select" aria-label="Select: next sound"></button><span class="pill-label">SOUND</span></div>
+        <div class="pill-wrap"><button class="pill" data-btn="select" aria-label="Select: tap: next sound · hold + a button: grains, look, load, mic, dream, shimmer, tilt"></button><span class="pill-label">SOUND</span></div>
         <div class="pill-wrap"><button class="pill" data-btn="start" aria-label="Start: tap to keep the cloud going, hold for settings"></button><span class="pill-label">DRIFT · SET</span></div>
       </div>
       <svg class="motif" viewBox="0 0 160 12" aria-hidden="true"><g fill="#fff" opacity="0.9"><circle cx="20" cy="7" r="4"/><circle cx="27" cy="5" r="5"/><circle cx="34" cy="7" r="4"/><circle cx="90" cy="7" r="3"/><circle cx="96" cy="5.5" r="4"/><circle cx="102" cy="7" r="3"/></g><g fill="#f6b48f"><circle cx="60" cy="6" r="1.4"/><circle cx="130" cy="5" r="1.1"/><circle cx="145" cy="7" r="0.9"/></g></svg>
@@ -345,7 +345,8 @@ header p { margin: 0; color: var(--page-dim); font-size: 15px; line-height: 1.45
     <dt>L2 (hold)</dt><dd>Freeze: the cloud stops moving through the sound and keeps sounding after you let go of the notes.</dd>
     <dt>R2 (hold)</dt><dd>Scatter: grains fly everywhere, backwards and out of tune.</dd>
     <dt>L1 / R1</dt><dd>Octave down or up.</dd>
-    <dt>SOUND</dt><dd>Next sound: Choir, Glass bells, Music box, Rain, Strings, or your own.</dd>
+    <dt>SELECT (tap)</dt><dd>Next sound: Choir, Glass bells, Music box, Rain, Strings, and any you've loaded or sampled.</dd>
+    <dt>SELECT (hold)</dt><dd>Keep holding and press: ◀ ▶ what the grains play (one note, the chord of the note you hold, anywhere in the scale, octaves), ▼ ▲ the look (nebula, sky, sketch), Y load a recording (in the app: any sound file, like your Double Neck or theremin WAVs in Music/SynthShelf), A sample the microphone (again to stop and use it), X dream: the cloud plays itself, wandering through the scale, B shimmer reverb (a reverb that rises an octave), L1 tilt (steer through the sound by tilting the handheld; tip it to spray), R1 centre the tilt.</dd>
     <dt>DRIFT (tap)</dt><dd>Keep the cloud going without holding notes. Tap again to let it fade.</dd>
     <dt>DRIFT (hold)</dt><dd>Settings: density, scan speed, backwards grains, attack, release, reverb, echo, scale and key. ▲ ▼ choose, ◀ ▶ change, B closes.</dd>
     <dt>Touch</dt><dd>Tap or drag on the sound to move through it; touch the tiles to play notes.</dd>
@@ -421,7 +422,7 @@ header p { margin: 0; color: var(--page-dim); font-size: 15px; line-height: 1.45
 
     // keyboard
     const KEYMAP = { ArrowLeft: 'left', ArrowDown: 'down', ArrowRight: 'right', ArrowUp: 'up', j: 'y', k: 'b', l: 'a', i: 'x',
-      q: 'l1', e: 'r1', z: 'l2', c: 'r2', n: 'select', m: 'start' };
+      q: 'l1', e: 'r1', z: 'l2', c: 'r2', n: 'select', m: 'start', x: 'l3', v: 'r3' };
     const STICKKEYS = { w: ['L', 0, 1], s: ['L', 0, -1], a: ['L', -1, 0], d: ['L', 1, 0], t: ['R', 0, 1], g: ['R', 0, -1], f: ['R', -1, 0], h: ['R', 1, 0] };
     const keysDown = new Set();
     function keyStick() {
@@ -453,7 +454,7 @@ header p { margin: 0; color: var(--page-dim); font-size: 15px; line-height: 1.45
     });
 
     // game controllers (standard mapping, Nintendo-style labels)
-    const PADMAP = { 0: 'b', 1: 'a', 2: 'y', 3: 'x', 4: 'l1', 5: 'r1', 6: 'l2', 7: 'r2', 8: 'select', 9: 'start', 12: 'up', 13: 'down', 14: 'left', 15: 'right' };
+    const PADMAP = { 0: 'b', 1: 'a', 2: 'y', 3: 'x', 4: 'l1', 5: 'r1', 6: 'l2', 7: 'r2', 8: 'select', 9: 'start', 10: 'l3', 11: 'r3', 12: 'up', 13: 'down', 14: 'left', 15: 'right' };
     const padPrev = {};
     function poll() {
       let pads = []; try { if (navigator.getGamepads) pads = navigator.getGamepads() || []; } catch (_) { /* this page isn't allowed to read controllers (for example inside an embedded viewer) */ }
@@ -495,14 +496,18 @@ header p { margin: 0; color: var(--page-dim); font-size: 15px; line-height: 1.45
     { k: 'scale', name: 'Scale', opts: SCALES.map(s => s.name) },
     { k: 'root', name: 'Key', min: 0, max: 11, step: 1, fmt: v => NAMES[v], wrap: true },
   ];
-  const S = { density: 28, scan: 0.1, reverse: 0.1, attack: 0.3, release: 1.5, verb: 0.5, echo: 0.2, scale: 0, root: 0, octave: 0 };
+  const GPITCH = ['one note', 'chord', 'scale', 'octaves'];
+  const SHIMMERS = ['off', 'some', 'lots'];
+  const LOOKS = ['nebula', 'sky', 'sketch'];
+  const TILTS = ['off', 'steer', 'steer + spray'];
+  const S = { density: 28, scan: 0.1, reverse: 0.1, attack: 0.3, release: 1.5, verb: 0.5, echo: 0.2, scale: 0, root: 0, octave: 0, gpitch: 0, shimmer: 1, look: 0, tilt: 0 };
   try { Object.assign(S, JSON.parse(localStorage.getItem('cumulus-settings') || '{}')); } catch (_) {}
   const saveS = () => { try { localStorage.setItem('cumulus-settings', JSON.stringify(S)); } catch (_) {} };
-  const state = { started: false, toast: '', toastUntil: 0, page: false, cursor: 0, startHeld: false, startAt: 0, used: false, drift: false };
+  const state = { started: false, toast: '', toastUntil: 0, page: false, cursor: 0, startHeld: false, startAt: 0, used: false, drift: false, dream: false, selHeld: false, selAt: 0, selUsed: false, mic: null };
   function flash(m) { state.toast = m; state.toastUntil = performance.now() + 1300; }
 
   // ---------------------------------------------------------------- audio
-  let ctx = null, bus, verbGain, echoSend, analyser;
+  let ctx = null, bus, verbGain, echoSend, analyser, shimSend, outNode;
   const sources = [];
   let src = 0;
   function ensureAudio() {
@@ -521,12 +526,36 @@ header p { margin: 0; color: var(--page-dim); font-size: 15px; line-height: 1.45
     const damp = ctx.createBiquadFilter(); damp.type = 'lowpass'; damp.frequency.value = 3000;
     bus.connect(comp); bus.connect(conv); conv.connect(verbGain); verbGain.connect(comp);
     bus.connect(echoSend); echoSend.connect(dl); dl.connect(damp); damp.connect(fb); fb.connect(dl); damp.connect(comp);
-    comp.connect(analyser); analyser.connect(ctx.destination);
+    comp.connect(analyser); analyser.connect(ctx.destination); outNode = comp;
+    // shimmer: grains go into a pitch shifter (an octave up) and a long reverb whose tail goes round the shifter again
+    shimSend = ctx.createGain(); shimSend.gain.value = 0;
+    const shift = octaveUp(), sconv = ctx.createConvolver(), slen = Math.floor(ctx.sampleRate * 5), sir = ctx.createBuffer(2, slen, ctx.sampleRate);
+    for (let c = 0; c < 2; c++) { const d = sir.getChannelData(c); for (let i = 0; i < slen; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / slen, 1.8); }
+    sconv.buffer = sir;
+    const sfb = ctx.createGain(); sfb.gain.value = 0.42; const slp = ctx.createBiquadFilter(); slp.type = 'lowpass'; slp.frequency.value = 6500;
+    const shp = ctx.createBiquadFilter(); shp.type = 'highpass'; shp.frequency.value = 300; const sout = ctx.createGain(); sout.gain.value = 0.5;
+    bus.connect(shimSend); shimSend.connect(shp); shp.connect(shift.inp); shift.out.connect(sconv); sconv.connect(sout); sout.connect(comp);
+    sconv.connect(slp); slp.connect(sfb); sfb.connect(shift.inp);
     applyFx();
     makeSources().then(() => { setSource(0, true); flash('Ready'); }).catch(e => { console.error(e); flash('Could not make sounds'); });
     setInterval(schedule, 15);
   }
-  function applyFx() { if (!ctx) return; verbGain.gain.setTargetAtTime(S.verb * 0.7, ctx.currentTime, 0.1); echoSend.gain.setTargetAtTime(S.echo, ctx.currentTime, 0.1); }
+  function applyFx() { if (!ctx) return; verbGain.gain.setTargetAtTime(S.verb * 0.7, ctx.currentTime, 0.1); echoSend.gain.setTargetAtTime(S.echo, ctx.currentTime, 0.1); shimSend.gain.setTargetAtTime([0, 0.35, 0.8][S.shimmer], ctx.currentTime, 0.1); }
+  // an octave-up pitch shifter: two delay lines whose delay shrinks at the speed of sound itself, crossfaded so the jumps never show
+  function octaveUp() {
+    const inp = ctx.createGain(), out = ctx.createGain(), win = 0.07, t0 = ctx.currentTime + 0.05;
+    const shape = ctx.createWaveShaper(), curve = new Float32Array(257); for (let i = 0; i < 257; i++) curve[i] = 1 - Math.abs(i / 128 - 1); shape.curve = curve;
+    [0, 1].forEach(k => {
+      const d = ctx.createDelay(1); d.delayTime.value = win / 2 + 0.004;
+      const saw = ctx.createOscillator(); saw.type = 'sawtooth'; saw.frequency.value = 1 / win;
+      const depth = ctx.createGain(); depth.gain.value = -win / 2; saw.connect(depth); depth.connect(d.delayTime);
+      const win2 = ctx.createWaveShaper(); win2.curve = curve; const amp = ctx.createGain(); amp.gain.value = 0;
+      saw.connect(win2); win2.connect(amp.gain);
+      inp.connect(d); d.connect(amp); amp.connect(out);
+      saw.start(t0 + k * win / 2);
+    });
+    return { inp, out };
+  }
 
   // the built-in sounds, made once (all tuned to C so the notes come out in key)
   async function makeSources() {
@@ -600,21 +629,25 @@ header p { margin: 0; color: var(--page-dim); font-size: 15px; line-height: 1.45
   const grains = [];                            // for drawing
   const steps = () => SCALES[S.scale].steps;
   const midiAtDeg = d => { const st = steps(), n = st.length; return 60 + S.root + 12 * S.octave + st[mod(d, n)] + 12 * Math.floor(d / n); };
-  function cloudOn(key, midi) {
+  function cloudOn(key, midi, deg = 0) {
     let c = clouds.find(c => c.key === key);
     if (!c) { c = { key, midi, level: 0, next: ctx ? ctx.currentTime : 0 }; clouds.push(c); }
-    c.midi = midi; c.target = 1;
+    c.midi = midi; c.deg = deg; c.target = 1;
   }
   function cloudOff(key) { const c = clouds.find(c => c.key === key); if (c && !H.isDown('l2') && !state.drift) c.target = 0; }
   function grain(t, c) {
     const s0 = sources[src]; if (!s0) return;
     const L = H.sticks.L.v, R = H.sticks.R.v, scatter = H.isDown('r2');
     const size = clamp(0.06 * Math.pow(8, R.y), 0.012, 0.6);
-    const spray = scatter ? 1 : Math.max(0, L.y) * 0.6 + 0.02;
+    const spray = scatter ? 1 : Math.max(0, L.y) * 0.6 + 0.02 + tiltSpray;
     const dur = s0.buf.duration;
     let p = clamp(P.pos + (Math.random() * 2 - 1) * spray * 0.5, 0, 1);
     const back = Math.random() < (scatter ? 0.5 : S.reverse);
     let semis = c.midi - 60;
+    const gp = GPITCH[S.gpitch], pick = a => a[Math.floor(Math.random() * a.length)];
+    if (gp === 'chord') semis = midiAtDeg(c.deg + pick([0, 0, 2, 4, steps().length])) - midiAtDeg(c.deg) + c.midi - 60;
+    if (gp === 'scale') semis = midiAtDeg(c.deg + Math.floor(Math.random() * 9) - 2) - midiAtDeg(c.deg) + c.midi - 60;
+    if (gp === 'octaves') semis += pick([-12, 0, 0, 12, 24]);
     if (Math.abs(R.x) > 0.15 && Math.random() < Math.abs(R.x)) semis += R.x > 0 ? 12 : -12;
     if (scatter) semis += (Math.random() * 2 - 1) * 7;
     const rate = Math.pow(2, semis / 12);
@@ -635,8 +668,9 @@ header p { margin: 0; color: var(--page-dim); font-size: 15px; line-height: 1.45
     const now = ctx.currentTime, dt = lastTick ? now - lastTick : 0; lastTick = now;
     // move through the sound: the left stick steers, the scan speed drifts, freeze stops it
     const L = H.sticks.L.v;
+    readTilt(); dream(now);
     if (!H.isDown('l2')) {
-      const steer = Math.abs(L.x) > 0.1 ? L.x * 0.25 : 0;
+      const steer = (Math.abs(L.x) > 0.1 ? L.x * 0.25 : 0) + tiltSteer;
       P.pos += dt * (steer + S.scan * 0.06);
       if (P.pos > 1) P.pos -= 1; if (P.pos < 0) P.pos += 1;
     }
@@ -659,20 +693,22 @@ header p { margin: 0; color: var(--page-dim); font-size: 15px; line-height: 1.45
   function onDown(b) {
     first();
     if (state.page) { pageKey(b); return; }
+    if (b === 'select') { state.selHeld = true; state.selAt = performance.now(); state.selUsed = false; return; }
+    if (state.selHeld && b !== 'start') { state.selUsed = true; selPanel(b); return; }
     if (state.startHeld && b !== 'start') state.used = true;
-    if (NOTE_BTNS.includes(b)) { if (!held.includes(b)) held.push(b); cloudOn(b, midiAtDeg(NOTE_BTNS.indexOf(b))); return; }
+    if (NOTE_BTNS.includes(b)) { if (!held.includes(b)) held.push(b); cloudOn(b, midiAtDeg(NOTE_BTNS.indexOf(b)), NOTE_BTNS.indexOf(b)); return; }
     if (b === 'l1') { S.octave = Math.max(-2, S.octave - 1); saveS(); flash('Octave ' + (S.octave > 0 ? '+' : '') + S.octave); }
     if (b === 'r1') { S.octave = Math.min(2, S.octave + 1); saveS(); flash('Octave ' + (S.octave > 0 ? '+' : '') + S.octave); }
-    if (b === 'select') setSource(src + 1);
     if (b === 'start') { state.startHeld = true; state.startAt = performance.now(); state.used = false; }
     if (b === 'l2') flash('Frozen');
   }
   function onUp(b) {
+    if (b === 'select') { const tap = state.selHeld && !state.selUsed; state.selHeld = false; if (tap) setSource(src + 1); return; }
     if (b === 'start') {
       const was = state.startHeld; state.startHeld = false;
       if (was && !state.used && !state.page) {
         state.drift = !state.drift;
-        if (state.drift) { if (!clouds.some(c => c.target > 0)) cloudOn('drift', midiAtDeg(0)); flash('Drift: on'); }
+        if (state.drift) { if (!clouds.some(c => c.target > 0)) cloudOn('drift', midiAtDeg(0), 0); flash('Drift: on'); }
         else { clouds.forEach(c => { if (!held.includes(c.key) && c.key !== 'tile') c.target = 0; }); flash('Drift: off'); }
       }
       return;
@@ -693,24 +729,95 @@ header p { margin: 0; color: var(--page-dim); font-size: 15px; line-height: 1.45
     else { const v = Math.round((S[s.k] + dir * s.step) * 100) / 100; S[s.k] = s.wrap ? (v > s.max ? s.min : v < s.min ? s.max : v) : clamp(v, s.min, s.max); }
     applyFx(); saveS();
   }
+  function selPanel(b) {
+    if (b === 'left' || b === 'right') { S.gpitch = mod(S.gpitch + (b === 'left' ? -1 : 1), GPITCH.length); flash('Grains: ' + GPITCH[S.gpitch]); }
+    if (b === 'up' || b === 'down') { S.look = mod(S.look + (b === 'down' ? -1 : 1), LOOKS.length); flash('Look: ' + LOOKS[S.look]); }
+    if (b === 'y') loadRecording();
+    if (b === 'a') state.mic ? micStop() : micStart();
+    if (b === 'x') { state.dream = !state.dream; if (!state.dream) clouds.forEach(c => { if (String(c.key).startsWith('dream')) c.target = 0; }); flash(state.dream ? 'Dream: it plays itself' : 'Dream: off'); }
+    if (b === 'b') { S.shimmer = (S.shimmer + 1) % SHIMMERS.length; applyFx(); flash('Shimmer: ' + SHIMMERS[S.shimmer]); }
+    if (b === 'l1') { S.tilt = (S.tilt + 1) % TILTS.length; tiltBase = null; flash('Tilt: ' + TILTS[S.tilt]); }
+    if (b === 'r1') { tiltBase = null; flash('Tilt: centred here'); }
+    saveS();
+  }
+  // tilt: the app's gravity sensor, or a phone browser's orientation
+  let tiltRaw = null, tiltBase = null, tiltSteer = 0, tiltSpray = 0;
+  window.addEventListener('deviceorientation', e => { if (e.gamma !== null) tiltRaw = { x: Math.sin((e.gamma || 0) * Math.PI / 180), y: Math.sin((e.beta || 0) * Math.PI / 180) }; });
+  function readTilt() {
+    tiltSteer = 0; tiltSpray = 0; if (!S.tilt) return;
+    const app = window.NativeApp;
+    if (app && app.tilt) { const v = (app.tilt() || '').split(',').map(Number); if (v.length >= 2 && !isNaN(v[0])) tiltRaw = { x: v[0], y: v[1] }; }
+    if (!tiltRaw) return; if (!tiltBase) tiltBase = { ...tiltRaw };
+    const x = clamp((tiltRaw.x - tiltBase.x) / 0.5, -1, 1), y = clamp((tiltRaw.y - tiltBase.y) / 0.5, -1, 1);
+    tiltSteer = Math.abs(x) > 0.08 ? x * 0.3 : 0;
+    if (S.tilt === 2) tiltSpray = Math.max(0, Math.abs(y) - 0.08) * 0.8;
+  }
+  // dream: the cloud plays itself, wandering through the scale and the sound, now and then a second voice for a chord
+  const dreamer = { next: 0, deg: 0, k: 0 };
+  function dream(now) {
+    if (!state.dream || now < dreamer.next) return;
+    const step = [-2, -1, -1, 1, 1, 2, 3, -3][Math.floor(Math.random() * 8)];
+    dreamer.deg = clamp(dreamer.deg + step, -2, 9);
+    clouds.forEach(c => { if (String(c.key).startsWith('dream')) c.target = 0; });
+    const key = 'dream' + (dreamer.k++ % 4);
+    cloudOn(key, midiAtDeg(dreamer.deg), dreamer.deg);
+    if (Math.random() < 0.35) cloudOn('dream' + (dreamer.k++ % 4), midiAtDeg(dreamer.deg + 2), dreamer.deg + 2);
+    if (Math.random() < 0.3) P.pos = Math.random();
+    dreamer.next = now + 3 + Math.random() * 5;
+  }
+  // load a recording: from the app's picker (Music/SynthShelf has your Double Neck and theremin takes) or a browser file
+  async function useSound(raw, nameIn, tag = 'user') {
+    const buf = await new Promise((res, rej) => { const p = ctx.decodeAudioData(raw, res, rej); if (p && p.then) p.then(res, rej); });
+    return useBuffer(buf, nameIn, tag);
+  }
+  function useBuffer(buf, nameIn, tag) {
+    const max = Math.min(buf.length, buf.sampleRate * 30), mono = ctx.createBuffer(1, max, buf.sampleRate), m = mono.getChannelData(0);
+    for (let c = 0; c < buf.numberOfChannels; c++) { const d = buf.getChannelData(c); for (let i = 0; i < max; i++) m[i] += d[i] / buf.numberOfChannels; }
+    const name = (nameIn || 'Yours').replace(/\.[^.]+$/, '').slice(0, 18);
+    const at = sources.findIndex(x => x.tag === tag); const s1 = prep(name, mono); s1.tag = tag; s1.user = true;
+    if (at >= 0) sources[at] = s1; else sources.push(s1);
+    setSource(sources.indexOf(s1));
+  }
+  window.__sample = async (url, name) => {
+    if (!url) { flash('No sound picked'); return; }
+    try { flash('Loading…'); const raw = await (await fetch(url)).arrayBuffer(); await useSound(raw, name); } catch (e) { flash('Could not read that sound'); }
+  };
+  function loadRecording() {
+    const app = window.NativeApp;
+    if (app && app.pickSample) app.pickSample();
+    else if (fileIn) fileIn.click();
+  }
+  // sample the microphone: SELECT + A to start, again to stop (up to 20 s)
+  async function micStart() {
+    if (!ctx) return;
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: true } });
+      const inp = ctx.createMediaStreamSource(stream), sp = ctx.createScriptProcessor(4096, 1, 1), mute = ctx.createGain(); mute.gain.value = 0;
+      const mic = { stream, inp, sp, mute, chunks: [], len: 0, t0: performance.now(), level: 0 };
+      sp.onaudioprocess = e => { const d = e.inputBuffer.getChannelData(0); mic.chunks.push(new Float32Array(d)); mic.len += d.length; let p = 0; for (let i = 0; i < d.length; i += 16) p = Math.max(p, Math.abs(d[i])); mic.level = p; if (mic.len > ctx.sampleRate * 20) micStop(); };
+      inp.connect(sp); sp.connect(mute); mute.connect(ctx.destination);
+      state.mic = mic; flash('Recording the mic…');
+    } catch (e) { flash('No microphone available'); }
+  }
+  function micStop() {
+    const mic = state.mic; if (!mic) return; state.mic = null;
+    try { mic.inp.disconnect(); mic.sp.disconnect(); mic.stream.getTracks().forEach(t => t.stop()); } catch (_) {}
+    if (mic.len < ctx.sampleRate * 0.3) { flash('Too short'); return; }
+    const buf = ctx.createBuffer(1, mic.len, ctx.sampleRate), d = buf.getChannelData(0); let o = 0;
+    mic.chunks.forEach(c => { d.set(c, o); o += c.length; });
+    useBuffer(buf, 'Microphone', 'mic'); flash('The mic is the cloud now');
+  }
   function first() { ensureAudio(); state.started = true; }
   const H = createHandheld({ onDown, onUp, onFirst: first });
 
   // your own sound
-  const fileIn = document.getElementById('file'), fileMsg = document.getElementById('filemsg');
+  var fileIn = document.getElementById('file'), fileMsg = document.getElementById('filemsg');
   if (fileIn) fileIn.addEventListener('change', async () => {
     const fl = fileIn.files && fileIn.files[0]; if (!fl) return;
     first(); if (!ctx) return;
     try {
       fileMsg.textContent = 'Loading…';
-      const raw = await fl.arrayBuffer();
-      let buf = await new Promise((res, rej) => { const p = ctx.decodeAudioData(raw, res, rej); if (p && p.then) p.then(res, rej); });
-      const max = Math.min(buf.length, buf.sampleRate * 20), mono = ctx.createBuffer(1, max, buf.sampleRate), m = mono.getChannelData(0);
-      for (let c = 0; c < buf.numberOfChannels; c++) { const d = buf.getChannelData(c); for (let i = 0; i < max; i++) m[i] += d[i] / buf.numberOfChannels; }
-      const name = fl.name.replace(/\.[^.]+$/, '').slice(0, 16) || 'Yours';
-      const at = sources.findIndex(s => s.user); const s1 = prep(name, mono); s1.user = true;
-      if (at >= 0) sources[at] = s1; else sources.push(s1);
-      setSource(sources.indexOf(s1));
+      await useSound(await fl.arrayBuffer(), fl.name);
       fileMsg.textContent = `Loaded ${fl.name}. It's the cloud's sound now.`;
     } catch (e) { fileMsg.textContent = 'Could not read that file.'; }
     fileIn.value = '';
@@ -729,84 +836,129 @@ header p { margin: 0; color: var(--page-dim); font-size: 15px; line-height: 1.45
   const sky = [];
   for (let i = 0; i < 7; i++) sky.push({ x: Math.random() * W, y: 40 + Math.random() * 150, s: 0.5 + Math.random(), v: 2 + Math.random() * 5 });
 
+  // three looks: nebula (dark, glowing grains drifting up through space), sky (the original), sketch (pencil on black)
+  const LOOK = {
+    nebula: { text: '#f3eaff', sub: '#b9a7e6', accent: '#ff8fc7', chip: '#ff8fc7', chipText: '#1a0f2e', tileOff: 'rgba(255,255,255,0.06)', tileOn: '#ff8fc7', tileText: '#f3eaff', tileOnText: '#1a0f2e', glyph: '#9d8cc9', band: 'rgba(255,255,255,0.04)', wave: '#8ad6ff', mark: '#ff8fc7', frozen: '#8ad6ff', panel: 'rgba(16,10,34,0.96)', panelEdge: '#6c58a8', toast: 'rgba(16,10,34,0.92)' },
+    sky: { text: '#2c3a55', sub: '#4a5d82', accent: '#f08a6c', chip: '#f08a6c', chipText: '#fff', tileOff: 'rgba(255,255,255,0.7)', tileOn: '#f08a6c', tileText: '#2c3a55', tileOnText: '#fff', glyph: '#8a97b2', band: 'rgba(255,255,255,0.5)', wave: '#5d7fb8', mark: '#f08a6c', frozen: '#5d7fb8', panel: 'rgba(247,249,253,0.96)', panelEdge: '#c9d5ea', toast: 'rgba(255,255,255,0.92)' },
+    sketch: { text: '#ecf0f8', sub: 'rgba(236,240,248,0.6)', accent: '#ffd166', chip: '#ffd166', chipText: '#000', tileOff: 'rgba(0,0,0,0)', tileOn: '#ffd166', tileText: '#ecf0f8', tileOnText: '#000', glyph: 'rgba(236,240,248,0.5)', band: 'rgba(0,0,0,0)', wave: 'rgba(236,240,248,0.75)', mark: '#ffd166', frozen: '#8ad6ff', panel: 'rgba(6,8,10,0.97)', panelEdge: 'rgba(236,240,248,0.6)', toast: 'rgba(6,8,10,0.94)' },
+  };
+  const stars = Array.from({ length: 70 }, () => ({ x: Math.random() * W, y: Math.random() * HH, r: 0.3 + Math.random() * 1.2, p: Math.random() * 6.28 }));
+  let seed = 1; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647 - 0.5; };
+  function pencilCircle(x, y, r, col, w = 1) { for (let p = 0; p < 2; p++) { g.strokeStyle = col; g.lineWidth = p ? w * 0.6 : w; g.beginPath(); for (let k = 0; k <= 14; k++) { const a = k / 14 * 6.6 + rnd() * 0.2, rr2 = r * (1 + rnd() * 0.12); const X = x + Math.cos(a) * rr2, Y = y + Math.sin(a) * rr2; k ? g.lineTo(X, Y) : g.moveTo(X, Y); } g.stroke(); } }
+  function pencilRect(x, y, w, h, col) { [[x, y, x + w, y], [x + w, y, x + w, y + h], [x + w, y + h, x, y + h], [x, y + h, x, y]].forEach(([a, b, c, d]) => { for (let p = 0; p < 2; p++) { g.strokeStyle = col; g.lineWidth = p ? 0.7 : 1.1; g.beginPath(); g.moveTo(a + rnd() * 1.4, b + rnd() * 1.4); g.quadraticCurveTo((a + c) / 2 + rnd() * 2, (b + d) / 2 + rnd() * 2, c + rnd() * 1.4, d + rnd() * 1.4); g.stroke(); } }); }
+
   function draw(now) {
     H.poll();
     if (state.startHeld && !state.used && !state.page && now - state.startAt > 450) { state.page = true; state.used = true; }
-    const bg = g.createLinearGradient(0, 0, 0, HH); bg.addColorStop(0, '#9fb7e3'); bg.addColorStop(0.55, '#d9e2f4'); bg.addColorStop(1, '#f8d9c6');
-    g.fillStyle = bg; g.fillRect(0, 0, W, HH);
-    // slow background clouds
-    sky.forEach(c => {
-      c.x += c.v * 0.01; if (c.x > W + 80) c.x = -80;
-      g.fillStyle = 'rgba(255,255,255,0.35)';
-      [[0, 0, 26], [22, -8, 30], [46, 0, 24], [22, 8, 22]].forEach(([dx, dy, r]) => { g.beginPath(); g.arc(c.x + dx * c.s, c.y + dy * c.s, r * c.s, 0, 6.2832); g.fill(); });
-    });
+    const lookName = LOOKS[S.look] || 'nebula', T = LOOK[lookName], neb = lookName === 'nebula', sk = lookName === 'sketch';
+    seed = 1 + Math.floor(now / 140) % 7 * 7919;
+    if (neb) {
+      const bg = g.createRadialGradient(W * 0.5, HH * 1.05, 20, W * 0.5, HH * 0.6, 420); bg.addColorStop(0, '#3a1f6b'); bg.addColorStop(0.45, '#170d33'); bg.addColorStop(1, '#05030d');
+      g.fillStyle = bg; g.fillRect(0, 0, W, HH);
+      // a faint nebula haze and twinkling stars
+      [[120, 120, 150, 'rgba(255,120,200,0.07)'], [360, 90, 170, 'rgba(110,200,255,0.06)'], [250, 200, 200, 'rgba(160,110,255,0.06)']].forEach(([x, y, r, c]) => { const rg = g.createRadialGradient(x, y, 0, x, y, r); rg.addColorStop(0, c); rg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = rg; g.fillRect(0, 0, W, HH); });
+      stars.forEach(st => { g.fillStyle = `rgba(255,255,255,${0.25 + 0.35 * Math.sin(now / 900 + st.p) ** 2})`; g.beginPath(); g.arc(st.x, st.y, st.r, 0, 6.2832); g.fill(); });
+    } else if (sk) { g.fillStyle = '#07080b'; g.fillRect(0, 0, W, HH); }
+    else {
+      const bg = g.createLinearGradient(0, 0, 0, HH); bg.addColorStop(0, '#9fb7e3'); bg.addColorStop(0.55, '#d9e2f4'); bg.addColorStop(1, '#f8d9c6');
+      g.fillStyle = bg; g.fillRect(0, 0, W, HH);
+      sky.forEach(c => {
+        c.x += c.v * 0.01; if (c.x > W + 80) c.x = -80;
+        g.fillStyle = 'rgba(255,255,255,0.35)';
+        [[0, 0, 26], [22, -8, 30], [46, 0, 24], [22, 8, 22]].forEach(([dx, dy, r]) => { g.beginPath(); g.arc(c.x + dx * c.s, c.y + dy * c.s, r * c.s, 0, 6.2832); g.fill(); });
+      });
+    }
     const t = ctx ? ctx.currentTime : 0;
     // grains: born on the waveform where they came from, then float up and fade
+    if (neb) g.globalCompositeOperation = 'lighter';
     for (const gr of grains) {
       const age = t - gr.t; if (age < 0 || age > gr.life) continue;
       const k = age / gr.life, x = WX0 + gr.x * (WX1 - WX0) + Math.sin(gr.t * 13 + age * 2) * 10 * k;
       const y = WY - 8 - k * 190 - gr.semis * 2;
-      const r = 5 + gr.size * 70 * (0.6 + k);
-      const [cr, cg, cb] = hue(gr.semis);
+      const r = (neb ? 3 : 5) + gr.size * (neb ? 55 : 70) * (0.6 + k);
+      const [cr, cg, cb] = neb ? nebHue(gr.semis) : hue(gr.semis);
+      if (sk) { pencilCircle(x, y, r * 0.55, `rgba(236,240,248,${0.7 * (1 - k)})`, 0.9); if (gr.back) pencilCircle(x, y, r * 0.3, `rgba(255,209,102,${0.6 * (1 - k)})`, 0.7); continue; }
       const rg = g.createRadialGradient(x, y, 0, x, y, r);
-      rg.addColorStop(0, `rgba(255,255,255,${0.95 * (1 - k)})`); rg.addColorStop(0.45, `rgba(${cr},${cg},${cb},${0.75 * (1 - k)})`); rg.addColorStop(1, `rgba(${cr},${cg},${cb},0)`);
+      rg.addColorStop(0, `rgba(255,255,255,${(neb ? 0.7 : 0.95) * (1 - k)})`); rg.addColorStop(0.4, `rgba(${cr},${cg},${cb},${(neb ? 0.5 : 0.75) * (1 - k)})`); rg.addColorStop(1, `rgba(${cr},${cg},${cb},0)`);
       g.fillStyle = rg; g.beginPath(); g.arc(x, y, r, 0, 6.2832); g.fill();
-      if (gr.back) { g.strokeStyle = `rgba(93,127,184,${0.5 * (1 - k)})`; g.lineWidth = 1; g.beginPath(); g.arc(x, y, r * 0.6, 0, 6.2832); g.stroke(); }
+      if (gr.back && !neb) { g.strokeStyle = `rgba(93,127,184,${0.5 * (1 - k)})`; g.lineWidth = 1; g.beginPath(); g.arc(x, y, r * 0.6, 0, 6.2832); g.stroke(); }
     }
+    g.globalCompositeOperation = 'source-over';
     // the sound
     const s0 = sources[src];
-    rr(WX0 - 6, WY - WH / 2 - 8, WX1 - WX0 + 12, WH + 16, 14); g.fillStyle = 'rgba(255,255,255,0.5)'; g.fill();
+    rr(WX0 - 6, WY - WH / 2 - 8, WX1 - WX0 + 12, WH + 16, 14); g.fillStyle = T.band; g.fill();
+    if (sk) pencilRect(WX0 - 6, WY - WH / 2 - 8, WX1 - WX0 + 12, WH + 16, 'rgba(236,240,248,0.5)');
     if (s0) {
-      g.fillStyle = '#5d7fb8';
-      s0.peaks.forEach((p, i) => { const x = WX0 + i / s0.peaks.length * (WX1 - WX0), h = Math.max(1, p * WH / 2); g.fillRect(x, WY - h, 1.6, h * 2); });
-    } else txt('making sounds…', W / 2, WY + 4, 12, '#6b7893', 'center', 400);
+      if (neb) { g.shadowColor = T.wave; g.shadowBlur = 6; }
+      g.fillStyle = T.wave;
+      s0.peaks.forEach((p, i) => { const x = WX0 + i / s0.peaks.length * (WX1 - WX0), h = Math.max(1, p * WH / 2); if (sk) { if (i % 2 === 0) { g.strokeStyle = T.wave; g.lineWidth = 0.9; g.beginPath(); g.moveTo(x + rnd(), WY - h); g.lineTo(x + rnd(), WY + h); g.stroke(); } } else g.fillRect(x, WY - h, 1.6, h * 2); });
+      g.shadowBlur = 0;
+    } else txt('making sounds…', W / 2, WY + 4, 12, T.sub, 'center', 400);
     // where the grains come from, and how wide they spray
-    const L = H.sticks.L.v, spray = H.isDown('r2') ? 1 : Math.max(0, L.y) * 0.6 + 0.02;
+    const L = H.sticks.L.v, spray = H.isDown('r2') ? 1 : Math.max(0, L.y) * 0.6 + 0.02 + tiltSpray;
     const px = WX0 + P.pos * (WX1 - WX0), sw = spray * 0.5 * (WX1 - WX0);
-    g.fillStyle = 'rgba(240,138,108,0.22)'; g.fillRect(Math.max(WX0, px - sw), WY - WH / 2 - 6, Math.min(WX1, px + sw) - Math.max(WX0, px - sw), WH + 12);
-    g.fillStyle = H.isDown('l2') ? '#5d7fb8' : '#f08a6c'; g.fillRect(px - 1.5, WY - WH / 2 - 10, 3, WH + 20);
+    g.fillStyle = neb ? 'rgba(255,143,199,0.16)' : sk ? 'rgba(255,209,102,0.12)' : 'rgba(240,138,108,0.22)';
+    g.fillRect(Math.max(WX0, px - sw), WY - WH / 2 - 6, Math.min(WX1, px + sw) - Math.max(WX0, px - sw), WH + 12);
+    g.fillStyle = H.isDown('l2') ? T.frozen : T.mark; g.fillRect(px - 1.5, WY - WH / 2 - 10, 3, WH + 20);
     g.beginPath(); g.moveTo(px - 6, WY - WH / 2 - 16); g.lineTo(px + 6, WY - WH / 2 - 16); g.lineTo(px, WY - WH / 2 - 9); g.fill();
+    // the mic while it records: its level as a bar over the band
+    if (state.mic) { g.fillStyle = '#e0533f'; g.fillRect(WX0, WY + WH / 2 + 12, (WX1 - WX0) * Math.min(1, state.mic.len / (ctx.sampleRate * 20)), 3); g.fillStyle = 'rgba(224,83,63,0.5)'; g.fillRect(WX0, WY + WH / 2 + 17, (WX1 - WX0) * Math.min(1, state.mic.level * 2), 2); }
 
     // header
-    txt(s0 ? s0.name : 'Cumulus', 18, 38, 26, '#2c3a55', 'left', 600, F.display);
+    txt(s0 ? s0.name : 'Cumulus', 18, 38, 26, T.text, 'left', 600, F.display);
     const R = H.sticks.R.v, size = clamp(0.06 * Math.pow(8, R.y), 0.012, 0.6);
-    txt(`${NAMES[S.root]} ${SCALES[S.scale].name.toLowerCase()} · grains ${Math.round(size * 1000)} ms · ${S.density}/s`, 18, 56, 11, '#4a5d82', 'left', 600);
+    txt(`${NAMES[S.root]} ${SCALES[S.scale].name.toLowerCase()} · grains ${Math.round(size * 1000)} ms · ${S.density}/s · ${GPITCH[S.gpitch]}`, 18, 56, 11, T.sub, 'left', 600);
     const chips = [];
-    if (H.isDown('l2')) chips.push('FROZEN'); if (H.isDown('r2')) chips.push('SCATTER'); if (state.drift) chips.push('DRIFT');
-    if (Math.abs(R.x) > 0.15) chips.push(R.x > 0 ? 'SHIMMER ↑' : 'SHIMMER ↓');
+    if (state.mic) chips.push('● MIC ' + Math.floor((performance.now() - state.mic.t0) / 1000) + 's');
+    if (H.isDown('l2')) chips.push('FROZEN'); if (H.isDown('r2')) chips.push('SCATTER'); if (state.drift) chips.push('DRIFT'); if (state.dream) chips.push('DREAM');
+    if (S.shimmer) chips.push('SHIMMER' + (S.shimmer === 2 ? '+' : '')); if (S.tilt) chips.push('TILT');
+    if (Math.abs(R.x) > 0.15) chips.push(R.x > 0 ? 'OCT ↑' : 'OCT ↓');
     let cx = W - 16;
-    chips.reverse().forEach(c => { g.font = `700 10px ${F.body}`; const w = g.measureText(c).width + 16; cx -= w; rr(cx, 22, w, 20, 10); g.fillStyle = '#f08a6c'; g.fill(); txt(c, cx + w / 2, 36, 10, '#fff', 'center', 700); cx -= 6; });
+    chips.reverse().forEach(c => { g.font = `700 9.5px ${F.body}`; const w = g.measureText(c).width + 14; cx -= w; rr(cx, 22, w, 19, 10); g.fillStyle = c[0] === '●' ? '#e0533f' : T.chip; g.fill(); txt(c, cx + w / 2, 35, 9.5, c[0] === '●' ? '#fff' : T.chipText, 'center', 700); cx -= 5; });
 
     // note tiles
     const ty = 306, tw = (W - 32 - 7 * 6) / 8;
     NOTE_BTNS.forEach((b, i) => {
       const x0 = 16 + i * (tw + 6), on = held.includes(b) || tileKey === i, m = midiAtDeg(i);
-      rr(x0, ty, tw, 40, 12); g.fillStyle = on ? '#f08a6c' : 'rgba(255,255,255,0.7)'; g.fill();
-      txt(GLYPH[b], x0 + tw / 2, ty + 14, 9, on ? '#fff' : '#8a97b2', 'center', 700);
-      txt(NAMES[mod(m, 12)], x0 + tw / 2, ty + 33, 17, on ? '#fff' : '#2c3a55', 'center', 600, F.display);
+      rr(x0, ty, tw, 40, 12); g.fillStyle = on ? T.tileOn : T.tileOff; g.fill();
+      if (neb && !on) { g.strokeStyle = 'rgba(185,167,230,0.35)'; g.lineWidth = 1; g.stroke(); }
+      if (sk && !on) pencilRect(x0, ty, tw, 40, 'rgba(236,240,248,0.55)');
+      txt(GLYPH[b], x0 + tw / 2, ty + 14, 9, on ? T.tileOnText : T.glyph, 'center', 700);
+      txt(NAMES[mod(m, 12)], x0 + tw / 2, ty + 33, 17, on ? T.tileOnText : T.tileText, 'center', 600, F.display);
     });
 
     if (state.page) {
-      rr(46, 20, 388, 320, 18); g.fillStyle = 'rgba(247,249,253,0.96)'; g.fill(); g.strokeStyle = '#c9d5ea'; g.lineWidth = 1.5; g.stroke();
-      txt('Settings', 70, 56, 24, '#2c3a55', 'left', 600, F.display); txt('▲▼ choose · ◀▶ change · B close', 410, 54, 10, '#6b7893', 'right', 600);
+      rr(46, 20, 388, 320, 18); g.fillStyle = T.panel; g.fill(); g.strokeStyle = T.panelEdge; g.lineWidth = 1.5; g.stroke();
+      txt('Settings', 70, 56, 24, T.text, 'left', 600, F.display); txt('▲▼ choose · ◀▶ change · B close', 410, 54, 10, T.sub, 'right', 600);
       SET.forEach((s, i) => {
         const y = 92 + i * 27, on = i === state.cursor;
-        if (on) { rr(60, y - 18, 360, 25, 12); g.fillStyle = 'rgba(240,138,108,0.16)'; g.fill(); }
-        txt(s.name, 76, y, 13, on ? '#2c3a55' : '#4a5d82', 'left', on ? 700 : 600);
-        txt((on ? '◀ ' : '') + (s.opts ? s.opts[S[s.k]] : s.fmt(S[s.k])) + (on ? ' ▶' : ''), 406, y, 13, on ? '#f08a6c' : '#5d7fb8', 'right', 700);
+        if (on) { rr(60, y - 18, 360, 25, 12); g.fillStyle = 'rgba(255,143,199,0.16)'; g.fill(); }
+        txt(s.name, 76, y, 13, on ? T.text : T.sub, 'left', on ? 700 : 600);
+        txt((on ? '◀ ' : '') + (s.opts ? s.opts[S[s.k]] : s.fmt(S[s.k])) + (on ? ' ▶' : ''), 406, y, 13, T.accent, 'right', 700);
       });
     }
-    if (state.toast && performance.now() < state.toastUntil && !state.page) {
+    // the SELECT panel
+    if (state.selHeld && now - state.selAt > 200 && !state.page) {
+      rr(46, 44, 388, 250, 18); g.fillStyle = T.panel; g.fill(); g.strokeStyle = T.panelEdge; g.lineWidth = 1.5; g.stroke();
+      txt('Hold SELECT and press', 70, 76, 20, T.text, 'left', 600, F.display); txt('a quick tap: next sound', 410, 74, 10, T.sub, 'right', 600);
+      [['◀ ▶', 'grains play', GPITCH[S.gpitch]], ['▼ ▲', 'look', LOOKS[S.look]], ['Y', 'load a recording', window.NativeApp ? 'Music/SynthShelf…' : 'pick a file'], ['A', 'sample the mic', state.mic ? 'stop & use it' : 'start'],
+        ['X', 'dream (plays itself)', state.dream ? 'on' : 'off'], ['B', 'shimmer reverb', SHIMMERS[S.shimmer]], ['L1', 'tilt', TILTS[S.tilt]], ['R1', 'centre the tilt', 'here']].forEach(([k, n, v], i) => {
+        const y = 104 + i * 23;
+        txt(k, 72, y, 12, T.accent, 'left', 700); txt(n, 130, y, 12, T.text, 'left', 600); txt(v, 410, y, 12, T.sub, 'right', 600);
+      });
+    }
+    if (state.toast && performance.now() < state.toastUntil && !state.page && !(state.selHeld && now - state.selAt > 200)) {
       g.font = `600 18px ${F.display}`; const w = g.measureText(state.toast).width + 40;
-      rr(W / 2 - w / 2, 80, w, 36, 18); g.fillStyle = 'rgba(255,255,255,0.92)'; g.fill(); txt(state.toast, W / 2, 104, 18, '#2c3a55', 'center', 600, F.display);
+      rr(W / 2 - w / 2, 80, w, 36, 18); g.fillStyle = T.toast; g.fill(); txt(state.toast, W / 2, 104, 18, T.text, 'center', 600, F.display);
     }
     if (!state.started) {
-      g.fillStyle = 'rgba(233,238,247,0.8)'; g.fillRect(0, 0, W, HH);
-      txt('Tap to begin', W / 2, HH / 2 - 6, 34, '#2c3a55', 'center', 600, F.display);
-      txt('then hold a note button and move the sticks', W / 2, HH / 2 + 22, 12, '#5d7fb8', 'center', 600);
+      g.fillStyle = neb || sk ? 'rgba(5,3,13,0.8)' : 'rgba(233,238,247,0.8)'; g.fillRect(0, 0, W, HH);
+      txt('Tap to begin', W / 2, HH / 2 - 6, 34, T.text, 'center', 600, F.display);
+      txt('then hold a note button and move the sticks', W / 2, HH / 2 + 22, 12, T.accent, 'center', 600);
     }
     requestAnimationFrame(draw);
   }
+  const nebHue = semis => { const t = clamp((semis + 12) / 36, 0, 1); return [Math.round(255 - 140 * t), Math.round(120 + 90 * t), Math.round(220 + 35 * t)]; };
 
   // ---------------------------------------------------------------- touch: the sound moves you through it, tiles play notes
   let tileKey = -1, touchMode = null, touchId = null;
@@ -818,14 +970,14 @@ header p { margin: 0; color: var(--page-dim); font-size: 15px; line-height: 1.45
     if (state.page) { if (p.y > 74 && p.y < 74 + SET.length * 27) { const i = Math.floor((p.y - 74) / 27); if (i === state.cursor) change(i, p.x < 240 ? -1 : 1); else state.cursor = i; } else if (p.y < 20 || p.y > 340) state.page = false; return; }
     touchId = e.pointerId; try { cv.setPointerCapture(touchId); } catch (_) {}
     const t = tileAt(p);
-    if (t >= 0) { touchMode = 'tile'; tileKey = t; cloudOn('tile', midiAtDeg(t)); }
+    if (t >= 0) { touchMode = 'tile'; tileKey = t; cloudOn('tile', midiAtDeg(t), t); }
     else if (p.y > 200 && p.y < 300) { touchMode = 'pos'; P.pos = clamp((p.x - WX0) / (WX1 - WX0), 0, 1); }
     else if (p.y < 64) { state.page = true; }
   });
   cv.addEventListener('pointermove', e => {
     if (e.pointerId !== touchId) return; const p = toScreen(e);
     if (touchMode === 'pos') P.pos = clamp((p.x - WX0) / (WX1 - WX0), 0, 1);
-    if (touchMode === 'tile') { const t = tileAt(p); if (t >= 0 && t !== tileKey) { tileKey = t; cloudOn('tile', midiAtDeg(t)); } }
+    if (touchMode === 'tile') { const t = tileAt(p); if (t >= 0 && t !== tileKey) { tileKey = t; cloudOn('tile', midiAtDeg(t), t); } }
   });
   const lift = e => { if (e.pointerId !== touchId) return; touchId = null; if (touchMode === 'tile') { tileKey = -1; cloudOff('tile'); } touchMode = null; };
   cv.addEventListener('pointerup', lift); cv.addEventListener('pointercancel', lift); cv.addEventListener('lostpointercapture', lift);

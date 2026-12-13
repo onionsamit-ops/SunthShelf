@@ -25,6 +25,9 @@ import android.view.Surface;
 import android.view.View;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
+import android.webkit.PermissionRequest;
+import android.Manifest;
+import android.content.pm.PackageManager;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
@@ -76,6 +79,9 @@ public class MainActivity extends Activity implements SensorEventListener {
     static final String HOME = BASE + "index.html";
     static final int PICK_FILE = 42;
     static final int PICK_INSTRUMENT = 43;
+    static final int PICK_SAMPLE = 44;
+    static final int ASK_MIC = 7;
+    PermissionRequest pendingMic;
 
     // standard layout: 0 bottom, 1 right, 2 left, 3 top face button, 4 L1, 5 R1, 6 L2, 7 R2,
     // 8 select, 9 start, 10 L3, 11 R3, 12 up, 13 down, 14 left, 15 right, 16 home
@@ -161,6 +167,22 @@ public class MainActivity extends Activity implements SensorEventListener {
                 }
                 return true;
             }
+
+            // the microphone, for instruments that sample (Cumulus): ask Android once, then let the page use it
+            @Override
+            public void onPermissionRequest(PermissionRequest req) {
+                runOnUiThread(() -> {
+                    boolean wantsMic = false;
+                    for (String r : req.getResources()) if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(r)) wantsMic = true;
+                    if (!wantsMic) { req.deny(); return; }
+                    if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+                        req.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});
+                    } else {
+                        pendingMic = req;
+                        requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, ASK_MIC);
+                    }
+                });
+            }
         });
         web.addJavascriptInterface(new Bridge(), "NativeApp");
         setContentView(web);
@@ -182,11 +204,51 @@ public class MainActivity extends Activity implements SensorEventListener {
     }
 
     @Override
+    public void onRequestPermissionsResult(int request, String[] perms, int[] results) {
+        super.onRequestPermissionsResult(request, perms, results);
+        if (request == ASK_MIC && pendingMic != null) {
+            if (results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED) pendingMic.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});
+            else pendingMic.deny();
+            pendingMic = null;
+        }
+    }
+
+    @Override
     protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request, result, data);
         if (request == PICK_FILE && fileCallback != null) {
             fileCallback.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(result, data));
             fileCallback = null;
+        }
+        if (request == PICK_SAMPLE) {
+            String url = "", name = "";
+            if (result == RESULT_OK && data != null && data.getData() != null) {
+                Uri uri = data.getData();
+                try (Cursor c = getContentResolver().query(uri, new String[]{OpenableColumns.DISPLAY_NAME}, null, null, null)) {
+                    if (c != null && c.moveToFirst()) name = c.getString(0);
+                } catch (Exception ignored) { }
+                if (name == null || name.isEmpty()) name = "sound";
+                String safe = name.replaceAll("[^A-Za-z0-9._-]", "-");
+                File dir = new File(extraDir, "samples");
+                dir.mkdirs();
+                File[] old = dir.listFiles();
+                if (old != null) for (File f : old) f.delete();          // keep just the newest one
+                File out = new File(dir, safe);
+                try (InputStream in = getContentResolver().openInputStream(uri); OutputStream o = new FileOutputStream(out)) {
+                    byte[] buf = new byte[65536];
+                    int n;
+                    long total = 0;
+                    while (in != null && (n = in.read(buf)) > 0) {
+                        o.write(buf, 0, n);
+                        total += n;
+                        if (total > 80L * 1024 * 1024) throw new Exception("too big");
+                    }
+                    url = "/extra/samples/" + safe;
+                } catch (Exception e) {
+                    out.delete();
+                }
+            }
+            web.evaluateJavascript("window.__sample&&__sample(" + JSONObject.quote(url) + "," + JSONObject.quote(name) + ")", null);
         }
         if (request == PICK_INSTRUMENT) {
             String added = "";
@@ -342,6 +404,22 @@ public class MainActivity extends Activity implements SensorEventListener {
         }
 
         /** opens the Android file picker; the result arrives as window.__added(fileName) */
+        /** opens the Android file picker for a sound; the result arrives as window.__sample(url, name) */
+        @JavascriptInterface
+        public void pickSample() {
+            runOnUiThread(() -> {
+                Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                i.addCategory(Intent.CATEGORY_OPENABLE);
+                i.setType("audio/*");
+                i.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"audio/*", "application/octet-stream"});
+                try {
+                    startActivityForResult(i, PICK_SAMPLE);
+                } catch (Exception e) {
+                    web.evaluateJavascript("window.__sample&&__sample('','')", null);
+                }
+            });
+        }
+
         @JavascriptInterface
         public void addInstrument() {
             runOnUiThread(() -> {
