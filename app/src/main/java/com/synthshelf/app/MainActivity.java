@@ -6,6 +6,10 @@ import android.content.Intent;
 import android.content.ContentValues;
 import android.content.SharedPreferences;
 import android.graphics.Color;
+import android.hardware.Sensor;
+import android.hardware.SensorEvent;
+import android.hardware.SensorEventListener;
+import android.hardware.SensorManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -17,6 +21,7 @@ import android.database.Cursor;
 import android.view.InputDevice;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
+import android.view.Surface;
 import android.view.View;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
@@ -50,7 +55,22 @@ import java.util.regex.Pattern;
  * L2/R2 to web pages, so this activity reads every control straight from Android and hands the
  * page a standard controller layout (17 buttons, 4 stick axes) through window.__np(bits, axes).
  */
-public class MainActivity extends Activity {
+public class MainActivity extends Activity implements SensorEventListener {
+    // tilt: the gravity sensor, so instruments can be played by tilting the handheld
+    SensorManager sensors;
+    Sensor gravity;
+    volatile float gx, gy, gz;
+
+    @Override
+    public void onSensorChanged(SensorEvent e) {
+        gx = e.values[0];
+        gy = e.values[1];
+        gz = e.values[2];
+    }
+
+    @Override
+    public void onAccuracyChanged(Sensor s, int a) { }
+
     static final String HOST = "appassets.androidplatform.net";
     static final String BASE = "https://" + HOST + "/assets/www/";
     static final String HOME = BASE + "index.html";
@@ -79,6 +99,11 @@ public class MainActivity extends Activity {
         super.onCreate(state);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         prefs = getSharedPreferences("shelf", MODE_PRIVATE);
+        sensors = (SensorManager) getSystemService(SENSOR_SERVICE);
+        if (sensors != null) {
+            gravity = sensors.getDefaultSensor(Sensor.TYPE_GRAVITY);
+            if (gravity == null) gravity = sensors.getDefaultSensor(Sensor.TYPE_ACCELEROMETER);
+        }
         swap = prefs.getBoolean("swap", false);
 
         extraDir = new File(getFilesDir(), "extra");
@@ -216,6 +241,18 @@ public class MainActivity extends Activity {
 
     /** What the pages can ask the app for. These run on a background thread. */
     class Bridge {
+        /** gravity in screen terms, as "x,y,z" in g (x: tilt right, y: tilt top away), or "" if there's no sensor */
+        @JavascriptInterface
+        public String tilt() {
+            if (gravity == null) return "";
+            float x = gx, y = gy;
+            int rot = getWindowManager().getDefaultDisplay().getRotation();
+            if (rot == Surface.ROTATION_90) { x = -gy; y = gx; }
+            else if (rot == Surface.ROTATION_180) { x = -gx; y = -gy; }
+            else if (rot == Surface.ROTATION_270) { x = gy; y = -gx; }
+            return (x / 9.81f) + "," + (y / 9.81f) + "," + (gz / 9.81f);
+        }
+
         // ---- saving recordings: the page sends a WAV in base64 chunks; it lands in Music/SynthShelf
         OutputStream recOut;
         String recName = "";
@@ -476,6 +513,7 @@ public class MainActivity extends Activity {
         lx = ly = rx = ry = 0;
         send();
         web.onPause();
+        if (sensors != null) sensors.unregisterListener(this);
     }
 
     @Override
@@ -483,6 +521,7 @@ public class MainActivity extends Activity {
         super.onResume();
         web.onResume();
         hideBars();
+        if (sensors != null && gravity != null) sensors.registerListener(this, gravity, SensorManager.SENSOR_DELAY_GAME);
     }
 
     @Override

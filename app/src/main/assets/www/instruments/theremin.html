@@ -343,7 +343,13 @@ header p { margin: 0; color: var(--page-dim); font-size: 15px; line-height: 1.45
     <dt>Right stick</dt><dd>Sideways bends the pitch. Up or down adds vibrato.</dd>
     <dt>VOICE</dt><dd>Next voice: Etherwave, Clara, Cello, Choir, Saw.</dd>
     <dt>SCALE (tap)</dt><dd>Next scale.</dd>
-    <dt>SCALE (hold)</dt><dd>Keep holding and press ◀ ▶ for scale, ▼ ▲ for key, Y / A for how many octaves the screen spans, B / X for echo.</dd>
+    <dt>SCALE (hold)</dt><dd>Keep holding and press ◀ ▶ for scale (including Arabic maqamat in quarter tones and Turkish makamlar), ▼ ▲ for key, Y / A for how many octaves the screen spans, B / X for echo, L1 drone, R1 harmony, L2 tilt, R2 to centre the tilt where you're holding it, SELECT to flip the tilt direction.</dd>
+  </dl>
+  <h2>Drone, harmony, tilt</h2>
+  <dl class="map">
+    <dt>Drone</dt><dd>Tonic, tonic + fifth, or a tanpura's plucked cycle (Pa, Sa, Sa, low Sa) with its buzzing bridge, on the key you're in: something to sing against.</dd>
+    <dt>Harmony</dt><dd>A second voice that follows yours: an octave below, a third or fifth above, a sixth below, or third + fifth for a little choir. Thirds and fifths follow the scale, so they stay in key, and they glide and bend with you.</dd>
+    <dt>Tilt</dt><dd>Play: tilt the handheld left / right for pitch and tip it away from where you started for volume, a theremin played by moving the whole device. Bend: the buttons or the screen play, and tilting bends the note up to 3 semitones (tip it for vibrato). Tilt starts centred where you hold it when you turn it on; R2 in the SCALE panel centres it again.</dd>
   </dl>
   <h2>Keyboard and controller</h2>
   <dl class="map">
@@ -352,7 +358,7 @@ header p { margin: 0; color: var(--page-dim); font-size: 15px; line-height: 1.45
     <dt>WASD, TFGH</dt><dd>Left stick, right stick.</dd>
     <dt>N / M</dt><dd>Voice / scale (hold M for its panel).</dd>
   </dl>
-  <p class="note">On the RG406V app, tilting the device will be able to steer the voice too.</p>
+  <p class="note"></p>
 
 </section>
 
@@ -417,7 +423,7 @@ header p { margin: 0; color: var(--page-dim); font-size: 15px; line-height: 1.45
 
     // keyboard
     const KEYMAP = { ArrowLeft: 'left', ArrowDown: 'down', ArrowRight: 'right', ArrowUp: 'up', j: 'y', k: 'b', l: 'a', i: 'x',
-      q: 'l1', e: 'r1', z: 'l2', c: 'r2', n: 'select', m: 'start' };
+      q: 'l1', e: 'r1', z: 'l2', c: 'r2', n: 'select', m: 'start', x: 'l3', v: 'r3' };
     const STICKKEYS = { w: ['L', 0, 1], s: ['L', 0, -1], a: ['L', -1, 0], d: ['L', 1, 0], t: ['R', 0, 1], g: ['R', 0, -1], f: ['R', -1, 0], h: ['R', 1, 0] };
     const keysDown = new Set();
     function keyStick() {
@@ -449,7 +455,7 @@ header p { margin: 0; color: var(--page-dim); font-size: 15px; line-height: 1.45
     });
 
     // game controllers (standard mapping, Nintendo-style labels)
-    const PADMAP = { 0: 'b', 1: 'a', 2: 'y', 3: 'x', 4: 'l1', 5: 'r1', 6: 'l2', 7: 'r2', 8: 'select', 9: 'start', 12: 'up', 13: 'down', 14: 'left', 15: 'right' };
+    const PADMAP = { 0: 'b', 1: 'a', 2: 'y', 3: 'x', 4: 'l1', 5: 'r1', 6: 'l2', 7: 'r2', 8: 'select', 9: 'start', 10: 'l3', 11: 'r3', 12: 'up', 13: 'down', 14: 'left', 15: 'right' };
     const padPrev = {};
     function poll() {
       let pads = []; try { if (navigator.getGamepads) pads = navigator.getGamepads() || []; } catch (_) { /* this page isn't allowed to read controllers (for example inside an embedded viewer) */ }
@@ -482,7 +488,16 @@ header p { margin: 0; color: var(--page-dim); font-size: 15px; line-height: 1.45
     { name: 'Hijaz', steps: [0, 1, 4, 5, 7, 8, 10] },
     { name: 'Whole tone', steps: [0, 2, 4, 6, 8, 10] },
     { name: 'Chromatic', steps: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] },
+    // Arabic maqamat in quarter tones
+    { name: 'Maqam Rast', steps: [0, 2, 3.5, 5, 7, 9, 10.5] }, { name: 'Maqam Bayati', steps: [0, 1.5, 3, 5, 7, 8, 10] },
+    { name: 'Maqam Saba', steps: [0, 1.5, 3, 4, 7, 8, 10] }, { name: 'Maqam Sikah', steps: [0, 1.5, 3.5, 5.5, 7, 8.5, 10.5] },
+    { name: 'Maqam Nahawand', steps: [0, 2, 3, 5, 7, 8, 11] }, { name: 'Maqam Kurd', steps: [0, 1, 3, 5, 7, 8, 10] },
+    // Turkish makamlar in commas (written as cents / 100)
+    { name: 'Makam Rast (TR)', steps: [0, 2.04, 3.84, 4.98, 7.02, 9.06, 10.86] }, { name: 'Makam Uşşak', steps: [0, 1.81, 2.94, 4.98, 7.02, 7.92, 9.96] },
+    { name: 'Makam Hüseyni', steps: [0, 1.81, 2.94, 4.98, 7.02, 8.83, 9.96] }, { name: 'Makam Hicaz (TR)', steps: [0, 1.13, 3.84, 4.98, 7.02, 8.83, 9.96] },
   ];
+  // a pitch as a name, with ↓ / ↑ for a microtone below / above
+  const noteName = m => { const n = Math.round(m), d = m - n; return NAMES[((n % 12) + 12) % 12] + (d < -0.12 ? '↓' : d > 0.12 ? '↑' : ''); };
   const NOTE_BTNS = ['left', 'down', 'right', 'up', 'y', 'b', 'a', 'x'];
   const GLYPH = { left: '◀', down: '▼', right: '▶', up: '▲', y: 'Y', b: 'B', a: 'A', x: 'X' };
   const GLIDES = [{ name: 'quick', tau: 0.015 }, { name: 'smooth', tau: 0.06 }, { name: 'slow', tau: 0.18 }];
@@ -498,12 +513,19 @@ header p { margin: 0; color: var(--page-dim); font-size: 15px; line-height: 1.45
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
 
-  const state = { voice: 0, scale: 0, root: 2, octave: 4, range: 2, glide: 1, snap: 1, echo: 0.3,
+  const DRONES = ['off', 'tonic', 'tonic + fifth', 'tanpura'];
+  const HARMS = ['off', 'octave below', 'third above', 'fifth above', 'sixth below', 'third + fifth'];
+  const TILTS = ['off', 'play', 'bend'];
+  const state = { voice: 0, scale: 0, root: 2, octave: 4, range: 2, glide: 1, snap: 1, echo: 0.3, drone: 0, harm: 0, tilt: 0, tiltFlip: false,
     started: false, startHeld: false, startUsed: false, toast: '', toastUntil: 0 };
+  const SAVED = ['voice', 'scale', 'root', 'octave', 'range', 'glide', 'snap', 'echo', 'drone', 'harm', 'tilt', 'tiltFlip'];
+  try { const o = JSON.parse(localStorage.getItem('theremin-settings') || '{}'); SAVED.forEach(k => { if (o[k] !== undefined) state[k] = o[k]; }); } catch (_) {}
+  if (!(state.scale < SCALES.length)) state.scale = 0;
+  const save = () => { try { localStorage.setItem('theremin-settings', JSON.stringify(Object.fromEntries(SAVED.map(k => [k, state[k]])))); } catch (_) {} };
   function flash(msg) { state.toast = msg; state.toastUntil = performance.now() + 1200; }
 
   // ---------------------------------------------------------------- audio: one voice that never stops, like the real thing
-  let ctx = null, osc, lfo, lfoGain, lp, formants, fMix, lpMix, vca, echoSend, revSend, analyser, scopeBuf, waves = [];
+  let ctx = null, osc, lfo, lfoGain, lp, formants, fMix, lpMix, vca, echoSend, revSend, analyser, scopeBuf, waves = [], harm = [], master, droneBus, droneOsc = [];
   function ensureAudio() {
     if (!ctx) {
       const AC = window.AudioContext || window.webkitAudioContext;
@@ -526,7 +548,7 @@ header p { margin: 0; color: var(--page-dim); font-size: 15px; line-height: 1.45
       vca = ctx.createGain(); vca.gain.value = 0;
       lpMix.connect(vca); fMix.connect(vca);
       const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 3;
-      const master = ctx.createGain(); master.gain.value = 0.9;
+      master = ctx.createGain(); master.gain.value = 0.9;
       analyser = ctx.createAnalyser(); analyser.fftSize = 2048; scopeBuf = new Float32Array(2048);
       vca.connect(master); master.connect(comp); comp.connect(analyser); analyser.connect(ctx.destination);
       // echo and a small hall
@@ -540,6 +562,18 @@ header p { margin: 0; color: var(--page-dim); font-size: 15px; line-height: 1.45
       for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3); }
       conv.buffer = ir; const revOut = ctx.createGain(); revOut.gain.value = 0.25;
       revSend.connect(conv); conv.connect(revOut); revOut.connect(master);
+      // harmony: two more voices through the same colour filters and the same volume, following the main voice
+      harm = [0, 1].map(() => {
+        const o = ctx.createOscillator(); o.setPeriodicWave(waves[state.voice]); o.frequency.value = mtof(62);
+        const gn = ctx.createGain(); gn.gain.value = 0; o.connect(gn); gn.connect(lp); formants.forEach(f => gn.connect(f.b));
+        lfoGain.connect(o.detune); o.start(); return { o, g: gn };
+      });
+      // the drone: two sustained voices (tonic, fifth) or a tanpura's plucked cycle
+      droneBus = ctx.createGain(); droneBus.gain.value = 0;
+      const dlp = ctx.createBiquadFilter(); dlp.type = 'lowpass'; dlp.frequency.value = 1100; dlp.Q.value = 0.6;
+      droneBus.connect(dlp); dlp.connect(master); dlp.connect(revSend);
+      droneOsc = [0, 1, 2].map(k => { const o = ctx.createOscillator(); o.type = 'sawtooth'; o.detune.value = [-4, 5, 2][k]; const gn = ctx.createGain(); gn.gain.value = 0; o.connect(gn); gn.connect(droneBus); o.start(); return { o, g: gn }; });
+      setInterval(tanpura, 50);
       osc.start(); lfo.start();
       setVoice(state.voice, true);
     }
@@ -547,8 +581,35 @@ header p { margin: 0; color: var(--page-dim); font-size: 15px; line-height: 1.45
   }
   function setVoice(i, quiet) {
     state.voice = (i + VOICES.length) % VOICES.length;
-    if (ctx) osc.setPeriodicWave(waves[state.voice]);
+    if (ctx) { osc.setPeriodicWave(waves[state.voice]); harm.forEach(h => h.o.setPeriodicWave(waves[state.voice])); }
     if (!quiet) flash(VOICES[state.voice].name);
+  }
+
+  // ---------------------------------------------------------------- the drone
+  const droneTonic = () => 12 * state.octave + state.root;          // the low end of the field
+  let tanNext = 0, tanStep = 0;
+  function tanpura() {
+    if (!ctx) return;
+    const t = ctx.currentTime, mode = DRONES[state.drone], tn = droneTonic();
+    droneBus.gain.setTargetAtTime(mode === 'off' ? 0 : 0.16, t, 0.3);
+    if (mode === 'tonic' || mode === 'tonic + fifth') {
+      [[tn - 12, 1], [tn, 0.6], [tn + 7, mode === 'tonic + fifth' ? 0.5 : 0]].forEach(([m, a], k) => { droneOsc[k].o.frequency.setTargetAtTime(mtof(m), t, 0.1); droneOsc[k].g.gain.setTargetAtTime(a * (0.85 + 0.15 * Math.sin(t * (0.3 + k * 0.17))), t, 0.2); });
+      return;
+    }
+    droneOsc.forEach(d => d.g.gain.setTargetAtTime(0, t, 0.2));
+    if (mode !== 'tanpura') return;
+    // a tanpura's cycle: Pa, Sa, Sa, low Sa, each plucked and left to ring with its buzzing bridge
+    if (tanNext < t) tanNext = t + 0.05;
+    while (tanNext < t + 0.15) {
+      const m = [tn - 5, tn, tn, tn - 12][tanStep % 4], at = tanNext;
+      const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = mtof(m);
+      const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 2.5; bp.frequency.setValueAtTime(mtof(m) * 8, at); bp.frequency.exponentialRampToValueAtTime(mtof(m) * 2.5, at + 2.4);
+      const gn = ctx.createGain(); gn.gain.setValueAtTime(0.0001, at); gn.gain.exponentialRampToValueAtTime(0.9, at + 0.01); gn.gain.exponentialRampToValueAtTime(0.0001, at + 3.2);
+      const body = ctx.createGain(); body.gain.value = 0.5;
+      o.connect(bp); bp.connect(gn); o.connect(body); body.connect(gn); gn.connect(droneBus);
+      o.start(at); o.stop(at + 3.3);
+      tanStep++; tanNext += tanStep % 4 === 0 ? 1.1 : 0.62;
+    }
   }
 
   // ---------------------------------------------------------------- pitch helpers
@@ -565,6 +626,22 @@ header p { margin: 0; color: var(--page-dim); font-size: 15px; line-height: 1.45
     }
     return best;
   }
+  function scaleStepFrom(m, k) {
+    const q = nearestScale(m), list = [];
+    for (let o = -3; o <= 9; o++) steps().forEach(s0 => list.push(state.root + 12 * o + s0));
+    list.sort((a, b) => a - b);
+    let i = 0, best = 1e9; list.forEach((x, j) => { if (Math.abs(x - q) < best) { best = Math.abs(x - q); i = j; } });
+    return list[clamp(i + k, 0, list.length - 1)] + (m - q);
+  }
+  function harmPitches(m) {
+    const n = steps().length, mode = HARMS[state.harm];
+    if (mode === 'octave below') return [m - 12];
+    if (mode === 'third above') return [scaleStepFrom(m, 2)];
+    if (mode === 'fifth above') return [scaleStepFrom(m, Math.round(n * 4 / 7))];
+    if (mode === 'sixth below') return [scaleStepFrom(m, 2) - 12];
+    if (mode === 'third + fifth') return [scaleStepFrom(m, 2), scaleStepFrom(m, Math.round(n * 4 / 7))];
+    return [];
+  }
   function snap(m) {
     if (SNAPS[state.snap] === 'off') return m;
     const q = nearestScale(m);
@@ -576,8 +653,26 @@ header p { margin: 0; color: var(--page-dim); font-size: 15px; line-height: 1.45
   let touch = null;                               // {x, y} in screen units while a finger is down
   const heldNotes = [];                           // note buttons, most recent last
   let shown = { m: 62, v: 0 };                    // smoothed values for drawing
+  // tilt: read from the app (gravity sensor) or, in a phone browser, from the orientation events
+  let tiltRaw = null, tiltBase = null, tiltNow = { x: 0, y: 0 };
+  window.addEventListener('deviceorientation', e => { if (e.gamma !== null) tiltRaw = { x: Math.sin((e.gamma || 0) * Math.PI / 180), y: Math.sin((e.beta || 0) * Math.PI / 180) }; });
+  function readTilt() {
+    const app = window.NativeApp;
+    if (app && app.tilt) { const v = (app.tilt() || '').split(',').map(Number); if (v.length >= 2 && !isNaN(v[0])) tiltRaw = { x: v[0], y: v[1] }; }
+    if (!tiltRaw) return null;
+    if (!tiltBase) tiltBase = { ...tiltRaw };
+    const f = state.tiltFlip ? -1 : 1;
+    tiltNow = { x: clamp((tiltRaw.x - tiltBase.x) / 0.5 * f, -1, 1), y: clamp((tiltRaw.y - tiltBase.y) / 0.5, -1, 1) };   // ±30° is the whole way
+    return tiltNow;
+  }
   function target() {
     const L = H.sticks.L.v;
+    const tl = state.tilt ? readTilt() : null;
+    if (tl && TILTS[state.tilt] === 'play' && !touch && !heldNotes.length) {
+      // tilt left / right for pitch across the field, tip it away from where you started for volume
+      const m = fieldLow() + clamp((tl.x + 1) / 2, 0, 1) * state.range * 12, v = clamp((Math.abs(tl.y) - 0.08) / 0.7, 0, 1);
+      return v > 0.01 ? { m: snap(m), v } : null;
+    }
     if (touch) {
       const m = fieldLow() + clamp((touch.x - FX0) / FW, 0, 1) * state.range * 12;
       const v = Math.pow(clamp(1 - (touch.y - FY0) / FH, 0, 1), 1.2);
@@ -593,10 +688,15 @@ header p { margin: 0; color: var(--page-dim); font-size: 15px; line-height: 1.45
   function update() {
     if (!ctx) return;
     const t = ctx.currentTime, tg = target(), R = H.sticks.R.v, L = H.sticks.L.v, vc = VOICES[state.voice];
-    if (tg) { lastM = tg.m; osc.frequency.setTargetAtTime(mtof(tg.m), t, GLIDES[state.glide].tau); }
+    const bendT = state.tilt && TILTS[state.tilt] === 'bend' && readTilt() ? tiltNow.x * 300 : 0;      // tilt to bend: ±3 semitones
+    if (tg) {
+      lastM = tg.m; osc.frequency.setTargetAtTime(mtof(tg.m), t, GLIDES[state.glide].tau);
+      const hp = harmPitches(tg.m);
+      harm.forEach((h, k) => { if (hp[k] !== undefined) h.o.frequency.setTargetAtTime(mtof(hp[k]), t, GLIDES[state.glide].tau); h.g.gain.setTargetAtTime(hp[k] !== undefined ? 0.55 : 0, t, 0.05); h.o.detune.setTargetAtTime(R.x * 200 + bendT, t, 0.015); });
+    }
     vca.gain.setTargetAtTime(tg ? tg.v * 0.42 : 0, t, tg ? 0.02 : 0.09);
-    osc.detune.setTargetAtTime(R.x * 200, t, 0.015);
-    lfoGain.gain.setTargetAtTime(vc.vib + Math.abs(R.y) * 50, t, 0.05);
+    osc.detune.setTargetAtTime(R.x * 200 + bendT, t, 0.015);
+    lfoGain.gain.setTargetAtTime(vc.vib + Math.abs(R.y) * 50 + (bendT ? Math.abs(tiltNow.y) * 40 : 0), t, 0.05);
     lp.frequency.setTargetAtTime(clamp(vc.cutoff * Math.pow(2, L.x * 1.5), 80, 16000), t, 0.03);
     lp.Q.value = vc.q;
     // the choir's vowels: left stick sideways goes from "oo" to "ah" to "ee"
@@ -625,22 +725,27 @@ header p { margin: 0; color: var(--page-dim); font-size: 15px; line-height: 1.45
       if (b === 'a') state.range = Math.min(3, state.range + 1);
       if (b === 'b') state.echo = Math.round(clamp(state.echo - 0.1, 0, 0.8) * 10) / 10;
       if (b === 'x') state.echo = Math.round(clamp(state.echo + 0.1, 0, 0.8) * 10) / 10;
-      return;
+      if (b === 'l1') { state.drone = (state.drone + 1) % DRONES.length; tanNext = 0; tanStep = 0; }
+      if (b === 'r1') state.harm = (state.harm + 1) % HARMS.length;
+      if (b === 'l2') { state.tilt = (state.tilt + 1) % TILTS.length; tiltBase = null; if (state.tilt && !window.NativeApp && typeof DeviceOrientationEvent !== 'undefined' && DeviceOrientationEvent.requestPermission) DeviceOrientationEvent.requestPermission().catch(() => {}); }
+      if (b === 'r2') { tiltBase = null; flash('Tilt: centred here'); }
+      if (b === 'select') state.tiltFlip = !state.tiltFlip;
+      save(); return;
     }
     if (NOTE_BTNS.includes(b)) { const i = heldNotes.indexOf(b); if (i >= 0) heldNotes.splice(i, 1); heldNotes.push(b); update(); return; }
     switch (b) {
-      case 'l1': state.octave = Math.max(2, state.octave - 1); flash('Octave ' + state.octave); break;
-      case 'r1': state.octave = Math.min(6, state.octave + 1); flash('Octave ' + state.octave); break;
+      case 'l1': state.octave = Math.max(2, state.octave - 1); flash('Octave ' + state.octave); save(); break;
+      case 'r1': state.octave = Math.min(6, state.octave + 1); flash('Octave ' + state.octave); save(); break;
       case 'l2': state.glide = (state.glide + 1) % GLIDES.length; flash('Glide: ' + GLIDES[state.glide].name); break;
       case 'r2': state.snap = (state.snap + 1) % SNAPS.length; flash('Snap to scale: ' + SNAPS[state.snap]); break;
-      case 'select': setVoice(state.voice + 1); break;
+      case 'select': setVoice(state.voice + 1); save(); break;
       case 'start': state.startHeld = true; state.startUsed = false; break;
     }
   }
   function onUp(b) {
     if (b === 'start') {
       state.startHeld = false;
-      if (!state.startUsed) { state.scale = (state.scale + 1) % SCALES.length; flash(`${NAMES[state.root]} ${SCALES[state.scale].name.toLowerCase()}`); }
+      if (!state.startUsed) { state.scale = (state.scale + 1) % SCALES.length; flash(`${NAMES[state.root]} ${SCALES[state.scale].name.toLowerCase()}`); save(); }
       return;
     }
     const i = heldNotes.indexOf(b);
@@ -708,19 +813,29 @@ header p { margin: 0; color: var(--page-dim); font-size: 15px; line-height: 1.45
     let x = W - 18;
     x -= chip(x, 22, 'SNAP ' + SNAPS[state.snap].toUpperCase(), state.snap !== 0) + 6;
     chip(x, 22, 'ECHO ' + Math.round(state.echo * 100) + '%', state.echo > 0);
+    // a second, smaller row for what's on: drone, harmony, tilt
+    let x2 = W - 18;
+    const small = (label) => { g.font = `600 8.5px ${F.body}`; const w = g.measureText(label).width + 12; g.fillStyle = 'rgba(47,163,138,0.35)'; g.strokeStyle = C.jade; roundRect(x2 - w, 48, w, 15, 3); g.fill(); g.stroke(); g.fillStyle = C.cream; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(label, x2 - w / 2, 56); x2 -= w + 5; };
+    if (state.tilt) small('TILT ' + TILTS[state.tilt].toUpperCase() + (tiltRaw ? '' : ' · NO SENSOR'));
+    if (state.harm) small(HARMS[state.harm].toUpperCase());
+    if (state.drone) small(DRONES[state.drone].toUpperCase());
+    g.textAlign = 'left'; g.textBaseline = 'alphabetic';
 
     // the field: a line for every note in range, brighter for the scale, brightest for the key note
     const lo = fieldLow(), hi = lo + state.range * 12, st = steps();
-    for (let m = lo; m <= hi; m++) {
-      const pc = (((m - state.root) % 12) + 12) % 12, inScale = st.includes(pc), isRoot = pc === 0, xx = xFor(m);
-      g.strokeStyle = isRoot ? 'rgba(232,214,166,0.7)' : inScale ? 'rgba(232,214,166,0.28)' : 'rgba(232,214,166,0.07)';
+    for (let m = lo; m <= hi; m++) { const xx = xFor(m); g.strokeStyle = 'rgba(232,214,166,0.07)'; g.lineWidth = 1; g.beginPath(); g.moveTo(xx, FY0); g.lineTo(xx, FY0 + FH); g.stroke(); }
+    let lab = 0;
+    for (let o = -1; o <= state.range + 1; o++) st.forEach((s0, k) => {
+      const m = lo + 12 * o + s0; if (m < lo - 0.01 || m > hi + 0.01) return;
+      const isRoot = k === 0, micro = Math.abs(s0 - Math.round(s0)) > 0.06, xx = xFor(m);
+      g.strokeStyle = isRoot ? 'rgba(232,214,166,0.7)' : micro ? 'rgba(120,214,190,0.45)' : 'rgba(232,214,166,0.28)';
       g.lineWidth = isRoot ? 1.4 : 1;
       g.beginPath(); g.moveTo(xx, FY0); g.lineTo(xx, FY0 + FH); g.stroke();
-      if (inScale && (state.range < 3 || isRoot || m % 2 === 0)) {
-        g.fillStyle = isRoot ? C.champ : C.dim; g.font = `${isRoot ? 600 : 400} 10px ${F.body}`; g.textAlign = 'center';
-        g.fillText(NAMES[((m % 12) + 12) % 12], xx, FY0 - 4);
+      if (state.range < 3 || isRoot || lab++ % 2 === 0) {
+        g.fillStyle = isRoot ? C.champ : micro ? '#8fe0c8' : C.dim; g.font = `${isRoot ? 600 : 400} 10px ${F.body}`; g.textAlign = 'center';
+        g.fillText(noteName(m), xx, FY0 - 4);
       }
-    }
+    });
     g.strokeStyle = 'rgba(232,214,166,0.12)';
     [0.25, 0.5, 0.75].forEach(v => { g.beginPath(); g.moveTo(FX0, yFor(v)); g.lineTo(FX0 + FW, yFor(v)); g.stroke(); });
     g.save(); g.translate(14, FY0 + FH / 2); g.rotate(-Math.PI / 2); g.fillStyle = C.dim; g.font = `400 9px ${F.body}`; g.textAlign = 'center'; g.fillText('LOUDER ↑', 0, 0); g.restore();
@@ -766,16 +881,17 @@ header p { margin: 0; color: var(--page-dim); font-size: 15px; line-height: 1.45
       roundRect(x0, ty, tw, 40, 3); g.fill(); g.stroke();
       g.textAlign = 'center'; g.textBaseline = 'middle';
       g.fillStyle = on ? '#10211c' : C.dim; g.font = `600 9px ${F.body}`; g.fillText(GLYPH[b], x0 + tw / 2, ty + 11);
-      g.fillStyle = on ? '#10211c' : C.champ; g.font = `400 16px ${F.display}`; g.fillText(NAMES[((m % 12) + 12) % 12], x0 + tw / 2, ty + 28);
+      g.fillStyle = on ? '#10211c' : C.champ; g.font = `400 16px ${F.display}`; g.fillText(noteName(m), x0 + tw / 2, ty + 28);
     });
 
     // scale panel (SCALE held)
     if (state.startHeld) {
-      g.fillStyle = 'rgba(10,32,27,0.95)'; roundRect(50, 84, 380, 168, 4); g.fill();
-      g.strokeStyle = C.gold; g.lineWidth = 1.2; g.stroke(); roundRect(55, 89, 370, 158, 2); g.stroke();
-      g.textAlign = 'center'; g.font = `400 20px ${F.display}`; g.fillStyle = C.champ; g.fillText('Scale · Key · Range · Echo', W / 2, 114);
-      [['Scale', '◀ ▶', SCALES[state.scale].name], ['Key', '▼ ▲', NAMES[state.root]], ['Range', 'Y  A', state.range + ' octave' + (state.range > 1 ? 's' : '')], ['Echo', 'B  X', Math.round(state.echo * 100) + '%']].forEach((r, i) => {
-        const y = 146 + i * 26;
+      g.fillStyle = 'rgba(10,32,27,0.96)'; roundRect(50, 40, 380, 268, 4); g.fill();
+      g.strokeStyle = C.gold; g.lineWidth = 1.2; g.stroke(); roundRect(55, 45, 370, 258, 2); g.stroke();
+      g.textAlign = 'center'; g.font = `400 20px ${F.display}`; g.fillStyle = C.champ; g.fillText('Hold SCALE and press', W / 2, 70);
+      [['Scale', '◀ ▶', SCALES[state.scale].name], ['Key', '▼ ▲', NAMES[state.root]], ['Range', 'Y  A', state.range + ' octave' + (state.range > 1 ? 's' : '')], ['Echo', 'B  X', Math.round(state.echo * 100) + '%'],
+        ['Drone', 'L1', DRONES[state.drone]], ['Harmony', 'R1', HARMS[state.harm]], ['Tilt', 'L2', TILTS[state.tilt] + (state.tilt ? (tiltRaw ? '' : ' (no sensor)') : '')], ['Centre tilt', 'R2', 'here'], ['Tilt direction', 'SELECT', state.tiltFlip ? 'flipped' : 'normal']].forEach((r, i) => {
+        const y = 98 + i * 23;
         g.textAlign = 'left'; g.font = `600 13px ${F.body}`; g.fillStyle = C.cream; g.fillText(r[0], 76, y);
         g.fillStyle = C.gold; g.font = `600 12px ${F.body}`; g.fillText(r[1], 180, y);
         g.textAlign = 'right'; g.font = `400 18px ${F.display}`; g.fillStyle = C.champ; g.fillText(r[2], 404, y);
