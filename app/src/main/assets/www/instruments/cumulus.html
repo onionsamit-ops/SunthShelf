@@ -16,7 +16,7 @@
   --body-bg: linear-gradient(165deg, #fdfdff 0%, #dfe7f5 55%, #cbd7ee 100%);
   --body-shadow: inset 0 0.6cqw 1cqw rgba(255,255,255,0.9), inset 0 -1cqw 2cqw rgba(93,127,184,0.18), 0 18px 40px rgba(60,80,120,0.22);
   --bezel-bg: #c4d2ea; --bezel-shadow: inset 0 0.4cqw 1cqw rgba(60,80,120,0.25);
-  --screen-bg: #05030d;
+  --screen-bg: #07080b;
   --sh-bg: linear-gradient(#ffffff, #dbe4f3); --sh-fg: #4a5d82;
   --pad-bg: #ffffff; --pad-fg: #5d7fb8; --pad-shadow: #b5c4df;
   --face-bg: radial-gradient(circle at 38% 32%, #ffffff, #e4ebf7 70%); --face-fg: #5d7fb8; --face-shadow: #b5c4df;
@@ -345,16 +345,18 @@ header p { margin: 0; color: var(--page-dim); font-size: 15px; line-height: 1.45
     <dt>L2 (hold)</dt><dd>Freeze: the cloud stops moving through the sound and keeps sounding after you let go of the notes.</dd>
     <dt>R2 (hold)</dt><dd>Scatter: grains fly everywhere, backwards and out of tune.</dd>
     <dt>L1 / R1</dt><dd>Octave down or up.</dd>
-    <dt>SELECT (tap)</dt><dd>Next sound: Choir, Glass bells, Music box, Rain, Strings, and any you've loaded or sampled.</dd>
-    <dt>SELECT (hold)</dt><dd>Keep holding and press: ◀ ▶ what the grains play (one note, the chord of the note you hold, anywhere in the scale, octaves), ▼ ▲ the look (nebula, sky, sketch), Y load a recording (in the app: any sound file, like your Double Neck or theremin WAVs in Music/SynthShelf), A sample the microphone (again to stop and use it), X dream: the cloud plays itself, wandering through the scale, B shimmer reverb (a reverb that rises an octave), L1 tilt (steer through the sound by tilting the handheld; tip it to spray), R1 centre the tilt.</dd>
+    <dt>SELECT (tap)</dt><dd>Next sound: Choir, Glass bells, Music box, Rain, Strings, Kalimba, Gamelan, Sung ooh, Piano, Organ, Waves, Birds, and any you've loaded or sampled.</dd>
+    <dt>SELECT (hold)</dt><dd>Keep holding and press: ◀ ▶ what the grains play (one note, the chord of the note you hold, anywhere in the scale, octaves), ▼ ▲ the look (pencil on black, pencil on paper), Y load a recording (in the app: any sound file, like your Double Neck or theremin WAVs in Music/SynthShelf), A sample the microphone (again to stop and use it), X dream: the cloud plays itself, wandering through the scale, B shimmer reverb (a reverb that rises an octave), L1 tilt (steer through the sound by tilting the handheld; tip it to spray), R1 centre the tilt, L2 record to WAV (again to stop and save into Music/SynthShelf), R2 rhythm, L3 grain shape, R3 filter sweep.</dd>
+    <dt>L3 (click)</dt><dd>Looper: first click records, second closes the loop and plays it, then each click adds a layer on top (and the next one keeps it).</dd>
+    <dt>R3 (click / hold)</dt><dd>Click to stop or play the loop; hold to clear it.</dd>
     <dt>DRIFT (tap)</dt><dd>Keep the cloud going without holding notes. Tap again to let it fade.</dd>
-    <dt>DRIFT (hold)</dt><dd>Settings: density, scan speed, backwards grains, attack, release, reverb, echo, scale and key. ▲ ▼ choose, ◀ ▶ change, B closes.</dd>
+    <dt>DRIFT (hold)</dt><dd>Settings: density, scan speed, backwards grains, attack, release, reverb, echo, scale and key, plus: blend with a second sound (and how much: grains come from both), rhythm (grains land on the beat: eighths, sixteenths, triplets, 2+2+3, 3+3+2, 2+2+2+3, 3+2+2, dotted, with accents on each group), tempo, grain shape (cloud, soft, pluck, swell, square), filter sweep (slow, medium, fast, or once a bar with the beat), filter, tape (worn or warped: wobble and saturation) and bitcrush. ▲ ▼ choose, ◀ ▶ change, B closes.</dd>
     <dt>Touch</dt><dd>Tap or drag on the sound to move through it; touch the tiles to play notes.</dd>
   </dl>
   <h2>Keyboard and controller</h2>
   <dl class="map">
     <dt>Arrows, J K L I</dt><dd>D-pad and Y B A X.</dd>
-    <dt>Q / E, Z / C</dt><dd>L1 / R1, L2 / R2.</dd>
+    <dt>Q / E, Z / C, X / V</dt><dd>L1 / R1, L2 / R2, L3 / R3.</dd>
     <dt>WASD, TFGH</dt><dd>Left stick, right stick.</dd>
     <dt>N / M</dt><dd>Sound / drift (hold M for settings).</dd>
   </dl>
@@ -495,19 +497,37 @@ header p { margin: 0; color: var(--page-dim); font-size: 15px; line-height: 1.45
     { k: 'echo', name: 'Echo', min: 0, max: 0.8, step: 0.1, fmt: pct },
     { k: 'scale', name: 'Scale', opts: SCALES.map(s => s.name) },
     { k: 'root', name: 'Key', min: 0, max: 11, step: 1, fmt: v => NAMES[v], wrap: true },
+    { k: 'blend', name: 'Blend with', dyn: () => ['nothing'].concat(sources.map(x => x.name)) },
+    { k: 'blendMix', name: 'Blend amount', min: 0, max: 1, step: 0.1, fmt: pct },
+    { k: 'rhythm', name: 'Rhythm', opts: [] },
+    { k: 'tempo', name: 'Tempo', min: 50, max: 200, step: 2, fmt: v => v + ' bpm' },
+    { k: 'shape', name: 'Grain shape', opts: [] },
+    { k: 'sweep', name: 'Filter sweep', opts: [] },
+    { k: 'bright', name: 'Filter', min: 0, max: 1, step: 0.05, fmt: v => v >= 1 ? 'open' : pct(v) },
+    { k: 'tape', name: 'Tape', opts: ['off', 'worn', 'warped'] },
+    { k: 'crush', name: 'Bitcrush', opts: ['off', '12-bit', '8-bit', '5-bit', '3-bit'] },
   ];
+  // rhythms: grains land on a beat; groups get an accent on their first pulse (so 2+2+3 is ONE-two ONE-two ONE-two-three)
+  const RHY = [{ name: 'off' }, { name: 'eighths', unit: 1 / 2, groups: [2, 2] }, { name: 'sixteenths', unit: 1 / 4, groups: [4, 4, 4, 4] }, { name: 'triplets', unit: 1 / 3, groups: [3, 3] },
+    { name: '2+2+3', unit: 1 / 2, groups: [2, 2, 3] }, { name: '3+3+2', unit: 1 / 2, groups: [3, 3, 2] }, { name: '2+2+2+3', unit: 1 / 2, groups: [2, 2, 2, 3] }, { name: '3+2+2', unit: 1 / 2, groups: [3, 2, 2] }, { name: 'dotted', unit: 3 / 4, groups: [1, 1, 1, 1] }];
+  const SHAPES = ['cloud', 'soft', 'pluck', 'swell', 'square'];
+  const SWEEPS = ['off', 'slow', 'medium', 'fast', 'with the beat'];
+  SET.find(x => x.k === 'rhythm').opts = RHY.map(r => r.name);
+  SET.find(x => x.k === 'shape').opts = SHAPES;
+  SET.find(x => x.k === 'sweep').opts = SWEEPS;
   const GPITCH = ['one note', 'chord', 'scale', 'octaves'];
   const SHIMMERS = ['off', 'some', 'lots'];
-  const LOOKS = ['nebula', 'sky', 'sketch'];
+  const LOOKS = ['pencil on black', 'pencil on paper'];
   const TILTS = ['off', 'steer', 'steer + spray'];
-  const S = { density: 28, scan: 0.1, reverse: 0.1, attack: 0.3, release: 1.5, verb: 0.5, echo: 0.2, scale: 0, root: 0, octave: 0, gpitch: 0, shimmer: 1, look: 0, tilt: 0 };
+  const S = { density: 28, scan: 0.1, reverse: 0.1, attack: 0.3, release: 1.5, verb: 0.5, echo: 0.2, scale: 0, root: 0, octave: 0, gpitch: 0, shimmer: 1, look: 0, tilt: 0, blend: 0, blendMix: 0.5, rhythm: 0, tempo: 96, shape: 0, sweep: 0, bright: 1, tape: 0, crush: 0 };
   try { Object.assign(S, JSON.parse(localStorage.getItem('cumulus-settings') || '{}')); } catch (_) {}
+  if (!(S.look < LOOKS.length)) S.look = 0;
   const saveS = () => { try { localStorage.setItem('cumulus-settings', JSON.stringify(S)); } catch (_) {} };
   const state = { started: false, toast: '', toastUntil: 0, page: false, cursor: 0, startHeld: false, startAt: 0, used: false, drift: false, dream: false, selHeld: false, selAt: 0, selUsed: false, mic: null };
   function flash(m) { state.toast = m; state.toastUntil = performance.now() + 1300; }
 
   // ---------------------------------------------------------------- audio
-  let ctx = null, bus, verbGain, echoSend, analyser, shimSend, outNode;
+  let ctx = null, bus, verbGain, echoSend, analyser, shimSend, outNode, pre, liveNode, master, loopOut, fx = {};
   const sources = [];
   let src = 0;
   function ensureAudio() {
@@ -516,6 +536,19 @@ header p { margin: 0; color: var(--page-dim); font-size: 15px; line-height: 1.45
     if (!AC) { flash('Audio not supported'); return; }
     ctx = new AC({ latencyHint: 'interactive' });
     bus = ctx.createGain(); bus.gain.value = 1.4;
+    // the colour chain the grains go through first
+    pre = ctx.createGain();
+    fx.lp = ctx.createBiquadFilter(); fx.lp.type = 'lowpass'; fx.lp.frequency.value = 18000;
+    fx.sw = ctx.createOscillator(); fx.sw.type = 'sine'; fx.sw.frequency.value = 0.1; fx.swG = ctx.createGain(); fx.swG.gain.value = 0; fx.sw.connect(fx.swG); fx.swG.connect(fx.lp.detune); fx.sw.start();
+    fx.tape = ctx.createDelay(0.2); fx.tape.delayTime.value = 0.02;
+    fx.wow = ctx.createOscillator(); fx.wow.frequency.value = 0.55; fx.wowG = ctx.createGain(); fx.wowG.gain.value = 0; fx.wow.connect(fx.wowG); fx.wowG.connect(fx.tape.delayTime); fx.wow.start();
+    fx.flut = ctx.createOscillator(); fx.flut.frequency.value = 6.3; fx.flutG = ctx.createGain(); fx.flutG.gain.value = 0; fx.flut.connect(fx.flutG); fx.flutG.connect(fx.tape.delayTime); fx.flut.start();
+    const sat = ctx.createWaveShaper(), sc = new Float32Array(1025); for (let i = 0; i < 1025; i++) { const x = i / 512 - 1; sc[i] = Math.tanh(x * 2.2) / Math.tanh(2.2); } sat.curve = sc;
+    const tlp = ctx.createBiquadFilter(); tlp.type = 'lowpass'; tlp.frequency.value = 7000;
+    fx.tapeDry = ctx.createGain(); fx.tapeWet = ctx.createGain(); fx.tapeWet.gain.value = 0;
+    const X = ctx.createGain(); fx.crushDry = ctx.createGain(); fx.crushWet = ctx.createGain(); fx.crushWet.gain.value = 0; fx.crusher = ctx.createWaveShaper();
+    pre.connect(fx.lp); fx.lp.connect(fx.tape); fx.tape.connect(fx.tapeDry); fx.tapeDry.connect(X); fx.tape.connect(sat); sat.connect(tlp); tlp.connect(fx.tapeWet); fx.tapeWet.connect(X);
+    X.connect(fx.crushDry); fx.crushDry.connect(bus); X.connect(fx.crusher); fx.crusher.connect(fx.crushWet); fx.crushWet.connect(bus);
     const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 4;
     analyser = ctx.createAnalyser(); analyser.fftSize = 512;
     const conv = ctx.createConvolver(), len = Math.floor(ctx.sampleRate * 4), ir = ctx.createBuffer(2, len, ctx.sampleRate);
@@ -526,7 +559,8 @@ header p { margin: 0; color: var(--page-dim); font-size: 15px; line-height: 1.45
     const damp = ctx.createBiquadFilter(); damp.type = 'lowpass'; damp.frequency.value = 3000;
     bus.connect(comp); bus.connect(conv); conv.connect(verbGain); verbGain.connect(comp);
     bus.connect(echoSend); echoSend.connect(dl); dl.connect(damp); damp.connect(fb); fb.connect(dl); damp.connect(comp);
-    comp.connect(analyser); analyser.connect(ctx.destination); outNode = comp;
+    master = ctx.createGain(); loopOut = ctx.createGain(); loopOut.gain.value = 0.9; loopOut.connect(master);
+    comp.connect(master); master.connect(analyser); analyser.connect(ctx.destination); outNode = master; liveNode = comp;
     // shimmer: grains go into a pitch shifter (an octave up) and a long reverb whose tail goes round the shifter again
     shimSend = ctx.createGain(); shimSend.gain.value = 0;
     const shift = octaveUp(), sconv = ctx.createConvolver(), slen = Math.floor(ctx.sampleRate * 5), sir = ctx.createBuffer(2, slen, ctx.sampleRate);
@@ -540,7 +574,22 @@ header p { margin: 0; color: var(--page-dim); font-size: 15px; line-height: 1.45
     makeSources().then(() => { setSource(0, true); flash('Ready'); }).catch(e => { console.error(e); flash('Could not make sounds'); });
     setInterval(schedule, 15);
   }
-  function applyFx() { if (!ctx) return; verbGain.gain.setTargetAtTime(S.verb * 0.7, ctx.currentTime, 0.1); echoSend.gain.setTargetAtTime(S.echo, ctx.currentTime, 0.1); shimSend.gain.setTargetAtTime([0, 0.35, 0.8][S.shimmer], ctx.currentTime, 0.1); }
+  function applyFx() { if (!ctx) return; verbGain.gain.setTargetAtTime(S.verb * 0.7, ctx.currentTime, 0.1); echoSend.gain.setTargetAtTime(S.echo, ctx.currentTime, 0.1); shimSend.gain.setTargetAtTime([0, 0.35, 0.8][S.shimmer], ctx.currentTime, 0.1); applyColour(); }
+  let crushWas = -1;
+  function applyColour() {
+    const t = ctx.currentTime, sw = SWEEPS[S.sweep];
+    fx.lp.frequency.setTargetAtTime(300 * Math.pow(60, S.bright), t, 0.08);
+    fx.lp.Q.setTargetAtTime(sw === 'off' ? 0.7 : 5, t, 0.1);
+    fx.sw.frequency.setTargetAtTime({ off: 0.1, slow: 0.04, medium: 0.15, fast: 0.6, 'with the beat': S.tempo / 60 / 4 }[sw], t, 0.1);
+    fx.swG.gain.setTargetAtTime(sw === 'off' ? 0 : 2600, t, 0.1);
+    fx.wowG.gain.setTargetAtTime([0, 0.0025, 0.007][S.tape], t, 0.1); fx.flutG.gain.setTargetAtTime([0, 0.00025, 0.0006][S.tape], t, 0.1);
+    fx.tapeWet.gain.setTargetAtTime(S.tape ? 0.8 : 0, t, 0.05); fx.tapeDry.gain.setTargetAtTime(S.tape ? 0.2 : 1, t, 0.05);
+    if (crushWas !== S.crush) {
+      crushWas = S.crush; const bits = [0, 12, 8, 5, 3][S.crush];
+      if (bits) { const steps = Math.pow(2, bits - 1), c = new Float32Array(16385); for (let i = 0; i < c.length; i++) { const x = i / 8192 - 1; c[i] = Math.round(x * steps) / steps; } fx.crusher.curve = c; }
+    }
+    fx.crushWet.gain.setTargetAtTime(S.crush ? 0.9 : 0, t, 0.05); fx.crushDry.gain.setTargetAtTime(S.crush ? 0 : 1, t, 0.05);
+  }
   // an octave-up pitch shifter: two delay lines whose delay shrinks at the speed of sound itself, crossfaded so the jumps never show
   function octaveUp() {
     const inp = ctx.createGain(), out = ctx.createGain(), win = 0.07, t0 = ctx.currentTime + 0.05;
@@ -611,6 +660,52 @@ header p { margin: 0; color: var(--page-dim); font-size: 15px; line-height: 1.45
         }));
       });
     })]);
+    list.push(['Kalimba', await off(oc => {
+      const mel = [60, 64, 67, 72, 69, 67, 64, 62, 60, 67, 72, 76, 74, 72, 67, 64];
+      mel.forEach((m, k) => { const t = k * 0.3 + (k % 2 ? 0.04 : 0);
+        [[1, 0.3, 1.6], [5.4, 0.05, 0.15], [9.1, 0.025, 0.06]].forEach(([h, a, r]) => { const o = oc.createOscillator(); o.frequency.value = f(m) * h; const e = env(oc, t, 0.002, 0, r, a); o.connect(e); e.connect(oc.destination); o.start(t); o.stop(t + r + 0.1); });
+        const thump = oc.createOscillator(); thump.frequency.setValueAtTime(f(m) / 2, t); const te = env(oc, t, 0.001, 0, 0.05, 0.12); thump.connect(te); te.connect(oc.destination); thump.start(t); thump.stop(t + 0.1); });
+    })]);
+    list.push(['Gamelan', await off(oc => {
+      const sl = [60, 62, 64, 67, 69, 72];
+      for (let k = 0; k < 10; k++) { const t = k * 0.5, m = sl[[0, 2, 1, 3, 2, 4, 3, 5, 4, 0][k]];
+        [[1, 0.2, 3], [2.76, 0.08, 1.2], [5.4, 0.05, 0.6], [8.93, 0.03, 0.3]].forEach(([h, a, r]) => [0, 5].forEach(beat => { const o = oc.createOscillator(); o.frequency.value = f(m) * h + beat * h * 0.5; const e = env(oc, t, 0.004, 0, r, a / 2); o.connect(e); e.connect(oc.destination); o.start(t); o.stop(t + r + 0.2); })); }
+    })]);
+    list.push(['Sung ooh', await off(oc => {
+      [[48, 60, 64, 67], [53, 60, 65, 69]].forEach((ch, k) => ch.forEach((m, v) => {
+        const t = k * 2.5, o = oc.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f(m);
+        const lfo = oc.createOscillator(); lfo.frequency.value = 5 + v * 0.3; const lg = oc.createGain(); lg.gain.value = 8; lfo.connect(lg); lg.connect(o.detune);
+        const mix = oc.createGain(); mix.gain.value = 0.1;
+        [[300, 1.8], [870, 0.5], [2250, 0.12]].forEach(([fq, gn]) => { const b = oc.createBiquadFilter(); b.type = 'bandpass'; b.frequency.value = fq; b.Q.value = 8; const gg = oc.createGain(); gg.gain.value = gn; o.connect(b); b.connect(gg); gg.connect(mix); });
+        const e = env(oc, t, 0.5, 1.4, 0.6, 1); mix.connect(e); e.connect(oc.destination); o.start(t); lfo.start(t); o.stop(t + 2.6); lfo.stop(t + 2.6);
+      }));
+    })]);
+    list.push(['Piano', await off(oc => {
+      [[48, 64, 67, 72], [45, 64, 69, 72], [41, 65, 69, 72], [43, 62, 67, 71]].forEach((ch, k) => ch.forEach((m, v) => {
+        const t = k * 1.25 + v * 0.03;
+        for (let h = 1; h <= 6; h++) { const o = oc.createOscillator(); o.frequency.value = f(m) * h * Math.sqrt(1 + 0.0004 * h * h); const e = env(oc, t, 0.003, 0, 2.4 / h, 0.14 / h / (m > 60 ? 1.3 : 1)); o.connect(e); e.connect(oc.destination); o.start(t); o.stop(t + 2.6); }
+      }));
+    })]);
+    list.push(['Organ', await off(oc => {
+      const trem = oc.createOscillator(); trem.frequency.value = 6.2; const tg = oc.createGain(); tg.gain.value = 0.25; trem.connect(tg); trem.start();
+      const out = oc.createGain(); out.gain.value = 0.75; tg.connect(out.gain); out.connect(oc.destination);
+      [[48, 60, 64, 67], [53, 60, 65, 69]].forEach((ch, k) => ch.forEach(m => [[0.5, 0.5], [1, 0.6], [2, 0.4], [3, 0.3], [4, 0.2]].forEach(([h, a]) => {
+        const t = k * 2.5, o = oc.createOscillator(); o.frequency.value = f(m) * h; const e = env(oc, t, 0.02, 2.3, 0.1, a * 0.045); o.connect(e); e.connect(out); o.start(t); o.stop(t + 2.5);
+      })));
+    })]);
+    list.push(['Waves', await off(oc => {
+      const n = noise(oc), lp = oc.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 500; const g = oc.createGain(); g.gain.value = 0;
+      [0, 2.5].forEach(t => { g.gain.linearRampToValueAtTime(0.05, t + 0.1); g.gain.linearRampToValueAtTime(0.5, t + 1.3); g.gain.linearRampToValueAtTime(0.08, t + 2.5); lp.frequency.linearRampToValueAtTime(400, t + 0.1); lp.frequency.linearRampToValueAtTime(3000, t + 1.3); lp.frequency.linearRampToValueAtTime(500, t + 2.5); });
+      n.connect(lp); lp.connect(g); g.connect(oc.destination); n.start();
+    })]);
+    list.push(['Birds', await off(oc => {
+      for (let k = 0; k < 26; k++) {
+        const t = Math.random() * (secs - 0.4), base = f([84, 88, 91, 96][Math.floor(Math.random() * 4)]), o = oc.createOscillator(), md = oc.createOscillator(), mg = oc.createGain();
+        o.frequency.setValueAtTime(base, t); o.frequency.exponentialRampToValueAtTime(base * (Math.random() < 0.5 ? 1.5 : 0.7), t + 0.12);
+        md.frequency.value = 30 + Math.random() * 40; mg.gain.value = base * 0.08; md.connect(mg); mg.connect(o.frequency);
+        const e = env(oc, t, 0.01, 0.05, 0.08, 0.1); o.connect(e); e.connect(oc.destination); o.start(t); md.start(t); o.stop(t + 0.3); md.stop(t + 0.3);
+      }
+    })]);
     list.forEach(([name, buf]) => sources.push(prep(name, buf)));
   }
   function prep(name, buf) {
@@ -635,8 +730,20 @@ header p { margin: 0; color: var(--page-dim); font-size: 15px; line-height: 1.45
     c.midi = midi; c.deg = deg; c.target = 1;
   }
   function cloudOff(key) { const c = clouds.find(c => c.key === key); if (c && !H.isDown('l2') && !state.drift) c.target = 0; }
-  function grain(t, c) {
-    const s0 = sources[src]; if (!s0) return;
+  const HANN = Array.from({ length: 33 }, (_, i) => Math.sin(Math.PI * i / 32) ** 2);
+  function shapeGain(g, t, size, amp) {
+    amp = Math.max(amp, 1e-5); const sh = SHAPES[S.shape];
+    g.gain.setValueAtTime(0, t);
+    if (sh === 'soft') { const c = new Float32Array(33); for (let i = 0; i < 33; i++) c[i] = HANN[i] * amp; g.gain.setValueCurveAtTime(c, t, size); }
+    else if (sh === 'pluck') { g.gain.linearRampToValueAtTime(amp * 1.4, t + 0.003); g.gain.exponentialRampToValueAtTime(amp * 0.02, t + size); g.gain.linearRampToValueAtTime(0, t + size + 0.01); }
+    else if (sh === 'swell') { g.gain.linearRampToValueAtTime(amp, t + size * 0.9); g.gain.linearRampToValueAtTime(0, t + size); }
+    else if (sh === 'square') { g.gain.linearRampToValueAtTime(amp * 0.8, t + 0.002); g.gain.setValueAtTime(amp * 0.8, t + size - 0.003); g.gain.linearRampToValueAtTime(0, t + size); }
+    else { g.gain.linearRampToValueAtTime(amp, t + size * 0.4); g.gain.linearRampToValueAtTime(amp, t + size * 0.6); g.gain.linearRampToValueAtTime(0, t + size); }
+  }
+  function grain(t, c, acc) {
+    const sb = S.blend > 0 && sources[S.blend - 1] && S.blend - 1 !== src ? sources[S.blend - 1] : null;
+    const fromB = sb && Math.random() < S.blendMix;
+    const s0 = fromB ? sb : sources[src]; if (!s0) return;
     const L = H.sticks.L.v, R = H.sticks.R.v, scatter = H.isDown('r2');
     const size = clamp(0.06 * Math.pow(8, R.y), 0.012, 0.6);
     const spray = scatter ? 1 : Math.max(0, L.y) * 0.6 + 0.02 + tiltSpray;
@@ -652,14 +759,14 @@ header p { margin: 0; color: var(--page-dim); font-size: 15px; line-height: 1.45
     if (scatter) semis += (Math.random() * 2 - 1) * 7;
     const rate = Math.pow(2, semis / 12);
     const offset = back ? (1 - p) * (dur - size * rate) : p * (dur - size * rate);
-    const n = Math.max(1, S.density * size), amp = c.level * 0.55 / Math.sqrt(n) * s0.norm;
+    const n = Math.max(1, S.density * size), amp = acc ? c.level * 0.42 * acc * s0.norm : c.level * 0.55 / Math.sqrt(n) * s0.norm;
     const b = ctx.createBufferSource(); b.buffer = back ? s0.rev : s0.buf; b.playbackRate.value = rate;
-    const g = ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(amp, t + size * 0.4); g.gain.linearRampToValueAtTime(amp, t + size * 0.6); g.gain.linearRampToValueAtTime(0, t + size);
+    const g = ctx.createGain(); shapeGain(g, t, size, amp);
     const pan = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
     b.connect(g);
-    if (pan) { pan.pan.value = (Math.random() * 2 - 1) * 0.7; g.connect(pan); pan.connect(bus); } else g.connect(bus);
+    if (pan) { pan.pan.value = (Math.random() * 2 - 1) * 0.7; g.connect(pan); pan.connect(pre); } else g.connect(pre);
     b.start(t, Math.max(0, offset), size * rate + 0.01); b.stop(t + size + 0.02);
-    grains.push({ t, x: p, size, semis, back, life: 0.8 + size * 2 });
+    grains.push({ t, x: p, size, semis, back, life: 0.8 + size * 2, b: fromB, acc });
     if (grains.length > 260) grains.shift();
   }
   let lastTick = 0;
@@ -680,15 +787,98 @@ header p { margin: 0; color: var(--page-dim); font-size: 15px; line-height: 1.45
       c.level = c.target > c.level ? Math.min(c.target, c.level + k) : Math.max(c.target, c.level - k);
       if (c.level <= 0.001 && c.target === 0) { clouds.splice(i, 1); continue; }
       if (c.next < now) c.next = now;
+      if (S.rhythm) continue;
       while (c.next < now + 0.1) {
         grain(c.next, c);
         const dens = H.isDown('r2') ? S.density * 1.8 : S.density;
         c.next += (1 / dens) * (0.7 + Math.random() * 0.6);
       }
     }
+    if (S.rhythm) {
+      const r = RHY[S.rhythm], acc = accents(r), pulse = 60 / S.tempo * r.unit;
+      if (beat.next < now) { beat.next = now + 0.02; beat.i = 0; }
+      while (beat.next < now + 0.1) {
+        const a = acc[beat.i % acc.length];
+        clouds.forEach(c => { if (c.level > 0.02) { grain(beat.next, c, a); if (H.isDown('r2') || (GPITCH[S.gpitch] !== 'one note' && a > 0.7)) grain(beat.next, c, a * 0.6); } });
+        beat.shown = { i: beat.i % acc.length, t: beat.next };
+        beat.i++; beat.next += pulse;
+      }
+    }
+  }
+  const beat = { next: 0, i: 0, shown: null };
+  function accents(r) { const a = []; r.groups.forEach((n, gi) => { for (let k = 0; k < n; k++) a.push(k ? 0.5 : gi ? 0.8 : 1); }); return a; }
+
+  // ---------------------------------------------------------------- the looper: L3 records / closes / adds layers, R3 plays / stops, hold R3 to clear
+  const loop = { mode: 'empty', buf: null, src: null, start: 0, rec: [], recLen: 0, add: null, addPos: 0, node: null };
+  function tapLoopIn() {
+    if (loop.node) return;
+    const sp = ctx.createScriptProcessor(2048, 2, 2), mute = ctx.createGain(); mute.gain.value = 0;
+    sp.onaudioprocess = e => {
+      const a = e.inputBuffer.getChannelData(0), b = e.inputBuffer.getChannelData(1);
+      if (loop.mode === 'rec') { loop.rec.push([new Float32Array(a), new Float32Array(b)]); loop.recLen += a.length; if (loop.recLen > ctx.sampleRate * 60) closeLoop(); }
+      if (loop.mode === 'over' && loop.add) { const L = loop.add[0], Rr = loop.add[1], n = L.length; for (let i = 0; i < a.length; i++) { const j = (loop.addPos + i) % n; L[j] += a[i]; Rr[j] += b[i]; } loop.addPos = (loop.addPos + a.length) % n; }
+    };
+    liveNode.connect(sp); sp.connect(mute); mute.connect(ctx.destination); loop.node = sp;
+  }
+  function playLoop(offset = 0) {
+    if (loop.src) { try { loop.src.stop(); } catch (_) {} }
+    const s1 = ctx.createBufferSource(); s1.buffer = loop.buf; s1.loop = true; s1.connect(loopOut);
+    s1.start(ctx.currentTime + 0.01, offset % loop.buf.duration); loop.src = s1; loop.start = ctx.currentTime + 0.01 - offset;
+  }
+  function closeLoop() {
+    const n = loop.recLen; if (n < ctx.sampleRate * 0.25) { loop.mode = 'empty'; loop.rec = []; flash('Too short'); return; }
+    const buf = ctx.createBuffer(2, n, ctx.sampleRate); let o = 0;
+    loop.rec.forEach(([a, b]) => { buf.getChannelData(0).set(a.subarray(0, Math.min(a.length, n - o)), o); buf.getChannelData(1).set(b.subarray(0, Math.min(b.length, n - o)), o); o += a.length; });
+    loop.rec = []; loop.buf = buf; loop.mode = 'play'; playLoop(0); flash('Loop: ' + buf.duration.toFixed(1) + ' s');
+  }
+  function loopButton() {
+    if (!ctx) return; tapLoopIn();
+    if (loop.mode === 'empty') { loop.mode = 'rec'; loop.rec = []; loop.recLen = 0; flash('Looper: recording'); return; }
+    if (loop.mode === 'rec') { closeLoop(); return; }
+    if (loop.mode === 'play' || loop.mode === 'stopped') {
+      if (loop.mode === 'stopped') playLoop(0);
+      const n = loop.buf.length; loop.add = [new Float32Array(n), new Float32Array(n)]; loop.addPos = Math.floor(((ctx.currentTime - loop.start) % loop.buf.duration) * ctx.sampleRate) % n;
+      loop.mode = 'over'; flash('Looper: adding a layer'); return;
+    }
+    if (loop.mode === 'over') {
+      const nb = ctx.createBuffer(2, loop.buf.length, ctx.sampleRate);
+      for (let c = 0; c < 2; c++) { const d = nb.getChannelData(c), o = loop.buf.getChannelData(c), a = loop.add[c]; for (let i = 0; i < d.length; i++) d[i] = o[i] * 0.92 + a[i]; }
+      const pos = (ctx.currentTime - loop.start) % loop.buf.duration; loop.buf = nb; loop.add = null; loop.mode = 'play'; playLoop(pos); flash('Layer added');
+    }
+  }
+  function loopPlayStop() {
+    if (!loop.buf) return;
+    if (loop.mode === 'play' || loop.mode === 'over') { try { loop.src.stop(); } catch (_) {} loop.mode = 'stopped'; loop.add = null; flash('Loop stopped'); }
+    else { playLoop(0); loop.mode = 'play'; flash('Loop playing'); }
+  }
+  function loopClear() { if (loop.src) { try { loop.src.stop(); } catch (_) {} } Object.assign(loop, { mode: 'empty', buf: null, src: null, rec: [], add: null }); flash('Loop cleared'); }
+
+  // ---------------------------------------------------------------- record to WAV (SELECT + L2): the app saves to Music/SynthShelf
+  const rec = { on: false, L: [], R: [], len: 0, t0: 0, node: null };
+  function recStart() {
+    if (!ctx || !outNode) return;
+    const sp = ctx.createScriptProcessor(4096, 2, 2), mute = ctx.createGain(); mute.gain.value = 0;
+    Object.assign(rec, { on: true, L: [], R: [], len: 0, t0: performance.now(), node: sp });
+    sp.onaudioprocess = e => { if (!rec.on) return; rec.L.push(new Float32Array(e.inputBuffer.getChannelData(0))); rec.R.push(new Float32Array(e.inputBuffer.getChannelData(1))); rec.len += e.inputBuffer.length; if (rec.len > ctx.sampleRate * 300) recStop(); };
+    outNode.connect(sp); sp.connect(mute); mute.connect(ctx.destination); flash('Recording');
+  }
+  function recStop() {
+    if (!rec.on) return; rec.on = false;
+    try { outNode.disconnect(rec.node); rec.node.disconnect(); } catch (_) {}
+    const n = rec.len, sr = ctx.sampleRate, buf = new ArrayBuffer(44 + n * 4), v = new DataView(buf), w = (o, x) => { for (let i = 0; i < x.length; i++) v.setUint8(o + i, x.charCodeAt(i)); };
+    w(0, 'RIFF'); v.setUint32(4, 36 + n * 4, true); w(8, 'WAVE'); w(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 2, true); v.setUint32(24, sr, true); v.setUint32(28, sr * 4, true); v.setUint16(32, 4, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, n * 4, true);
+    let o = 44; rec.L.forEach((a, j) => { const b = rec.R[j]; for (let i = 0; i < a.length; i++) { v.setInt16(o, clamp(a[i], -1, 1) * 32767, true); v.setInt16(o + 2, clamp(b[i], -1, 1) * 32767, true); o += 4; } });
+    rec.L = []; rec.R = [];
+    const d = new Date(), p2 = x => String(x).padStart(2, '0'), name = `Cumulus ${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())} ${p2(d.getHours())}.${p2(d.getMinutes())}.${p2(d.getSeconds())}.wav`;
+    const bytes = new Uint8Array(buf), app = window.NativeApp;
+    if (app && app.recBegin && app.recBegin(name)) {
+      for (let i = 0; i < bytes.length; i += 0x60000) { let bin = ''; const part = bytes.subarray(i, i + 0x60000); for (let j = 0; j < part.length; j += 0x8000) bin += String.fromCharCode.apply(null, part.subarray(j, j + 0x8000)); app.recChunk(btoa(bin)); }
+      flash('Saved to ' + app.recEnd());
+    } else { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([buf], { type: 'audio/wav' })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); flash('Saved ' + Math.round(n / sr) + ' s'); }
   }
 
   // ---------------------------------------------------------------- buttons
+  let r3At = 0;
   const held = [];
   function onDown(b) {
     first();
@@ -701,6 +891,8 @@ header p { margin: 0; color: var(--page-dim); font-size: 15px; line-height: 1.45
     if (b === 'r1') { S.octave = Math.min(2, S.octave + 1); saveS(); flash('Octave ' + (S.octave > 0 ? '+' : '') + S.octave); }
     if (b === 'start') { state.startHeld = true; state.startAt = performance.now(); state.used = false; }
     if (b === 'l2') flash('Frozen');
+    if (b === 'l3') loopButton();
+    if (b === 'r3') r3At = performance.now();
   }
   function onUp(b) {
     if (b === 'select') { const tap = state.selHeld && !state.selUsed; state.selHeld = false; if (tap) setSource(src + 1); return; }
@@ -713,6 +905,7 @@ header p { margin: 0; color: var(--page-dim); font-size: 15px; line-height: 1.45
       }
       return;
     }
+    if (b === 'r3') { if (performance.now() - r3At > 600) loopClear(); else loopPlayStop(); return; }
     if (b === 'l2' && !state.drift) clouds.forEach(c => { if (!held.includes(c.key) && c.key !== 'tile') c.target = 0; });
     const i = held.indexOf(b); if (i >= 0) { held.splice(i, 1); cloudOff(b); }
   }
@@ -725,7 +918,8 @@ header p { margin: 0; color: var(--page-dim); font-size: 15px; line-height: 1.45
   }
   function change(row, dir) {
     const s = SET[row];
-    if (s.opts) S[s.k] = mod(S[s.k] + dir, s.opts.length);
+    if (s.dyn) S[s.k] = mod(S[s.k] + dir, s.dyn().length);
+    else if (s.opts) S[s.k] = mod(S[s.k] + dir, s.opts.length);
     else { const v = Math.round((S[s.k] + dir * s.step) * 100) / 100; S[s.k] = s.wrap ? (v > s.max ? s.min : v < s.min ? s.max : v) : clamp(v, s.min, s.max); }
     applyFx(); saveS();
   }
@@ -738,6 +932,10 @@ header p { margin: 0; color: var(--page-dim); font-size: 15px; line-height: 1.45
     if (b === 'b') { S.shimmer = (S.shimmer + 1) % SHIMMERS.length; applyFx(); flash('Shimmer: ' + SHIMMERS[S.shimmer]); }
     if (b === 'l1') { S.tilt = (S.tilt + 1) % TILTS.length; tiltBase = null; flash('Tilt: ' + TILTS[S.tilt]); }
     if (b === 'r1') { tiltBase = null; flash('Tilt: centred here'); }
+    if (b === 'l2') rec.on ? recStop() : recStart();
+    if (b === 'r2') { S.rhythm = (S.rhythm + 1) % RHY.length; flash('Rhythm: ' + RHY[S.rhythm].name); }
+    if (b === 'l3') { S.shape = (S.shape + 1) % SHAPES.length; flash('Grain shape: ' + SHAPES[S.shape]); }
+    if (b === 'r3') { S.sweep = (S.sweep + 1) % SWEEPS.length; applyFx(); flash('Filter sweep: ' + SWEEPS[S.sweep]); }
     saveS();
   }
   // tilt: the app's gravity sensor, or a phone browser's orientation
@@ -840,17 +1038,19 @@ header p { margin: 0; color: var(--page-dim); font-size: 15px; line-height: 1.45
   const LOOK = {
     nebula: { text: '#f3eaff', sub: '#b9a7e6', accent: '#ff8fc7', chip: '#ff8fc7', chipText: '#1a0f2e', tileOff: 'rgba(255,255,255,0.06)', tileOn: '#ff8fc7', tileText: '#f3eaff', tileOnText: '#1a0f2e', glyph: '#9d8cc9', band: 'rgba(255,255,255,0.04)', wave: '#8ad6ff', mark: '#ff8fc7', frozen: '#8ad6ff', panel: 'rgba(16,10,34,0.96)', panelEdge: '#6c58a8', toast: 'rgba(16,10,34,0.92)' },
     sky: { text: '#2c3a55', sub: '#4a5d82', accent: '#f08a6c', chip: '#f08a6c', chipText: '#fff', tileOff: 'rgba(255,255,255,0.7)', tileOn: '#f08a6c', tileText: '#2c3a55', tileOnText: '#fff', glyph: '#8a97b2', band: 'rgba(255,255,255,0.5)', wave: '#5d7fb8', mark: '#f08a6c', frozen: '#5d7fb8', panel: 'rgba(247,249,253,0.96)', panelEdge: '#c9d5ea', toast: 'rgba(255,255,255,0.92)' },
-    sketch: { text: '#ecf0f8', sub: 'rgba(236,240,248,0.6)', accent: '#ffd166', chip: '#ffd166', chipText: '#000', tileOff: 'rgba(0,0,0,0)', tileOn: '#ffd166', tileText: '#ecf0f8', tileOnText: '#000', glyph: 'rgba(236,240,248,0.5)', band: 'rgba(0,0,0,0)', wave: 'rgba(236,240,248,0.75)', mark: '#ffd166', frozen: '#8ad6ff', panel: 'rgba(6,8,10,0.97)', panelEdge: 'rgba(236,240,248,0.6)', toast: 'rgba(6,8,10,0.94)' },
+    'pencil on paper': { ink: '42,38,32', hi: '209,73,91', text: '#2a2620', sub: 'rgba(42,38,32,0.62)', accent: '#c8324a', chip: '#c8324a', chipText: '#fff', tileOff: 'rgba(0,0,0,0)', tileOn: '#c8324a', tileText: '#2a2620', tileOnText: '#fff', glyph: 'rgba(42,38,32,0.5)', band: 'rgba(0,0,0,0)', wave: 'rgba(42,38,32,0.78)', mark: '#c8324a', frozen: '#2b6cb0', panel: 'rgba(242,237,226,0.97)', panelEdge: 'rgba(42,38,32,0.6)', toast: 'rgba(242,237,226,0.95)' },
+    'pencil on black': { ink: '236,240,248', hi: '255,209,102', text: '#ecf0f8', sub: 'rgba(236,240,248,0.6)', accent: '#ffd166', chip: '#ffd166', chipText: '#000', tileOff: 'rgba(0,0,0,0)', tileOn: '#ffd166', tileText: '#ecf0f8', tileOnText: '#000', glyph: 'rgba(236,240,248,0.5)', band: 'rgba(0,0,0,0)', wave: 'rgba(236,240,248,0.75)', mark: '#ffd166', frozen: '#8ad6ff', panel: 'rgba(6,8,10,0.97)', panelEdge: 'rgba(236,240,248,0.6)', toast: 'rgba(6,8,10,0.94)' },
   };
   const stars = Array.from({ length: 70 }, () => ({ x: Math.random() * W, y: Math.random() * HH, r: 0.3 + Math.random() * 1.2, p: Math.random() * 6.28 }));
   let seed = 1; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647 - 0.5; };
   function pencilCircle(x, y, r, col, w = 1) { for (let p = 0; p < 2; p++) { g.strokeStyle = col; g.lineWidth = p ? w * 0.6 : w; g.beginPath(); for (let k = 0; k <= 14; k++) { const a = k / 14 * 6.6 + rnd() * 0.2, rr2 = r * (1 + rnd() * 0.12); const X = x + Math.cos(a) * rr2, Y = y + Math.sin(a) * rr2; k ? g.lineTo(X, Y) : g.moveTo(X, Y); } g.stroke(); } }
   function pencilRect(x, y, w, h, col) { [[x, y, x + w, y], [x + w, y, x + w, y + h], [x + w, y + h, x, y + h], [x, y + h, x, y]].forEach(([a, b, c, d]) => { for (let p = 0; p < 2; p++) { g.strokeStyle = col; g.lineWidth = p ? 0.7 : 1.1; g.beginPath(); g.moveTo(a + rnd() * 1.4, b + rnd() * 1.4); g.quadraticCurveTo((a + c) / 2 + rnd() * 2, (b + d) / 2 + rnd() * 2, c + rnd() * 1.4, d + rnd() * 1.4); g.stroke(); } }); }
 
+  const pageTop = () => clamp(state.cursor - 4, 0, Math.max(0, SET.length - 9));
   function draw(now) {
     H.poll();
     if (state.startHeld && !state.used && !state.page && now - state.startAt > 450) { state.page = true; state.used = true; }
-    const lookName = LOOKS[S.look] || 'nebula', T = LOOK[lookName], neb = lookName === 'nebula', sk = lookName === 'sketch';
+    const lookName = LOOKS[S.look] || LOOKS[0], T = LOOK[lookName], neb = false, sk = true, paper = lookName === 'pencil on paper';
     seed = 1 + Math.floor(now / 140) % 7 * 7919;
     if (neb) {
       const bg = g.createRadialGradient(W * 0.5, HH * 1.05, 20, W * 0.5, HH * 0.6, 420); bg.addColorStop(0, '#3a1f6b'); bg.addColorStop(0.45, '#170d33'); bg.addColorStop(1, '#05030d');
@@ -858,7 +1058,8 @@ header p { margin: 0; color: var(--page-dim); font-size: 15px; line-height: 1.45
       // a faint nebula haze and twinkling stars
       [[120, 120, 150, 'rgba(255,120,200,0.07)'], [360, 90, 170, 'rgba(110,200,255,0.06)'], [250, 200, 200, 'rgba(160,110,255,0.06)']].forEach(([x, y, r, c]) => { const rg = g.createRadialGradient(x, y, 0, x, y, r); rg.addColorStop(0, c); rg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = rg; g.fillRect(0, 0, W, HH); });
       stars.forEach(st => { g.fillStyle = `rgba(255,255,255,${0.25 + 0.35 * Math.sin(now / 900 + st.p) ** 2})`; g.beginPath(); g.arc(st.x, st.y, st.r, 0, 6.2832); g.fill(); });
-    } else if (sk) { g.fillStyle = '#07080b'; g.fillRect(0, 0, W, HH); }
+    } else if (sk) { g.fillStyle = paper ? '#efe9dc' : '#07080b'; g.fillRect(0, 0, W, HH);
+      if (paper) stars.forEach(st => { g.fillStyle = 'rgba(120,100,70,0.12)'; g.fillRect(st.x, st.y, st.r * 1.5, 0.6); }); }
     else {
       const bg = g.createLinearGradient(0, 0, 0, HH); bg.addColorStop(0, '#9fb7e3'); bg.addColorStop(0.55, '#d9e2f4'); bg.addColorStop(1, '#f8d9c6');
       g.fillStyle = bg; g.fillRect(0, 0, W, HH);
@@ -877,7 +1078,7 @@ header p { margin: 0; color: var(--page-dim); font-size: 15px; line-height: 1.45
       const y = WY - 8 - k * 190 - gr.semis * 2;
       const r = (neb ? 3 : 5) + gr.size * (neb ? 55 : 70) * (0.6 + k);
       const [cr, cg, cb] = neb ? nebHue(gr.semis) : hue(gr.semis);
-      if (sk) { pencilCircle(x, y, r * 0.55, `rgba(236,240,248,${0.7 * (1 - k)})`, 0.9); if (gr.back) pencilCircle(x, y, r * 0.3, `rgba(255,209,102,${0.6 * (1 - k)})`, 0.7); continue; }
+      if (sk) { pencilCircle(x, y, r * 0.55, `rgba(${T.ink},${0.7 * (1 - k)})`, 0.9); if (gr.back) pencilCircle(x, y, r * 0.3, `rgba(${T.hi},${0.6 * (1 - k)})`, 0.7); continue; }
       const rg = g.createRadialGradient(x, y, 0, x, y, r);
       rg.addColorStop(0, `rgba(255,255,255,${(neb ? 0.7 : 0.95) * (1 - k)})`); rg.addColorStop(0.4, `rgba(${cr},${cg},${cb},${(neb ? 0.5 : 0.75) * (1 - k)})`); rg.addColorStop(1, `rgba(${cr},${cg},${cb},0)`);
       g.fillStyle = rg; g.beginPath(); g.arc(x, y, r, 0, 6.2832); g.fill();
@@ -887,8 +1088,10 @@ header p { margin: 0; color: var(--page-dim); font-size: 15px; line-height: 1.45
     // the sound
     const s0 = sources[src];
     rr(WX0 - 6, WY - WH / 2 - 8, WX1 - WX0 + 12, WH + 16, 14); g.fillStyle = T.band; g.fill();
-    if (sk) pencilRect(WX0 - 6, WY - WH / 2 - 8, WX1 - WX0 + 12, WH + 16, 'rgba(236,240,248,0.5)');
+    if (sk) pencilRect(WX0 - 6, WY - WH / 2 - 8, WX1 - WX0 + 12, WH + 16, `rgba(${T.ink},0.5)`);
     if (s0) {
+      const sb = S.blend > 0 && sources[S.blend - 1] && S.blend - 1 !== src ? sources[S.blend - 1] : null;
+      if (sb) { g.fillStyle = T.mark; g.globalAlpha = 0.18 + 0.5 * S.blendMix; sb.peaks.forEach((p, i) => { const x = WX0 + i / sb.peaks.length * (WX1 - WX0), h = Math.max(1, p * WH / 2); g.fillRect(x + 0.8, WY - h, 1, h * 2); }); g.globalAlpha = 1; }
       if (neb) { g.shadowColor = T.wave; g.shadowBlur = 6; }
       g.fillStyle = T.wave;
       s0.peaks.forEach((p, i) => { const x = WX0 + i / s0.peaks.length * (WX1 - WX0), h = Math.max(1, p * WH / 2); if (sk) { if (i % 2 === 0) { g.strokeStyle = T.wave; g.lineWidth = 0.9; g.beginPath(); g.moveTo(x + rnd(), WY - h); g.lineTo(x + rnd(), WY + h); g.stroke(); } } else g.fillRect(x, WY - h, 1.6, h * 2); });
@@ -897,11 +1100,14 @@ header p { margin: 0; color: var(--page-dim); font-size: 15px; line-height: 1.45
     // where the grains come from, and how wide they spray
     const L = H.sticks.L.v, spray = H.isDown('r2') ? 1 : Math.max(0, L.y) * 0.6 + 0.02 + tiltSpray;
     const px = WX0 + P.pos * (WX1 - WX0), sw = spray * 0.5 * (WX1 - WX0);
-    g.fillStyle = neb ? 'rgba(255,143,199,0.16)' : sk ? 'rgba(255,209,102,0.12)' : 'rgba(240,138,108,0.22)';
+    g.fillStyle = neb ? 'rgba(255,143,199,0.16)' : sk ? `rgba(${T.hi},0.14)` : 'rgba(240,138,108,0.22)';
     g.fillRect(Math.max(WX0, px - sw), WY - WH / 2 - 6, Math.min(WX1, px + sw) - Math.max(WX0, px - sw), WH + 12);
     g.fillStyle = H.isDown('l2') ? T.frozen : T.mark; g.fillRect(px - 1.5, WY - WH / 2 - 10, 3, WH + 20);
     g.beginPath(); g.moveTo(px - 6, WY - WH / 2 - 16); g.lineTo(px + 6, WY - WH / 2 - 16); g.lineTo(px, WY - WH / 2 - 9); g.fill();
     // the mic while it records: its level as a bar over the band
+    if (loop.buf && (loop.mode === 'play' || loop.mode === 'over')) { const ph = ((ctx.currentTime - loop.start) % loop.buf.duration) / loop.buf.duration; g.fillStyle = loop.mode === 'over' ? '#e0533f' : T.accent; g.fillRect(WX0, WY + WH / 2 + 22, (WX1 - WX0) * ph, 3); }
+    if (S.rhythm && ctx) { const acc = accents(RHY[S.rhythm]), lit = beat.shown && ctx.currentTime >= beat.shown.t ? beat.shown.i : -1;
+      acc.forEach((a, i) => { const x = 18 + i * 13, y = 70; g.fillStyle = i === lit ? T.accent : a > 0.7 ? T.sub : 'rgba(128,128,160,0.35)'; g.beginPath(); g.arc(x + 4, y, a > 0.7 ? 4 : 2.6, 0, 6.2832); g.fill(); }); }
     if (state.mic) { g.fillStyle = '#e0533f'; g.fillRect(WX0, WY + WH / 2 + 12, (WX1 - WX0) * Math.min(1, state.mic.len / (ctx.sampleRate * 20)), 3); g.fillStyle = 'rgba(224,83,63,0.5)'; g.fillRect(WX0, WY + WH / 2 + 17, (WX1 - WX0) * Math.min(1, state.mic.level * 2), 2); }
 
     // header
@@ -910,6 +1116,9 @@ header p { margin: 0; color: var(--page-dim); font-size: 15px; line-height: 1.45
     txt(`${NAMES[S.root]} ${SCALES[S.scale].name.toLowerCase()} · grains ${Math.round(size * 1000)} ms · ${S.density}/s · ${GPITCH[S.gpitch]}`, 18, 56, 11, T.sub, 'left', 600);
     const chips = [];
     if (state.mic) chips.push('● MIC ' + Math.floor((performance.now() - state.mic.t0) / 1000) + 's');
+    if (rec.on) chips.push('● REC ' + Math.floor((performance.now() - rec.t0) / 1000) + 's');
+    if (loop.mode !== 'empty') chips.push({ rec: '● LOOP', play: 'LOOP ▶', over: '● LAYER', stopped: 'LOOP ■' }[loop.mode]);
+    if (S.rhythm) chips.push(RHY[S.rhythm].name.toUpperCase() + ' ' + S.tempo);
     if (H.isDown('l2')) chips.push('FROZEN'); if (H.isDown('r2')) chips.push('SCATTER'); if (state.drift) chips.push('DRIFT'); if (state.dream) chips.push('DREAM');
     if (S.shimmer) chips.push('SHIMMER' + (S.shimmer === 2 ? '+' : '')); if (S.tilt) chips.push('TILT');
     if (Math.abs(R.x) > 0.15) chips.push(R.x > 0 ? 'OCT ↑' : 'OCT ↓');
@@ -922,7 +1131,7 @@ header p { margin: 0; color: var(--page-dim); font-size: 15px; line-height: 1.45
       const x0 = 16 + i * (tw + 6), on = held.includes(b) || tileKey === i, m = midiAtDeg(i);
       rr(x0, ty, tw, 40, 12); g.fillStyle = on ? T.tileOn : T.tileOff; g.fill();
       if (neb && !on) { g.strokeStyle = 'rgba(185,167,230,0.35)'; g.lineWidth = 1; g.stroke(); }
-      if (sk && !on) pencilRect(x0, ty, tw, 40, 'rgba(236,240,248,0.55)');
+      if (sk && !on) pencilRect(x0, ty, tw, 40, `rgba(${T.ink},0.55)`);
       txt(GLYPH[b], x0 + tw / 2, ty + 14, 9, on ? T.tileOnText : T.glyph, 'center', 700);
       txt(NAMES[mod(m, 12)], x0 + tw / 2, ty + 33, 17, on ? T.tileOnText : T.tileText, 'center', 600, F.display);
     });
@@ -930,20 +1139,25 @@ header p { margin: 0; color: var(--page-dim); font-size: 15px; line-height: 1.45
     if (state.page) {
       rr(46, 20, 388, 320, 18); g.fillStyle = T.panel; g.fill(); g.strokeStyle = T.panelEdge; g.lineWidth = 1.5; g.stroke();
       txt('Settings', 70, 56, 24, T.text, 'left', 600, F.display); txt('▲▼ choose · ◀▶ change · B close', 410, 54, 10, T.sub, 'right', 600);
+      const top = pageTop();
+      if (top > 0) txt('▲ more', 240, 72, 9, T.sub, 'center', 700);
+      if (top + 9 < SET.length) txt('▼ more', 240, 334, 9, T.sub, 'center', 700);
       SET.forEach((s, i) => {
-        const y = 92 + i * 27, on = i === state.cursor;
-        if (on) { rr(60, y - 18, 360, 25, 12); g.fillStyle = 'rgba(255,143,199,0.16)'; g.fill(); }
+        if (i < top || i >= top + 9) return;
+        const y = 92 + (i - top) * 27, on = i === state.cursor;
+        if (on) { rr(60, y - 18, 360, 25, 12); g.fillStyle = `rgba(${T.hi},0.16)`; g.fill(); }
         txt(s.name, 76, y, 13, on ? T.text : T.sub, 'left', on ? 700 : 600);
-        txt((on ? '◀ ' : '') + (s.opts ? s.opts[S[s.k]] : s.fmt(S[s.k])) + (on ? ' ▶' : ''), 406, y, 13, T.accent, 'right', 700);
+        txt((on ? '◀ ' : '') + (s.dyn ? (s.dyn()[S[s.k]] || 'nothing') : s.opts ? s.opts[S[s.k]] : s.fmt(S[s.k])) + (on ? ' ▶' : ''), 406, y, 13, T.accent, 'right', 700);
       });
     }
     // the SELECT panel
     if (state.selHeld && now - state.selAt > 200 && !state.page) {
-      rr(46, 44, 388, 250, 18); g.fillStyle = T.panel; g.fill(); g.strokeStyle = T.panelEdge; g.lineWidth = 1.5; g.stroke();
-      txt('Hold SELECT and press', 70, 76, 20, T.text, 'left', 600, F.display); txt('a quick tap: next sound', 410, 74, 10, T.sub, 'right', 600);
+      rr(46, 14, 388, 332, 18); g.fillStyle = T.panel; g.fill(); g.strokeStyle = T.panelEdge; g.lineWidth = 1.5; g.stroke();
+      txt('Hold SELECT and press', 70, 44, 20, T.text, 'left', 600, F.display); txt('a quick tap: next sound', 410, 42, 10, T.sub, 'right', 600);
       [['◀ ▶', 'grains play', GPITCH[S.gpitch]], ['▼ ▲', 'look', LOOKS[S.look]], ['Y', 'load a recording', window.NativeApp ? 'Music/SynthShelf…' : 'pick a file'], ['A', 'sample the mic', state.mic ? 'stop & use it' : 'start'],
-        ['X', 'dream (plays itself)', state.dream ? 'on' : 'off'], ['B', 'shimmer reverb', SHIMMERS[S.shimmer]], ['L1', 'tilt', TILTS[S.tilt]], ['R1', 'centre the tilt', 'here']].forEach(([k, n, v], i) => {
-        const y = 104 + i * 23;
+        ['X', 'dream (plays itself)', state.dream ? 'on' : 'off'], ['B', 'shimmer reverb', SHIMMERS[S.shimmer]], ['L1', 'tilt', TILTS[S.tilt]], ['R1', 'centre the tilt', 'here'],
+        ['L2', 'record to WAV', rec.on ? 'stop & save' : 'start'], ['R2', 'rhythm', RHY[S.rhythm].name], ['L3', 'grain shape', SHAPES[S.shape]], ['R3', 'filter sweep', SWEEPS[S.sweep]]].forEach(([k, n, v], i) => {
+        const y = 70 + i * 22.5;
         txt(k, 72, y, 12, T.accent, 'left', 700); txt(n, 130, y, 12, T.text, 'left', 600); txt(v, 410, y, 12, T.sub, 'right', 600);
       });
     }
@@ -952,7 +1166,7 @@ header p { margin: 0; color: var(--page-dim); font-size: 15px; line-height: 1.45
       rr(W / 2 - w / 2, 80, w, 36, 18); g.fillStyle = T.toast; g.fill(); txt(state.toast, W / 2, 104, 18, T.text, 'center', 600, F.display);
     }
     if (!state.started) {
-      g.fillStyle = neb || sk ? 'rgba(5,3,13,0.8)' : 'rgba(233,238,247,0.8)'; g.fillRect(0, 0, W, HH);
+      g.fillStyle = paper ? 'rgba(239,233,220,0.85)' : 'rgba(5,3,13,0.8)'; g.fillRect(0, 0, W, HH);
       txt('Tap to begin', W / 2, HH / 2 - 6, 34, T.text, 'center', 600, F.display);
       txt('then hold a note button and move the sticks', W / 2, HH / 2 + 22, 12, T.accent, 'center', 600);
     }
@@ -967,7 +1181,7 @@ header p { margin: 0; color: var(--page-dim); font-size: 15px; line-height: 1.45
   cv.addEventListener('pointerdown', e => {
     e.preventDefault(); const was = state.started; first(); if (!was) return;
     const p = toScreen(e);
-    if (state.page) { if (p.y > 74 && p.y < 74 + SET.length * 27) { const i = Math.floor((p.y - 74) / 27); if (i === state.cursor) change(i, p.x < 240 ? -1 : 1); else state.cursor = i; } else if (p.y < 20 || p.y > 340) state.page = false; return; }
+    if (state.page) { if (p.y > 74 && p.y < 74 + 9 * 27) { const i = pageTop() + Math.floor((p.y - 74) / 27); if (i === state.cursor) change(i, p.x < 240 ? -1 : 1); else state.cursor = i; } else if (p.y < 20 || p.y > 340) state.page = false; return; }
     touchId = e.pointerId; try { cv.setPointerCapture(touchId); } catch (_) {}
     const t = tileAt(p);
     if (t >= 0) { touchMode = 'tile'; tileKey = t; cloudOn('tile', midiAtDeg(t), t); }
